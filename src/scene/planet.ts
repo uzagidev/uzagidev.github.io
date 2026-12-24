@@ -188,7 +188,11 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number) {
     uTime: { value: 0 },
   };
   const surface = new THREE.ShaderMaterial({
-    defines: { ...(normal && { BUMP: 1 }), ...(clouds && { CLOUDS: 1 }), ...(kind === "saturn" && { RINGS: 1, RADIUS: style.radius.toFixed(3) }) },
+    defines: {
+      ...(normal && { BUMP: 1 }),
+      ...(clouds && { CLOUDS: 1 }),
+      ...(kind === "saturn" && { RINGS: 1, RADIUS: style.radius.toFixed(3) }),
+    },
     uniforms,
     vertexShader: `varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
       void main(){ vC=modelMatrix[3].xyz; vPole=normalize(modelMatrix[1].xyz); vP=position; vM=mat3(modelMatrix); vN=vM*normal;

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import Logo from "./Logo";
+import Panel from "./Panel";
+import RouteMap from "./RouteMap";
 import Scene from "./Scene";
 import ContactForm from "./ContactForm";
 import { siteName } from "./content";
@@ -47,10 +49,11 @@ function App() {
             </a>
           ))}
           <button type="button" className="lang" onClick={toggle} aria-label={t.switchTo.label}>
-            {t.switchTo.short}
+            <span>{t.switchTo.short}</span>
           </button>
         </nav>
       </header>
+      <RouteMap names={t.stops} />
 
       <main>
         <section id="top" className="hero" data-station>
@@ -70,20 +73,24 @@ function App() {
         <section id="projects" className="stop left projects" data-station>
           <div className="copy">
             <h2>{t.nav.projects}</h2>
-            {t.projects.map((p) => (
+            {t.projects.map((p, i) => (
               <article key={p.name} data-project>
-                <h3>{p.name}</h3>
-                <p>{p.description}</p>
-                <ul className="tech" aria-label={t.techLabel}>
-                  {p.tech.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
-                {p.url && (
-                  <a href={p.url} target="_blank" rel="noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
-                    {t.projectLink}
-                  </a>
-                )}
+                <Panel lamps={t.projects.length} lit={i}>
+                  <div className="card">
+                    <h3>{p.name}</h3>
+                    <p>{p.description}</p>
+                    <ul className="tech" aria-label={t.techLabel}>
+                      {p.tech.map((name) => (
+                        <li key={name}>{name}</li>
+                      ))}
+                    </ul>
+                    {p.url && (
+                      <a href={p.url} target="_blank" rel="noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
+                        {t.projectLink}
+                      </a>
+                    )}
+                  </div>
+                </Panel>
               </article>
             ))}
           </div>

@@ -54,30 +54,50 @@ export function makeStars(count: number, pixelRatio: number) {
   return points;
 }
 
-/** Bụi sao gần: đứng yên thì là chấm nhỏ, bay nhanh thì kéo thành vệt. */
+/** Bụi sao gần: đứng yên thì là chấm nhỏ, bay nhanh thì kéo thành vệt dài. */
 export function makeDust(count: number) {
-  const pos = new Float32Array(count * 6);
-  const end = new Float32Array(count * 2);
+  const pos = new Float32Array(count * 12);
+  const corner = new Float32Array(count * 8);
+  const index: number[] = [];
   for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 3; k++) pos[i * 6 + k] = pos[i * 6 + 3 + k] = Math.random();
-    end[i * 2 + 1] = 1;
+    const at = [Math.random(), Math.random(), Math.random()];
+    for (let k = 0; k < 4; k++) {
+      pos.set(at, (i * 4 + k) * 3);
+      corner.set([k >> 1, (k & 1) * 2 - 1], (i * 4 + k) * 2);
+    }
+    index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geometry.setAttribute("end", new THREE.BufferAttribute(end, 1));
+  geometry.setAttribute("corner", new THREE.BufferAttribute(corner, 2));
+  geometry.setIndex(index);
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
-    uniforms: { uCam: { value: new THREE.Vector3() }, uStretch: { value: new THREE.Vector3() }, uPower: { value: 0 } },
-    vertexShader: `attribute float end; uniform vec3 uCam,uStretch; varying float vA;
+    uniforms: {
+      uCam: { value: new THREE.Vector3() },
+      uStretch: { value: new THREE.Vector3() },
+      uPower: { value: 0 },
+      /** Kích thước khung vẽ, tính bằng điểm ảnh CSS. */
+      uView: { value: new THREE.Vector2(1, 1) },
+    },
+    vertexShader: `attribute vec2 corner; uniform vec3 uCam,uStretch; uniform vec2 uView; varying float vA, vSide;
       const float S=90.;
-      void main(){ vec3 rel=mod(position*S-uCam,S)-S*.5; float d=length(rel);
-        vA=smoothstep(S*.5,S*.3,d)*smoothstep(3.,9.,d)*(1.-end*.9);
-        gl_Position=projectionMatrix*viewMatrix*vec4(uCam+rel+uStretch*end,1.); }`,
-    fragmentShader: `uniform float uPower; varying float vA; void main(){ float a=vA*uPower; gl_FragColor=vec4(vec3(.8,.76,1.)*a,a); }`,
+      void main(){ vec3 rel=mod(position*S-uCam,S)-S*.5; float d=length(rel); vSide=corner.y;
+        vA=smoothstep(S*.5,S*.3,d)*smoothstep(3.,9.,d)*(1.-corner.x*.92);
+        vec4 a=projectionMatrix*viewMatrix*vec4(uCam+rel,1.), b=projectionMatrix*viewMatrix*vec4(uCam+rel+uStretch,1.);
+        gl_Position=mix(a,b,corner.x);
+        // Vệt có bề dày cố định trên màn hình, gần thì đậm hơn
+        vec2 along=(b.xy/b.w-a.xy/a.w)*uView.xy; along=length(along)>.001?normalize(along):vec2(1.,0.);
+        float thick=max(1.6,3.4-d*.045);
+        gl_Position.xy+=vec2(-along.y,along.x)*corner.y*thick/uView.xy*gl_Position.w;
+        if(a.w<.5||b.w<.5) gl_Position=vec4(2.,2.,2.,1.); }`,
+    fragmentShader: `uniform float uPower; varying float vA, vSide;
+      void main(){ float a=vA*uPower*(1.-abs(vSide)*.75); gl_FragColor=vec4(vec3(.8,.76,1.)*a,a); }`,
   });
-  const lines = new THREE.LineSegments(geometry, material);
-  lines.frustumCulled = false;
-  return lines;
+  const streaks = new THREE.Mesh(geometry, material);
+  streaks.frustumCulled = false;
+  return streaks;
 }

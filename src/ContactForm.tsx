@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { orderCourier } from "./courier";
+import Panel from "./Panel";
 import { FORM_KEY, siteName, type Content } from "./content";
 
 type Status = "idle" | "sending" | "sent" | "invalid" | "failed" | "unavailable";
@@ -50,45 +51,36 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      <div className="console" data-status={status}>
-        <div className="panel">
-          <div className="screen">
-            <span className="signal" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <div className="field">
-              <label htmlFor="email">{t.label}</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder={t.placeholder}
-                aria-invalid={status === "invalid"}
-                aria-describedby="form-status"
-                onChange={clearStatus}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="message">{t.messageLabel}</label>
-              <textarea
-                id="message"
-                name="message"
-                rows={2}
-                maxLength={2000}
-                placeholder={t.messagePlaceholder}
-                onChange={clearStatus}
-              />
-              <button type="submit" disabled={status === "sending"}>
-                {status === "sending" ? t.sending : t.send}
-              </button>
-            </div>
-          </div>
+      <Panel status={status} lamps={3}>
+        <div className="field">
+          <label htmlFor="email">{t.label}</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder={t.placeholder}
+            aria-invalid={status === "invalid"}
+            aria-describedby="form-status"
+            onChange={clearStatus}
+          />
         </div>
-      </div>
+        <div className="field">
+          <label htmlFor="message">{t.messageLabel}</label>
+          <textarea
+            id="message"
+            name="message"
+            rows={2}
+            maxLength={2000}
+            placeholder={t.messagePlaceholder}
+            onChange={clearStatus}
+          />
+          <button type="submit" disabled={status === "sending"}>
+            {status === "sending" ? t.sending : t.send}
+          </button>
+        </div>
+      </Panel>
       {/* Bẫy bot: người thật không thấy ô này */}
       <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" hidden />
       <p id="form-status" role="status" data-status={status}>
