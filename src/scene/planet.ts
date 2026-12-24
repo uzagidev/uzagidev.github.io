@@ -1,19 +1,24 @@
 import * as THREE from "three";
 
-export interface PlanetStyle {
+export type PlanetKind = "moon" | "earth" | "saturn" | "mars";
+
+interface PlanetStyle {
   radius: number;
-  /** Từ chỗ thấp nhất tới cao nhất. */
-  colors: [string, string, string, string];
+  /** Màu và độ mạnh của quầng khí quyển. */
   atmosphere: string;
-  scale: number;
-  /** 0: lục địa, 1: dải khí kiểu sao Mộc. */
-  bands?: number;
-  craters?: number;
-  /** Phần bề mặt dưới mực nước thì phẳng và bóng. */
-  sea?: number;
-  clouds?: number;
-  bump?: number;
+  glow: number;
+  /** Độ gồ ghề; 0 là hành tinh khí, không cần pháp tuyến. */
+  bump: number;
+  /** Ảnh bản đồ trong public/textures: màu, độ cao, mây. */
+  maps?: string[];
 }
+
+const STYLES: Record<PlanetKind, PlanetStyle> = {
+  moon: { radius: 9, atmosphere: "#8f98a8", glow: 0.12, bump: 1.5, maps: ["moon", "moon-height"] },
+  earth: { radius: 12, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, maps: ["earth", "earth-height", "earth-clouds"] },
+  saturn: { radius: 6.5, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
+  mars: { radius: 8, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
+};
 
 const NOISE = `
 float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -29,35 +34,69 @@ const BAKE_VERTEX = "varying vec2 vUv; void main(){ vUv=uv*2.-1.; gl_Position=ve
 
 /** Tính màu và pháp tuyến bề mặt cho từng điểm; chỉ chạy một lần khi dựng texture. */
 const BAKE_FRAGMENT = `${NOISE}
-  uniform vec3 c0,c1,c2,c3; uniform int uFace, uPass; uniform float uScale,uBands,uCraters,uSea,uBump,uTexel;
+  uniform int uFace, uPass; uniform float uBump,uTexel; uniform sampler2D uMap,uHeight,uCloudSource;
   varying vec2 vUv;
   vec3 direction(vec2 p){ float s=p.x,t=p.y;
     if(uFace==0) return vec3(1.,-t,-s); if(uFace==1) return vec3(-1.,-t,s);
     if(uFace==2) return vec3(s,1.,t); if(uFace==3) return vec3(s,-1.,-t);
     if(uFace==4) return vec3(s,-t,1.); return vec3(-s,-t,-1.); }
+  // Hướng trên mặt cầu -> toạ độ bản đồ kinh vĩ
+  vec2 lonLat(vec3 v){ return vec2(fract(atan(v.z,-v.x)/6.2831853),.5-asin(clamp(v.y,-1.,1.))/3.14159265); }
+  vec3 rgb(float r,float g,float b){ return pow(vec3(r,g,b)/255.,vec3(2.2)); }
   float crater(vec3 p){ vec3 i=floor(p), f=fract(p); float h=0.;
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 o=vec3(x,y,z);
-      vec3 q=i+o; vec3 r=vec3(hash(q),hash(q+31.7),hash(q+71.3)); float s=.18+.26*hash(q+13.1);
-      float d=length(o+r-f)/s; h+=smoothstep(1.3,1.,d)*smoothstep(.7,1.,d)*.6 - smoothstep(1.,.5,d)*.75; }
+      vec3 q=i+o; vec3 r=vec3(hash(q),hash(q+31.7),hash(q+71.3)); float s=.12+.3*hash(q+13.1);
+      float d=length(o+r-f)/s; h+=smoothstep(1.3,1.,d)*smoothstep(.7,1.,d)*.5 - smoothstep(1.,.5,d)*.75; }
     return h; }
   vec3 warpAt(vec3 p){ return vec3(fbm(p+3.1),fbm(p+17.4),fbm(p+41.)); }
-  float height(vec3 v){ vec3 p=v*uScale, w=warpAt(p); float h;
-    if(uBands>0.){ float b=.5+.5*sin(v.y*15.+(w.x-.5)*4.+(fbm(vec3(v.x*3.,v.y*20.,v.z*3.))-.5)*3.); h=mix(fbm(p+w*1.5),b,uBands); }
-    else h=fbm(p+w*1.5);
-    if(uCraters>0.) h+=uCraters*(crater(v*3.2)*.16+crater(v*7.5+9.)*.09);
-    return h; }
-  float seaAt(float h){ return uSea>0. ? 1.-smoothstep(uSea-.008,uSea+.008,h) : 0.; }
-  float relief(vec3 v){ float h=height(v); return mix(h,uSea,seaAt(h)); }
+
+  #if defined(MOON)
+    float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*1.1+crater(v*11.)*.035+fbm(v*24.)*.05; }
+    vec4 surface(vec3 v){ vec3 c=pow(textureLod(uMap,lonLat(v),0.).rgb,vec3(2.2)); c=mix(c,vec3(dot(c,vec3(.33))),.5); return vec4(pow(c*2.1,vec3(1.15)),0.); }
+  #elif defined(EARTH)
+    float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*.75; }
+    vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
+      float sea=smoothstep(.03,.075,t.b-t.r)*smoothstep(.55,.4,t.r);
+      vec3 c=pow(t,vec3(2.2)); return vec4(mix(c*1.35,c*1.5+vec3(.004,.022,.075),sea),sea); }
+  #elif defined(SATURN)
+    float height(vec3 v){ return 0.; }
+    vec4 surface(vec3 v){ float y=v.y+(fbm(v*vec3(5.,16.,5.))-.5)*.022;
+      float wide=noise(vec3(y*7.+3.,1.7,4.2)), fine=noise(vec3(y*34.,8.1,2.6)), hair=noise(vec3(y*95.,3.3,9.4));
+      float h=wide*.55+fine*.3+hair*.15;
+      vec3 c=mix(rgb(176.,140.,94.),rgb(214.,182.,130.),smoothstep(.2,.45,h));
+      c=mix(c,rgb(238.,216.,172.),smoothstep(.42,.62,h)); c=mix(c,rgb(248.,236.,206.),smoothstep(.62,.8,h));
+      return vec4(mix(c,rgb(150.,138.,112.),smoothstep(.72,1.,abs(v.y))*.6),0.); }
+  #else
+    float height(vec3 v){ vec3 p=v*2.1; return fbm(p*1.6+warpAt(p)*1.6)*.55+fbm(v*13.)*.16+crater(v*4.)*.07+crater(v*10.+5.)*.045; }
+    vec4 surface(vec3 v){ vec3 p=v*1.5, w=warpAt(p); float dust=fbm(v*7.+w*2.);
+      // Vùng bụi sáng, cao nguyên cam và các mảng bazan sẫm
+      vec3 c=mix(rgb(158.,84.,56.),rgb(204.,142.,104.),smoothstep(.35,.65,dust));
+      float dark=smoothstep(.5,.62,fbm(p*1.3+w*1.9+8.)); c=mix(c,rgb(82.,50.,42.),dark*.78);
+      c*=.82+.36*fbm(v*22.);
+      float cap=smoothstep(.9,.925,abs(v.y)+(fbm(v*9.)-.5)*.09); return vec4(mix(c,rgb(244.,238.,232.),cap),0.); }
+  #endif
+
   void main(){ vec3 v=normalize(direction(vUv));
-    if(uPass==2){ vec3 p=v*uScale*1.1; float c=smoothstep(.5,.72,fbm(p+warpAt(p)*1.4+5.)); gl_FragColor=vec4(c,c,c,1.); return; }
+    if(uPass==2){ float c=textureLod(uCloudSource,lonLat(v),0.).r; gl_FragColor=vec4(c,c,c,1.); return; }
     if(uPass==1){ vec3 t=normalize(cross(v,abs(v.y)<.9?vec3(0,1,0):vec3(1,0,0))), b=cross(v,t); float e=uTexel*1.5;
-      float h=relief(v); vec3 g=((relief(normalize(v+t*e))-h)*t+(relief(normalize(v+b*e))-h)*b)/e;
+      float h=height(v); vec3 g=((height(normalize(v+t*e))-h)*t+(height(normalize(v+b*e))-h)*b)/e;
       gl_FragColor=vec4(normalize(v-g*uBump*.12)*.5+.5,1.); return; }
-    float h=height(v), sea=seaAt(h);
-    vec3 col=mix(c0,c1,smoothstep(.18,.48,h)); col=mix(col,c2,smoothstep(.46,.6,h)); col=mix(col,c3,smoothstep(.6,.82,h));
-    if(uSea>0.) col=mix(mix(c2,c3,smoothstep(uSea,uSea+.2,h)),mix(c0,c1,smoothstep(uSea-.22,uSea,h)),sea);
+    vec4 s=surface(v);
     // Lưu căn bậc hai để vùng tối không bị phân dải ở 8 bit
-    gl_FragColor=vec4(sqrt(col),sea); }`;
+    gl_FragColor=vec4(sqrt(clamp(s.rgb,0.,1.)),s.a); }`;
+
+/** Tải và giải mã ảnh ngoài luồng chính để không khựng hình. */
+async function loadMap(name: string) {
+  const response = await fetch(`${import.meta.env.BASE_URL}textures/${name}.webp`);
+  if (!response.ok) throw new Error(`Không tải được ${name}`);
+  const texture = new THREE.Texture(await createImageBitmap(await response.blob()));
+  texture.flipY = false;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function cubeTarget(size: number) {
   return new THREE.WebGLCubeRenderTarget(size, {
@@ -70,27 +109,22 @@ function cubeTarget(size: number) {
 
 /**
  * Hành tinh có bề mặt được vẽ sẵn vào cube map. Lúc chạy chỉ còn đọc texture nên rất nhẹ.
- * Gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi trả về true.
+ * Gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi trả về true. Chỉ gọi khi loaded.
  */
-export function makePlanet(style: PlanetStyle, detail: number, size: number) {
-  const c = style.colors.map((x) => new THREE.Color(x));
+export function makePlanet(kind: PlanetKind, detail: number, size: number) {
+  const style = STYLES[kind];
   const bakeMaterial = new THREE.ShaderMaterial({
-    defines: { OCT: detail },
+    defines: { OCT: detail, [kind.toUpperCase()]: 1 },
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      c0: { value: c[0] },
-      c1: { value: c[1] },
-      c2: { value: c[2] },
-      c3: { value: c[3] },
       uFace: { value: 0 },
       uPass: { value: 0 },
       uTexel: { value: 2 / size },
-      uScale: { value: style.scale },
-      uBands: { value: style.bands ?? 0 },
-      uCraters: { value: style.craters ?? 0 },
-      uSea: { value: style.sea ?? 0 },
-      uBump: { value: style.bump ?? 0 },
+      uBump: { value: style.bump },
+      uMap: { value: null },
+      uHeight: { value: null },
+      uCloudSource: { value: null },
     },
     vertexShader: BAKE_VERTEX,
     fragmentShader: BAKE_FRAGMENT,
@@ -99,8 +133,21 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
   const targets = [{ pass: 0, target: color }];
   const normal = style.bump ? cubeTarget(size) : null;
   if (normal) targets.push({ pass: 1, target: normal });
-  const clouds = style.clouds ? cubeTarget(size / 2) : null;
+  const clouds = kind === "earth" ? cubeTarget(size) : null;
   if (clouds) targets.push({ pass: 2, target: clouds });
+
+  let sources: THREE.Texture[] = [];
+  let loaded = !style.maps;
+  /** Xong khi bản đồ đã sẵn sàng; tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
+  const ready = Promise.all((style.maps ?? []).map(loadMap)).then(
+    (textures) => {
+      sources = textures;
+      const slots = ["uMap", "uHeight", "uCloudSource"];
+      textures.forEach((t, i) => (bakeMaterial.uniforms[slots[i]].value = t));
+      loaded = true;
+    },
+    (error) => console.warn(error),
+  );
 
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bakeMaterial);
   quad.frustumCulled = false;
@@ -119,6 +166,7 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
     renderer.setRenderTarget(null);
     if (++step < total) return false;
     bakeMaterial.dispose();
+    sources.forEach((t) => t.dispose());
     quad.geometry.dispose();
     return true;
   }
@@ -127,8 +175,7 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
     uColor: { value: color.texture },
     uNormal: { value: normal?.texture ?? null },
     uCloudMap: { value: clouds?.texture ?? null },
-    uClouds: { value: style.clouds ?? 0 },
-    uAtm: { value: new THREE.Color(style.atmosphere) },
+    uAtm: { value: new THREE.Color(style.atmosphere).multiplyScalar(style.glow) },
     uSun: { value: SUN },
     uTime: { value: 0 },
   };
@@ -138,7 +185,7 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
     vertexShader: `varying vec3 vP, vN, vW; varying mat3 vM;
       void main(){ vP=position; vM=mat3(modelMatrix); vN=vM*normal;
         vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `uniform samplerCube uColor,uNormal,uCloudMap; uniform vec3 uAtm,uSun; uniform float uTime,uClouds;
+    fragmentShader: `uniform samplerCube uColor,uNormal,uCloudMap; uniform vec3 uAtm,uSun; uniform float uTime;
       varying vec3 vP, vN, vW; varying mat3 vM;
       void main(){
         vec4 tex=textureCube(uColor,vP); vec3 col=tex.rgb*tex.rgb; float sea=tex.a;
@@ -148,11 +195,11 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
         #endif
         float cl=0.;
         #ifdef CLOUDS
-          float a=uTime*.012; vec3 q=vec3(cos(a)*vP.x+sin(a)*vP.z,vP.y,cos(a)*vP.z-sin(a)*vP.x);
-          cl=textureCube(uCloudMap,q).r*uClouds; col=mix(col,vec3(1.,.96,.95),cl); B=normalize(mix(B,N,cl));
+          float a=uTime*.006; vec3 q=vec3(cos(a)*vP.x+sin(a)*vP.z,vP.y,cos(a)*vP.z-sin(a)*vP.x);
+          cl=textureCube(uCloudMap,q).r*.9; col=mix(col,vec3(.95,.97,1.),cl); B=normalize(mix(B,N,cl));
         #endif
         float day=smoothstep(-.15,.35,dot(N,uSun));
-        vec3 lit=col*(max(dot(B,uSun),0.)*day*1.35+vec3(.035,.025,.075));
+        vec3 lit=col*(max(dot(B,uSun),0.)*day*1.5+vec3(.018,.018,.035));
         lit+=sea*(1.-cl)*pow(max(dot(reflect(-uSun,N),V),0.),40.)*.55*vec3(1.,.9,.8);
         lit+=uAtm*pow(1.-max(dot(N,V),0.),3.)*(day*.95+.06);
         gl_FragColor=vec4(lit,1.);
@@ -190,6 +237,10 @@ export function makePlanet(style: PlanetStyle, detail: number, size: number) {
     uniforms,
     bake,
     dispose,
+    ready,
+    get loaded() {
+      return loaded;
+    },
     get baked() {
       return step >= targets.length * 6;
     },
@@ -213,14 +264,17 @@ export function makeRing(inner: number, outer: number, planetRadius: number) {
     fragmentShader: `uniform vec3 uSun,uC; uniform float uR,uA,uB; varying vec2 vP; varying vec3 vW;
       float h(float n){ return fract(sin(n*91.7)*4375.5); }
       float n1(float x){ float i=floor(x); return mix(h(i),h(i+1.),smoothstep(0.,1.,fract(x))); }
+      float band(float t,float a,float b){ return smoothstep(a-.006,a+.006,t)*smoothstep(b+.006,b-.006,t); }
       void main(){ float t=(length(vP)-uA)/(uB-uA);
-        float a=.35+.65*n1(t*26.)*(.5+.5*n1(t*90.));
-        a*=smoothstep(0.,.06,t)*smoothstep(1.,.9,t)*(1.-.85*smoothstep(.025,.01,abs(t-.62)));
+        // Vành C mờ, vành B sáng, khe Cassini, vành A có khe Encke
+        float grain=.72+.28*n1(t*70.)*(.6+.4*n1(t*240.));
+        float a=band(t,0.,.2)*.2+band(t,.2,.62)*(.72+.26*n1(t*32.))+band(t,.62,.7)*.05+band(t,.7,1.)*.62*(1.-.8*band(t,.9,.912));
+        a*=grain;
         // Bóng hành tinh đổ lên vành đai
         vec3 q=vW-uC; float along=dot(q,uSun); float away=length(q-uSun*along);
         float shade=along<0. ? smoothstep(uR*.94,uR*1.06,away) : 1.;
-        vec3 c=mix(vec3(.95,.62,.36),vec3(.75,.62,.95),t);
-        gl_FragColor=vec4(c*(.08+.85*shade),a*.85);
+        vec3 c=mix(vec3(.5,.4,.29),vec3(.86,.74,.56),smoothstep(.1,.4,t)); c=mix(c,vec3(.68,.62,.54),smoothstep(.62,.72,t));
+        gl_FragColor=vec4(c*(.05+.95*shade),a);
         #include <colorspace_fragment>
       }`,
   });
