@@ -501,3 +501,14 @@ main {
   border-radius: 1rem;
   background: rgb(6 4 18 / 0.88);
 }
+
+/* Kết quả hiện ra khi phi thuyền đưa thư đã bay khuất (hoặc đã quay về nút) */
+@media (prefers-reduced-motion: no-preference) {
+  #form-status[data-status="sent"] {
+    animation: appear 0.35s 2.6s backwards;
+  }
+
+  #form-status[data-status="failed"] {
+    animation: appear 0.35s 1.3s backwards;
+  }
+}

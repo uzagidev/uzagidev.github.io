@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { landmarks } from "../content";
 import { Astronaut } from "./astronaut";
+import { MailShip } from "./mailship";
 import { makePlanet, makeRing, SUN } from "./planet";
 import { makeProp } from "./props";
 import { Ship } from "./ship";
@@ -267,6 +268,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   const astronaut = new Astronaut();
   const ship = new Ship();
   scene.add(astronaut.group, ship.group);
+  const mailShip = new MailShip(scene, camera, canvas);
 
   // ---- Bố cục trang -> hành trình ----
   let width = 1;
@@ -554,6 +556,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
       .clampLength(0.06, 9);
     dust.material.uniforms.uPower.value = 0.3 + fly * 0.6;
 
+    mailShip.update(dt, clock, motion);
     renderer.render(scene, camera);
   }
 
@@ -579,6 +582,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
 
   return () => {
     stopped = true;
+    mailShip.dispose();
     planets.forEach((p) => p.dispose());
     cancelAnimationFrame(raf);
     observer.disconnect();
