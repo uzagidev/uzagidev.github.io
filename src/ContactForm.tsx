@@ -6,6 +6,10 @@ type Status = "idle" | "sending" | "sent" | "invalid" | "failed" | "unavailable"
 export default function ContactForm({ t }: { t: Content["contact"] }) {
   const [status, setStatus] = useState<Status>("idle");
 
+  const clearStatus = () => {
+    if (status !== "sending") setStatus("idle");
+  };
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -36,8 +40,8 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      <label htmlFor="email">{t.label}</label>
       <div className="field">
+        <label htmlFor="email">{t.label}</label>
         <input
           id="email"
           name="email"
@@ -47,8 +51,12 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
           placeholder={t.placeholder}
           aria-invalid={status === "invalid"}
           aria-describedby="form-status"
-          onChange={() => status !== "sending" && setStatus("idle")}
+          onChange={clearStatus}
         />
+      </div>
+      <div className="field">
+        <label htmlFor="message">{t.messageLabel}</label>
+        <textarea id="message" name="message" rows={2} maxLength={2000} placeholder={t.messagePlaceholder} onChange={clearStatus} />
         <button type="submit" disabled={status === "sending"}>
           {status === "sending" ? t.sending : t.send}
         </button>

@@ -11,7 +11,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** Độ cao camera so với mặt đất và khoảng cách tới phi hành gia ở điểm hạ cánh. */
 const EYE = 3.2;
-const NEAR_WIDE = 10.5;
+const NEAR_WIDE = 12.2;
 const NEAR_PORTRAIT = 8.4;
 const HERO_WIDE = V(2.15, 0.4, -7.7);
 const HERO_PORTRAIT = V(0.35, 0.1, -6.3);
@@ -274,6 +274,8 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   let portrait = false;
   let holds: [number, number][] = [];
   let marks: number[] = [];
+  /** Mép dưới của form liên hệ khi mục đó nằm trọn trên màn hình. */
+  let formBottom = 0;
   let curves: THREE.CatmullRomCurve3[] = [];
 
   function measure() {
@@ -308,6 +310,9 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
     place(footShadow, portrait ? -0.75 : -0.5, 0);
     place(shipShadow, ...(portrait ? LANDING_PORTRAIT : LANDING_WIDE).toArray());
     shipShadow.scale.setScalar(shipScale(portrait));
+    const form = document.querySelector(".contact-form #form-status");
+    const landing = form?.closest("section");
+    formBottom = form && landing ? form.getBoundingClientRect().top - landing.getBoundingClientRect().top : 0;
     marks = [...document.querySelectorAll<HTMLElement>("[data-project]")].map((el) => top(el) + el.offsetHeight / 2);
   }
 
@@ -409,7 +414,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(portrait ? half / Math.min(1, camera.aspect * 1.25) : half));
     const across = portrait ? 0 : lerp(a.shift, b.shift, ease) * (1 - fly);
     // Màn hình thấp: hạ cảnh đáp xuống để phi hành gia không nằm sau ô nhập email
-    const drop = Math.max(0, (portrait ? 395 : 345) / height - 0.5);
+    const drop = clamp((formBottom + 2) / height - 0.5, 0, 0.2);
     const lift = (n: number) => (n === stations.length - 1 ? -drop : !portrait ? 0 : n === 0 ? 0.03 : 0.185);
     const upward = lerp(lift(i), lift(i + 1), ease);
     camera.setViewOffset(width, height, -across * width, upward * height, width, height);

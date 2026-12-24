@@ -289,46 +289,72 @@ main {
   text-align: left;
 }
 
-.contact-form label {
-  display: block;
-  margin-bottom: 0.4rem;
-  padding-left: 1.4rem;
-  color: var(--suit);
-  font-weight: 600;
+/* Hai ô nằm chung một khung: email ở trên, nội dung và nút gửi ở dưới */
+.field {
+  position: relative;
+  padding: 0.6rem 1.3rem 0.65rem;
+  background: rgb(6 4 18 / 0.78);
+  border: 2px solid #8d82b0;
 }
 
-.field {
-  display: flex;
-  border-radius: 999px;
-  background: rgb(6 4 18 / 0.72);
-  box-shadow: inset 0 0 0 2px #8d82b0;
+.field:first-child {
+  border-radius: 1.5rem 1.5rem 0 0;
+  border-bottom-width: 0;
+}
+
+.field + .field {
+  border-radius: 0 0 1.5rem 1.5rem;
 }
 
 .field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--gold);
+  border-color: var(--gold);
 }
 
-.field input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.8rem 0.5rem 0.8rem 1.4rem;
+.field:first-child:focus-within {
+  box-shadow: 0 2px 0 var(--gold);
+  z-index: 1;
+}
+
+.field label {
+  display: block;
+  color: var(--suit);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--suit);
   font: inherit;
+  line-height: 1.5;
+  resize: none;
 }
 
-.field input:focus {
+.field textarea {
+  width: calc(100% - 6.5rem);
+}
+
+.field input:focus,
+.field textarea:focus {
   outline: none;
 }
 
-.field input::placeholder {
+.field ::placeholder {
   color: #9a90b8;
+  opacity: 1;
 }
 
 .field button {
-  margin: 5px;
-  padding: 0 1.5rem;
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.55rem 1.4rem;
   border: 0;
   border-radius: 999px;
   background: var(--gold);
@@ -467,4 +493,11 @@ main {
     width: 34px;
     height: 34px;
   }
+}
+
+/* Thông báo có thể nằm trước phi hành gia nên cần nền riêng */
+#form-status:not(:empty) {
+  padding-block: 0.3rem;
+  border-radius: 1rem;
+  background: rgb(6 4 18 / 0.88);
 }
