@@ -5,6 +5,7 @@ import { Astronaut } from "./astronaut";
 import { Hologram } from "./hologram";
 import { MailShip } from "./mailship";
 import { Meteors } from "./meteors";
+import { breathe, nextFrame } from "./pace";
 import { makePlanet, makeRing, SUN } from "./planet";
 import { makeProp } from "./props";
 import { Ship } from "./ship";
@@ -124,11 +125,12 @@ function buildEnvironment(renderer: THREE.WebGLRenderer) {
   panel("#ff8a5c", 1.6, 0, -6, 3, 9, 3);
   panel("#5c7cff", 1.4, -7, -1, -3, 5, 8);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0.03);
+  const target = pmrem.fromScene(scene);
   pmrem.dispose();
   return target.texture;
 }
 
+const MAX_PIXELS = 3_700_000;
 /** Vào cảnh: tàu bay từ sau lưng người xem ra chỗ đậu. */
 const ENTRANCE = 2.6;
 /** Năm lần bấm liên tiếp, mỗi lần cách nhau không quá ngần này mili giây, thì có mưa sao băng. */
@@ -140,18 +142,25 @@ export interface SceneEvents {
   onTravel: (t: number) => void;
 }
 
-export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: SceneEvents) {
+/** Dựng cảnh thành từng phần nhỏ, giữa các phần nhường luồng chính cho trình duyệt. Trả về hàm dọn dẹp. */
+export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: SceneEvents) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const small = matchMedia("(max-width: 800px), (pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-  let dpr = Math.min(devicePixelRatio, small ? 1.5 : 2);
+  // Kiểm lỗi shader buộc trình duyệt đứng chờ biên dịch xong, chỉ cần khi phát triển
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  // Màn hình rất lớn thì không vẽ quá số điểm ảnh này
+  const fit = Math.sqrt(MAX_PIXELS / (innerWidth * innerHeight));
+  let dpr = Math.min(devicePixelRatio, small ? 1.5 : 2, Math.max(fit, 0.8));
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+  await breathe();
   const scene = new THREE.Scene();
   scene.environment = buildEnvironment(renderer);
+  await breathe();
   scene.environmentIntensity = 0.55;
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
 
@@ -170,6 +179,7 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   const hologram = new Hologram();
   scene.add(stars, dust, meteors.mesh, hologram.group);
 
+  await breathe();
   let stations = buildStations(false);
 
   // ---- Hành tinh ----
@@ -177,7 +187,8 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   const size = small ? 512 : 768;
   const planets = [
     makePlanet("earth", detail, size),
-    makePlanet("moon", detail, size),
+    // Nhìn gần và lâu nhất nên cần nét hơn các hành tinh khác
+    makePlanet("moon", detail, small ? 640 : 1024, [small ? "moon-small" : "moon", "moon-height"]),
     makePlanet("mars", detail, size),
     makePlanet("enceladus", detail, small ? 512 : 1024),
     // Không phải điểm dừng: hiện trên bầu trời của Enceladus
@@ -206,6 +217,24 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   // Trục Sao Hoả nghiêng 25 độ như thật, thấy được chỏm băng
   planets[2].group.rotation.set(0.3, 0, 0.44);
 
+  const makeGroundShadow = (parent: THREE.Object3D, radius: number) => {
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 40),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uA: { value: 0 } },
+        vertexShader:
+          "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader:
+          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.02,.04,.09,smoothstep(1.,.1,length(v))*.65*uA); }",
+      }),
+    );
+    parent.add(mesh);
+    return mesh;
+  };
+
+  await breathe();
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
   const LATITUDE = 0.74;
   const spin = new THREE.Group();
@@ -214,19 +243,42 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   spin.add(planets[1].ball);
   // Nửa quen thuộc của Mặt Trăng ứng với dự án đầu tiên
   planets[1].ball.rotation.y = -Math.PI / 2;
-  const beacons = landmarks.map((name, i) => {
+  /** Khoảng cách từ tâm hành tinh để vật vừa chạm mặt cầu, không điểm nào lún xuống. */
+  const restingHeight = (object: THREE.Object3D, radius: number) => {
+    let rest = 0;
+    const p = new THREE.Vector3();
+    object.updateMatrixWorld(true);
+    object.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const points = o.geometry.getAttribute("position");
+      for (let n = 0; n < points.count; n++) {
+        p.fromBufferAttribute(points, n).applyMatrix4(o.matrixWorld);
+        const across = p.x * p.x + p.y * p.y;
+        if (across < radius * radius) rest = Math.max(rest, Math.sqrt(radius * radius - across) - p.z);
+      }
+    });
+    return rest;
+  };
+  const beacons: THREE.Object3D[] = [];
+  for (const [i, name] of landmarks.entries()) {
+    await breathe();
     const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
     holder.rotation.set(-LATITUDE, angle, 0, "YXZ");
     const mark = makeProp[name]();
-    mark.position.z = 12;
-    mark.rotation.x = Math.PI / 2 - 0.25;
+    // Ngả ra sau cho dễ nhìn; laptop thì đáy phải nằm phẳng trên mặt đất
+    mark.rotation.x = Math.PI / 2 - { headphones: 0.25, bike: 0.25, keyboard: 0.6, laptop: 0 }[name];
     mark.scale.setScalar(name === "keyboard" ? 2 : 2.5);
-    if (name === "keyboard") mark.position.z += 1.7;
+    // Đáy phẳng chạm đất ở chính giữa, nơi không có đỉnh nào để đo
+    mark.position.z = Math.max(restingHeight(mark, 12), name === "laptop" ? 12.15 : 0);
+    const shade = makeGroundShadow(holder, 1);
+    shade.position.z = 12.03;
+    shade.scale.set(3.1, name === "laptop" ? 2.6 : 1.3, 1);
+    shade.material.uniforms.uA.value = 1.3;
     holder.add(mark);
     spin.add(holder);
-    return mark;
-  });
+    beacons.push(mark);
+  }
 
   // Chảo ăng-ten ở điểm hạ cánh
   const dish = new THREE.Group();
@@ -250,34 +302,19 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
     dish.quaternion.setFromUnitVectors(V(0, 1, 0), up);
     planets[3].group.add(dish);
   }
-  const makeGroundShadow = (radius: number) => {
-    const mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(radius, 40),
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: { uA: { value: 0 } },
-        vertexShader:
-          "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader:
-          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.02,.04,.09,smoothstep(1.,.1,length(v))*.65*uA); }",
-      }),
-    );
-    planets[3].group.add(mesh);
-    return mesh;
-  };
-  const footShadow = makeGroundShadow(0.7);
-  const shipShadow = makeGroundShadow(2);
+  const footShadow = makeGroundShadow(planets[3].group, 0.7);
+  const shipShadow = makeGroundShadow(planets[3].group, 2);
 
   // ---- Đồ vật trôi quanh phi hành gia ở phần mở đầu ----
-  const floaters = [
+  const layout = [
     { make: makeProp.keyboard, wide: V(-3.1, 1.75, 1.6), tall: V(-1.5, 3.1, 0), scale: 0.82, turn: V(-0.25, 0.45, 0.22) },
     { make: makeProp.laptop, wide: V(5.6, 1.75, 0), tall: V(2.0, 3.2, -1), scale: 0.95, turn: V(0.35, -0.6, -0.25) },
     { make: makeProp.bike, wide: V(-5.9, -0.5, -2), tall: V(-2.1, -1.1, 0), scale: 1.05, turn: V(0.1, 0.5, 0.3) },
     { make: makeProp.headphones, wide: V(-0.55, 2.5, -3), tall: V(0.4, 5.2, -3), scale: 1, turn: V(0.2, 0.55, -0.25) },
     { make: makeProp.mouse, wide: V(-3.0, 0.3, 0.5), tall: V(0.15, -2.5, 0), scale: 0.85, turn: V(1.05, 0.35, 0.5) },
     { make: makeProp.mug, wide: V(4.5, -0.85, 1.6), tall: V(2.0, -0.9, 1), scale: 0.85, turn: V(0.2, 0.3, -0.45) },
-  ].map((f, i) => {
+  ];
+  const makeFloater = (f: (typeof layout)[number], i: number) => {
     const object = f.make();
     const pivot = new THREE.Group();
     const center = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
@@ -286,10 +323,18 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
     pivot.scale.setScalar(f.scale);
     scene.add(pivot);
     return { ...f, pivot, push: V(0, 0, 0), drift: V(0, 0, 0), speed: V(0, 0, 0), whirl: 0, phase: i * 1.9 };
-  });
+  };
+  const floaters: ReturnType<typeof makeFloater>[] = [];
+  for (const [i, f] of layout.entries()) {
+    await breathe();
+    floaters.push(makeFloater(f, i));
+  }
 
+  await breathe();
   const astronaut = new Astronaut();
+  await breathe();
   const ship = new Ship();
+  await breathe();
   scene.add(astronaut.group, ship.group);
   const mailShip = new MailShip(scene, camera, canvas);
 
@@ -429,6 +474,23 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   let entrance = 1;
   let entering = false;
   introDone.then(() => (entering = true));
+  const order = planets.map((_, n) => n);
+  /** Phần của cảnh đã biên dịch xong, chờ nạp dần lên card đồ hoạ. */
+  const queue: THREE.Object3D[] = [];
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  let fence: WebGLSync | null = null;
+  /** Đánh dấu việc nặng vừa gửi, để biết lúc nào card đồ hoạ làm xong. */
+  function mark() {
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+  }
+  function gpuBusy() {
+    if (!fence) return false;
+    if (!gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true;
+    gl.deleteSync(fence);
+    fence = null;
+    return false;
+  }
   let reported = -1;
   let rush = 0;
   let t = -1;
@@ -459,13 +521,24 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
     const motion = reduced.matches ? 0 : 1;
     clock += dt * motion;
 
-    // Vẽ dần bề mặt các hành tinh ở xa, mỗi khung hình một mặt, để không bị khựng
-    const pending = planets.find((p) => p.loaded && !p.baked);
-    if (pending) {
-      pending.bake(renderer);
-    } else if (elapsed < 200) {
-      // Máy không theo kịp thì giảm độ phân giải thay vì để giật
-      slow = clamp(slow + (elapsed > 21 ? 1 : -0.5), 0, 50);
+    // Vẽ dần bề mặt hành tinh, gần chỗ đang đứng làm trước; sắp tới nơi mà chưa xong thì vẽ gấp
+    const away = (n: number) => Math.abs(Math.min(n + 1, 4) - t);
+    const pending = order.filter((n) => planets[n].ready && !planets[n].baked).sort((p, q) => away(p) - away(q))[0];
+    if (!gpuBusy()) {
+      if (pending !== undefined && (away(pending) < 1.2 || !queue.length)) {
+        for (let n = away(pending) < 1.2 ? 4 : 1; n > 0; n--) planets[pending].bake(renderer);
+        mark();
+      } else if (queue.length) {
+        preload(queue.shift()!);
+        mark();
+      } else {
+        hologram.warm(renderer);
+      }
+    }
+    // Máy không theo kịp thì giảm độ phân giải thay vì để giật; càng chậm giảm càng nhanh
+    if (elapsed < 400) {
+      const limit = pending === undefined && !queue.length ? 21 : 34;
+      slow = clamp(slow + (elapsed > 45 ? 4 : elapsed > limit ? 1 : -0.5), 0, 50);
       if (slow === 50 && dpr > 0.8) {
         slow = 0;
         dpr = Math.max(0.8, dpr * 0.8);
@@ -722,21 +795,7 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   addEventListener("pointermove", onPointer, { passive: true });
   addEventListener("pointerover", onOver, { passive: true });
   addEventListener("click", onClick);
-  // Hành tinh gần chỗ người xem đang đứng phải xong trước khi hiện cảnh
-  const nearest = Math.round(journey(scrollY));
-  const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2, ...(nearest === 4 ? [4] : [])];
-  // Biên dịch hết shader từ đầu để không khựng khi vật thể mới xuất hiện
-  Promise.all([renderer.compileAsync(scene, camera), ...urgent.map((n) => planets[n].ready)]).then(() => {
-    if (stopped) return;
-    for (const n of urgent) while (planets[n].loaded && !planets[n].bake(renderer));
-    last = performance.now();
-    raf = requestAnimationFrame((now) => {
-      frame(now);
-      onReady();
-    });
-  });
-
-  return () => {
+  function dispose() {
     stopped = true;
     mailShip.dispose();
     planets.forEach((p) => p.dispose());
@@ -758,5 +817,76 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
     });
     scene.environment?.dispose();
     renderer.dispose();
-  };
+  }
+
+  // Hành tinh gần chỗ người xem đang đứng phải xong trước khi hiện cảnh
+  const nearest = Math.round(journey(scrollY));
+  const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2, ...(nearest === 4 ? [4] : [])];
+  /** Vẽ thử một phần của cảnh vào vài điểm ảnh, để hình khối và ảnh của nó nằm sẵn trên card đồ hoạ. */
+  function preload(part: THREE.Object3D) {
+    const restore: (() => void)[] = [];
+    const set = <K extends "visible" | "frustumCulled">(o: THREE.Object3D, key: K, value: boolean) => {
+      const old = o[key];
+      o[key] = value;
+      restore.push(() => (o[key] = old));
+    };
+    for (const other of scene.children) if (other !== part && !(other instanceof THREE.Light)) set(other, "visible", false);
+    part.traverse((o) => {
+      set(o, "visible", true);
+      set(o, "frustumCulled", false);
+    });
+    const viewport = renderer.getViewport(new THREE.Vector4());
+    renderer.setViewport(0, 0, 4, 4);
+    renderer.render(scene, camera);
+    renderer.setViewport(viewport);
+    restore.reverse().forEach((undo) => undo());
+  }
+  async function begin() {
+    // Chỉ nạp trước những gì sắp nhìn thấy. Đợi card đồ hoạ xong phần này mới gửi phần kế,
+    // vì gửi dồn một lúc thì cả trang phải đứng chờ
+    const settled = async () => {
+      do await nextFrame();
+      while (!stopped && gpuBusy());
+    };
+    const prepared = Promise.all(urgent.map((n) => planets[n].prepare(renderer)));
+    const later = new Set<THREE.Object3D>([hologram.group, meteors.mesh, mailShip.object]);
+    planets.forEach((p, n) => !urgent.includes(n) && later.add(p.group));
+    if (nearest > 0) floaters.forEach((f) => later.add(f.pivot));
+    const parts = scene.children.filter((o) => !(o instanceof THREE.Light) && o !== sun.target && o !== rim.target);
+    for (const part of parts) {
+      if (later.has(part)) continue;
+      await renderer.compileAsync(part, camera, scene);
+      if (stopped) return;
+      preload(part);
+      mark();
+      await settled();
+    }
+    await prepared;
+    for (const n of urgent)
+      while (!stopped && planets[n].ready && !planets[n].baked) {
+        planets[n].bake(renderer);
+        mark();
+        await settled();
+      }
+    if (stopped) return;
+    last = performance.now();
+    raf = requestAnimationFrame((now) => {
+      frame(now);
+      onReady();
+    });
+    // Phần còn lại làm lần lượt ở nền, sau khi màn mở đầu đã xong
+    await introDone;
+    for (const part of later) {
+      if (stopped) return;
+      await renderer.compileAsync(part, camera, scene);
+      queue.push(part);
+    }
+    for (const n of order) if (!stopped) await planets[n].prepare(renderer);
+  }
+  begin().catch((error) => {
+    console.warn("Không dựng được cảnh 3D:", error);
+    onReady();
+  });
+
+  return dispose;
 }
