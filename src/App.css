@@ -1,16 +1,303 @@
-#root {
-  max-width: 1280px;
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+
+.scene.is-ready {
+  opacity: 1;
+}
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
   display: flex;
-  justify-content: center;
   align-items: center;
-  margin: 0 auto;
-  padding: 2rem;
+  justify-content: space-between;
+  padding: 1.1rem clamp(1.25rem, 4vw, 4rem);
+}
+
+.logo {
+  display: flex;
+}
+
+.logo img {
+  filter: brightness(1.7) saturate(0.8);
+}
+
+.bar nav {
+  display: flex;
+  gap: clamp(0.9rem, 2.4vw, 2.2rem);
+}
+
+.bar nav a {
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-shadow: 0 0 10px var(--void), 0 0 4px var(--void);
+  border-bottom: 2px solid transparent;
+}
+
+.bar nav a:hover,
+.bar nav a[aria-current] {
+  color: var(--suit);
+}
+
+.bar nav a[aria-current] {
+  border-color: var(--gold);
+}
+
+/* Chữ của hero nằm dưới canvas để phi hành gia bay phía trước tên */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, 5vh, 3.5rem);
+}
+
+.hero h1 {
+  font-size: 15.2vw;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+
+.hero p {
+  max-width: 34ch;
+  margin-top: 1.4rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.5;
+}
+
+/* Khoảng trống phía trên mỗi điểm dừng là quãng đường bay */
+.stop {
+  --planet: var(--gold);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  margin-top: 150vh;
+  padding: 6rem clamp(1.25rem, 6vw, 7rem);
+}
+
+.stop.right {
+  justify-content: flex-end;
+}
+
+.copy {
+  width: min(100%, 33rem);
+}
+
+#gioi-thieu {
+  --planet: #b9a2ff;
+}
+
+#du-an {
+  --planet: #5fe0e6;
+}
+
+#do-nghe {
+  --planet: #ffb469;
+}
+
+.stop h2 {
+  font-size: clamp(2rem, 3.7vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.stop h2 + p {
+  margin-top: 1.6rem;
+}
+
+.stop p + p {
+  margin-top: 1rem;
+}
+
+.projects {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Tiêu đề đi cùng dự án đầu tiên, mỗi dự án chiếm gần trọn một màn hình */
+.projects h2 {
+  position: absolute;
+  top: 7rem;
+}
+
+.projects article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.projects h3 {
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.projects article p {
+  margin-top: 1rem;
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--planet);
+}
+
+.projects article a {
+  margin-top: 1.5rem;
+  color: var(--suit);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--planet);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.projects article a:hover {
+  color: var(--planet);
+}
+
+.tools dl {
+  margin: 2.2rem 0 0;
+}
+
+.tools dl > div + div {
+  margin-top: 1.4rem;
+}
+
+.tools dt {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--planet);
+}
+
+.tools dd {
+  margin: 0.15rem 0 0;
+  color: var(--suit);
+}
+
+.landing {
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(6rem, 14vh, 9rem);
   text-align: center;
 }
 
-.hello {
-  font-size: 2em;
-  filter: drop-shadow(0 0 2em #646cffaa);
+.landing .copy {
+  width: min(100%, 48rem);
+}
+
+.landing p {
+  max-width: 44ch;
+  margin-inline: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.6rem;
+}
+
+.button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #22103a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #ffc981;
+}
+
+.button.quiet {
+  background: none;
+  color: var(--suit);
+  box-shadow: inset 0 0 0 2px var(--lilac);
+}
+
+/* Màn hình dọc: hành tinh ở nửa trên, chữ ở nửa dưới */
+@media (max-aspect-ratio: 95/100) {
+  .bar {
+    padding-block: 0.8rem;
+  }
+
+  .bar nav a {
+    font-size: 0.875rem;
+  }
+
+  .stop:not(.landing) {
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .stop .copy {
+    width: min(100%, 36rem);
+    margin-inline: auto;
+  }
+
+  .stop:not(.landing, .projects) .copy,
+  .projects article {
+    padding: 5rem 0 7vh;
+  }
+
+  .stop:not(.landing, .projects) .copy,
+  .projects article {
+    position: relative;
+  }
+
+  /* Nền tối dần để chữ không chìm vào bề mặt hành tinh */
+  .stop:not(.landing, .projects) .copy::before,
+  .projects article::before {
+    content: "";
+    position: absolute;
+    inset: auto -50vw 0;
+    z-index: -1;
+    height: 100%;
+    background: linear-gradient(transparent, rgb(6 4 18 / 0.8) 5rem, rgb(6 4 18 / 0.8) 80%, transparent);
+  }
+
+  .projects article {
+    justify-content: flex-end;
+    min-height: 0;
+    margin-top: 55vh;
+  }
+
+  .projects article:first-of-type {
+    margin-top: 48vh;
+  }
+
+  .projects h2 {
+    position: static;
+    padding-top: 5rem;
+  }
 }
