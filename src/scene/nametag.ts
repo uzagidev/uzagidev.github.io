@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { content, type NamedThing } from "../content";
+import { content, type CraftName } from "../content";
 
 /** Nhãn hiện ngần này mili giây rồi tự tắt. */
 const STAY = 4000;
@@ -8,7 +8,7 @@ const TEXT = ".bar, main h1, main h2, main h3, main p, main li, .panel, form";
 
 type Side = "right" | "left" | "above" | "below";
 
-/** Nhãn tên bay theo vật vừa được bấm vào. */
+/** Nhãn tên bay theo tàu vừa được bấm vào. */
 export class NameTag {
   private readonly box = document.createElement("div");
   private object: THREE.Object3D | null = null;
@@ -24,12 +24,12 @@ export class NameTag {
     canvas.after(this.box);
   }
 
-  show(thing: NamedThing, object: THREE.Object3D, radius: number) {
+  show(craft: CraftName, object: THREE.Object3D, radius: number) {
     const { names } = content[document.documentElement.lang === "en" ? "en" : "vi"];
-    const [name, note] = names[thing];
+    const [name, note] = names[craft];
     const title = document.createElement("strong");
     title.textContent = name;
-    this.box.replaceChildren(title, ...(note ? [Object.assign(document.createElement("span"), { textContent: note })] : []));
+    this.box.replaceChildren(title, Object.assign(document.createElement("span"), { textContent: note }));
     this.object = object;
     this.radius = radius;
     this.until = performance.now() + STAY;

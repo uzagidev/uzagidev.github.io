@@ -19,7 +19,7 @@ main {
   opacity: 1;
 }
 
-/* Nhãn tên hiện khi bấm vào một vật trong cảnh 3D */
+/* Nhãn tên hiện khi bấm vào các tàu thật */
 .name-tag {
   position: fixed;
   top: 0;

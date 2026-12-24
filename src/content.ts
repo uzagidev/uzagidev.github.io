@@ -75,7 +75,7 @@ const vi = {
   description: "Trang cá nhân của uzagidev.",
   home: "Về đầu trang",
   sections: "Các mục",
-  /** Tên hiện khi bấm vào vật trong cảnh 3D: [tên, ghi chú]. */
+  /** Tên hiện khi bấm vào các tàu thật: [tên, ghi chú]. */
   names: {
     station: ["Trạm Vũ trụ Quốc tế ISS", "Từ năm 1998"],
     hubble: ["Kính viễn vọng Hubble", "Phóng năm 1990"],
@@ -83,16 +83,6 @@ const vi = {
     webb: ["Kính James Webb", "Phóng năm 2021"],
     juno: ["Juno", "Tới Sao Mộc, phóng năm 2011"],
     voyager: ["Voyager 1", "Phóng năm 1977"],
-    dragonfruit: ["Thanh long", ""],
-    watermelon: ["Dưa hấu", ""],
-    mangosteen: ["Măng cụt", ""],
-    pineapple: ["Trái thơm và cam", ""],
-    keyboard: ["Bàn phím tách đôi", ""],
-    laptop: ["Laptop", ""],
-    bike: ["Xe đạp", ""],
-    headphones: ["Tai nghe", ""],
-    mouse: ["Chuột", ""],
-    mug: ["Cà phê", ""],
   },
   nav: { about: "Giới thiệu", projects: "Dự án", tools: "Đồ nghề", contact: "Liên hệ" },
   /** Tên các chặng trên bản đồ hành trình. */
@@ -136,13 +126,13 @@ const vi = {
 };
 
 export type Content = typeof vi;
-export type NamedThing = keyof Content["names"];
+export type CraftName = keyof Content["names"];
 
 const en: Content = {
   description: "The personal site of uzagidev.",
   home: "Back to top",
   sections: "Sections",
-  /** Tên hiện khi bấm vào vật trong cảnh 3D: [tên, ghi chú]. */
+  /** Tên hiện khi bấm vào các tàu thật: [tên, ghi chú]. */
   names: {
     station: ["International Space Station", "Since 1998"],
     hubble: ["Hubble Space Telescope", "Launched 1990"],
@@ -150,16 +140,6 @@ const en: Content = {
     webb: ["James Webb Space Telescope", "Launched 2021"],
     juno: ["Juno", "To Jupiter, launched 2011"],
     voyager: ["Voyager 1", "Launched 1977"],
-    dragonfruit: ["Dragon fruit", ""],
-    watermelon: ["Watermelon", ""],
-    mangosteen: ["Mangosteen", ""],
-    pineapple: ["Pineapple and orange", ""],
-    keyboard: ["Split keyboard", ""],
-    laptop: ["Laptop", ""],
-    bike: ["Bicycle", ""],
-    headphones: ["Headphones", ""],
-    mouse: ["Mouse", ""],
-    mug: ["Coffee", ""],
   },
   nav: { about: "About", projects: "Projects", tools: "Tools", contact: "Contact" },
   stops: ["Launch", "Earth", "The Moon", "Mars", "Saturn"],

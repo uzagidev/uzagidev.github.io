@@ -281,8 +281,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     return rest;
   };
   const beacons: THREE.Object3D[] = [];
-  /** Điểm giữa thân mỗi trái cây, để bắt cú bấm và đặt nhãn tên. */
-  const fruitTips: THREE.Object3D[] = [];
   for (const [i, name] of landmarks.entries()) {
     await breathe();
     const angle = (i / landmarks.length) * Math.PI * 2;
@@ -301,10 +299,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     holder.add(mark);
     spin.add(holder);
     beacons.push(mark);
-    const tip = new THREE.Object3D();
-    tip.position.z = 13.6;
-    holder.add(tip);
-    fruitTips.push(tip);
   }
 
   // Xe tự hành đứng yên gần đỉnh Sao Hoả, hành tinh lăn bên dưới đưa từng thùng đồ tới
@@ -380,7 +374,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   // ---- Đồ vật trôi quanh phi hành gia ở phần mở đầu ----
   const layout = [
     {
-      name: "keyboard" as const,
       make: makeProp.keyboard,
       wide: V(-3.1, 1.75, 1.6),
       tall: V(-1.5, 3.1, 0),
@@ -388,7 +381,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       turn: V(-0.25, 0.45, 0.22),
     },
     {
-      name: "laptop" as const,
       make: makeProp.laptop,
       wide: V(5.6, 1.75, 0),
       tall: V(2.0, 3.2, -1),
@@ -396,7 +388,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       turn: V(0.35, -0.6, -0.25),
     },
     {
-      name: "bike" as const,
       make: makeProp.bike,
       wide: V(-5.9, -0.5, -2),
       tall: V(-2.1, -1.1, 0),
@@ -404,7 +395,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       turn: V(0.1, 0.5, 0.3),
     },
     {
-      name: "headphones" as const,
       make: makeProp.headphones,
       wide: V(-0.55, 2.5, -3),
       tall: V(0.4, 5.2, -3),
@@ -412,7 +402,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       turn: V(0.2, 0.55, -0.25),
     },
     {
-      name: "mouse" as const,
       make: makeProp.mouse,
       wide: V(-3.0, 0.3, 0.5),
       tall: V(0.15, -2.5, 0),
@@ -420,7 +409,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       turn: V(1.05, 0.35, 0.5),
     },
     {
-      name: "mug" as const,
       make: makeProp.mug,
       wide: V(4.5, -0.85, 1.6),
       tall: V(2.0, -0.9, 1),
@@ -674,23 +662,15 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   };
   const roverAt = (p: THREE.Vector2) =>
     atMars && touches(p, rover.group.getWorldPosition(probe).addScaledVector(UP, 1.2), 1.7, 1.4);
-  /** Tàu thật hoặc trái cây nằm dưới điểm p; vật nhỏ vẫn có vùng bấm đủ rộng cho ngón tay. */
-  const thingAt = (p: THREE.Vector2) => {
-    const under = (object: THREE.Object3D, radius: number) => {
-      const away = object.getWorldPosition(probe).distanceTo(camera.position);
+  /** Tàu thật nằm dưới điểm p; tàu ở xa vẫn có vùng bấm đủ rộng cho ngón tay. */
+  const craftAt = (p: THREE.Vector2) =>
+    fleet.find(({ pivot, scale }) => {
+      if (!pivot.visible) return false;
+      const away = pivot.position.distanceTo(camera.position);
       const least = (22 / height) * 2 * away * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      return away < 45 && touches(p, probe, Math.max(radius, least), Math.max(radius, least));
-    };
-    for (const { name, pivot, scale } of fleet)
-      if (pivot.visible && under(pivot, 1.35 * scale)) return { name, object: pivot as THREE.Object3D, radius: 1.2 * scale };
-    if (Math.abs(t - 2) < 0.05)
-      for (const [i, tip] of fruitTips.entries()) {
-        // Bỏ qua trái đang ở mặt sau Mặt Trăng
-        const hidden = tip.getWorldPosition(probe).distanceTo(camera.position) > camera.position.distanceTo(stations[2].center);
-        if (!hidden && under(tip, 1.9)) return { name: landmarks[i], object: tip, radius: 1.9 };
-      }
-    return null;
-  };
+      const reach = Math.max(1.35 * scale, least);
+      return away < 45 && touches(p, pivot.position, reach, reach);
+    });
   const astronautAt = (p: THREE.Vector2) => outside && touches(p, astronaut.group.position, 0.8, 1.6);
 
   const onOver = (e: PointerEvent) => {
@@ -711,10 +691,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const link = linkAt(click);
     if (link) return link.click();
     nameTag.hide();
-    const floater = floaterAt(click);
-    const thing = floater ? { name: floater.name, object: floater.pivot, radius: 0.9 * floater.scale } : thingAt(click);
+    const craft = craftAt(click);
     // Phi hành gia đứng trước thì ưu tiên phi hành gia
-    if (thing && !astronautAt(click)) nameTag.show(thing.name, thing.object, thing.radius);
+    if (craft && !astronautAt(click)) nameTag.show(craft.name, craft.pivot, 1.2 * craft.scale);
     if (reduced.matches) return;
     if (astronautAt(click)) {
       if (clock - greeted > 2.4) greeted = clock;
@@ -723,7 +702,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const picked = toolAt(click);
     if (picked) return void (crates[picked[0]].tools[picked[1]].whirl = 1);
     if (roverAt(click)) return rover.hop();
-    const hit = floater;
+    const hit = floaterAt(click);
     if (!hit) return;
     // Đẩy ra xa điểm chạm và lùi vào trong, xoay vài vòng rồi trôi về
     spot.copy(hit.pivot.position).project(camera);
@@ -1086,8 +1065,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       const hot =
         !!link ||
         !!over ||
-        (!overControl && (!!thingAt(pointer) || (t < 0.3 && !!floaterAt(pointer)))) ||
-        (!overControl && motion > 0 && (astronautAt(pointer) || roverAt(pointer)));
+        (!overControl &&
+          (!!craftAt(pointer) ||
+            (motion > 0 && (astronautAt(pointer) || roverAt(pointer) || (t < 0.3 && !!floaterAt(pointer))))));
       document.body.style.cursor = hot ? "pointer" : "";
     }
     meteors.update(dt, camera.aspect);
