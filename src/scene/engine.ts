@@ -173,12 +173,17 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   });
 
   const saturn = planets[4];
-  const ring = makeRing(8.1, 13.3, 6.5);
-  ring.rotation.set(-Math.PI / 2 + 0.12, 0.34, 0);
+  // Tỉ lệ thật: vành C bắt đầu ở 1,24 và vành A kết thúc ở 2,27 bán kính hành tinh
+  const ring = makeRing(7.27, 13.3, 5.86);
+  ring.rotation.x = -Math.PI / 2;
   ring.material.uniforms.uC.value = saturn.group.position;
   saturn.group.add(ring);
-  // Sao Thổ hơi dẹt và nghiêng cùng mặt phẳng vành đai
-  saturn.group.children[0].scale.y = 0.93;
+  // Hai cực dẹt 10% như thật
+  saturn.ball.scale.y = saturn.halo.scale.y = 0.9;
+  // Nghiêng cả nhóm 26,7 độ để sọc mây luôn song song với vành đai
+  const tilt = THREE.MathUtils.degToRad(26.7);
+  const pole = V(0.947 * Math.sin(tilt), Math.cos(tilt), 0.321 * Math.sin(tilt)).normalize();
+  saturn.group.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, pole);
   // Việt Nam hướng về người xem khi vừa rời Trái Đất
   const VIETNAM = -THREE.MathUtils.degToRad(105 + 90);
   planets[0].group.rotation.set(0.22, 0, -0.12);

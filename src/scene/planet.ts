@@ -18,7 +18,7 @@ const STYLES: Record<PlanetKind, PlanetStyle> = {
   moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 1.5, maps: ["moon", "moon-height"] },
   mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
   enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9 },
-  saturn: { radius: 6.5, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
+  saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
 };
 
 const NOISE = `
@@ -188,13 +188,14 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number) {
     uTime: { value: 0 },
   };
   const surface = new THREE.ShaderMaterial({
-    defines: { ...(normal && { BUMP: 1 }), ...(clouds && { CLOUDS: 1 }) },
+    defines: { ...(normal && { BUMP: 1 }), ...(clouds && { CLOUDS: 1 }), ...(kind === "saturn" && { RINGS: 1, RADIUS: style.radius.toFixed(3) }) },
     uniforms,
-    vertexShader: `varying vec3 vP, vN, vW; varying mat3 vM;
-      void main(){ vP=position; vM=mat3(modelMatrix); vN=vM*normal;
+    vertexShader: `varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
+      void main(){ vC=modelMatrix[3].xyz; vPole=normalize(modelMatrix[1].xyz); vP=position; vM=mat3(modelMatrix); vN=vM*normal;
         vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform samplerCube uColor,uNormal,uCloudMap; uniform vec3 uAtm,uSun; uniform float uTime;
-      varying vec3 vP, vN, vW; varying mat3 vM;
+      varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
+      float band(float r,float a,float b){ return smoothstep(a-.015,a+.015,r)*smoothstep(b+.015,b-.015,r); }
       void main(){
         vec4 tex=textureCube(uColor,vP); vec3 col=tex.rgb*tex.rgb; float sea=tex.a;
         vec3 N=normalize(vN), B=N, V=normalize(cameraPosition-vW);
@@ -207,6 +208,12 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number) {
           cl=textureCube(uCloudMap,q).r*.9; col=mix(col,vec3(.95,.97,1.),cl); B=normalize(mix(B,N,cl));
         #endif
         float day=smoothstep(-.15,.35,dot(N,uSun));
+        #ifdef RINGS
+          // Bóng vành đai đổ lên hành tinh: dò theo tia nắng tới mặt phẳng vành
+          vec3 p=vW-vC; float s=-dot(p,vPole)/dot(uSun,vPole); float r=length(p+uSun*s)/RADIUS;
+          float cover=band(r,1.24,1.53)*.2+band(r,1.53,1.95)*.85+band(r,2.03,2.27)*.55;
+          day*=1.-cover*step(0.,s);
+        #endif
         vec3 lit=col*(max(dot(B,uSun),0.)*day*1.5+vec3(.018,.018,.035));
         lit+=sea*(1.-cl)*pow(max(dot(reflect(-uSun,N),V),0.),40.)*.55*vec3(1.,.9,.8);
         lit+=uAtm*pow(1.-max(dot(N,V),0.),3.)*(day*.95+.06);
@@ -242,6 +249,7 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number) {
   return {
     group,
     ball,
+    halo,
     uniforms,
     bake,
     dispose,
@@ -276,12 +284,12 @@ export function makeRing(inner: number, outer: number, planetRadius: number) {
       void main(){ float t=(length(vP)-uA)/(uB-uA);
         // Vành C mờ, vành B sáng, khe Cassini, vành A có khe Encke
         float grain=.72+.28*n1(t*70.)*(.6+.4*n1(t*240.));
-        float a=band(t,0.,.2)*.2+band(t,.2,.62)*(.72+.26*n1(t*32.))+band(t,.62,.7)*.05+band(t,.7,1.)*.62*(1.-.8*band(t,.9,.912));
+        float a=band(t,0.,.28)*.2+band(t,.28,.69)*(.72+.26*n1(t*32.))+band(t,.69,.765)*.05+band(t,.765,1.)*.62*(1.-.8*band(t,.94,.952));
         a*=grain;
         // Bóng hành tinh đổ lên vành đai
         vec3 q=vW-uC; float along=dot(q,uSun); float away=length(q-uSun*along);
         float shade=along<0. ? smoothstep(uR*.94,uR*1.06,away) : 1.;
-        vec3 c=mix(vec3(.5,.4,.29),vec3(.86,.74,.56),smoothstep(.1,.4,t)); c=mix(c,vec3(.68,.62,.54),smoothstep(.62,.72,t));
+        vec3 c=mix(vec3(.5,.4,.29),vec3(.86,.74,.56),smoothstep(.15,.45,t)); c=mix(c,vec3(.68,.62,.54),smoothstep(.69,.77,t));
         gl_FragColor=vec4(c*(.05+.95*shade),a);
         #include <colorspace_fragment>
       }`,
