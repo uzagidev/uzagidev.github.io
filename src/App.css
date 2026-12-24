@@ -80,7 +80,9 @@ main {
   padding: 0.4rem 0;
   font-size: 0.95rem;
   text-decoration: none;
-  text-shadow: 0 0 10px var(--void), 0 0 4px var(--void);
+  text-shadow:
+    0 0 10px var(--void),
+    0 0 4px var(--void);
   border-bottom: 2px solid transparent;
 }
 
@@ -284,43 +286,138 @@ main {
 }
 
 .contact-form {
-  width: min(100%, 29rem);
+  width: min(100%, 31rem);
   margin: 1.3rem auto 0;
   text-align: left;
 }
 
-/* Hai ô nằm chung một khung: email ở trên, nội dung và nút gửi ở dưới */
-.field {
+/* Bảng liên lạc của tàu: góc vát, viền neon; đèn tín hiệu đổi màu theo trạng thái gửi */
+.console {
+  --cut: 20px;
+  --line: 1.5px;
+  --lamp: #a678ff;
   position: relative;
-  padding: 0.6rem 1.3rem 0.65rem;
-  background: rgb(6 4 18 / 0.78);
-  border: 2px solid #8d82b0;
+  filter: drop-shadow(0 0 9px rgb(127 61 255 / 0.6));
 }
 
-.field:first-child {
-  border-radius: 1.5rem 1.5rem 0 0;
-  border-bottom-width: 0;
+.console[data-status="sending"] {
+  --lamp: var(--gold);
+}
+
+.console[data-status="sent"] {
+  --lamp: #7fe8cf;
+}
+
+.console:is([data-status="invalid"], [data-status="failed"], [data-status="unavailable"]) {
+  --lamp: #ff8f78;
+}
+
+/* Hai ngàm sáng ở hai góc vuông */
+.console::before,
+.console::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: solid #b892ff;
+  pointer-events: none;
+}
+
+.console::before {
+  top: -6px;
+  right: -6px;
+  border-width: 2px 2px 0 0;
+}
+
+.console::after {
+  bottom: -6px;
+  left: -6px;
+  border-width: 0 0 2px 2px;
+}
+
+.panel,
+.screen,
+.field button {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.panel {
+  padding: var(--line);
+  background: linear-gradient(115deg, #b892ff, #6a35d8 38%, #6a35d8 62%, #b892ff);
+}
+
+.screen {
+  position: relative;
+  background:
+    radial-gradient(circle, rgb(166 120 255 / 0.2) 0.8px, transparent 1.1px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #170d38, #090519 60%);
+}
+
+.signal {
+  position: absolute;
+  top: 0.85rem;
+  right: 1.1rem;
+  display: flex;
+  gap: 5px;
+}
+
+.signal i {
+  width: 16px;
+  height: 5px;
+  background: var(--lamp);
+  box-shadow: 0 0 8px var(--lamp);
+  transform: skewX(-30deg);
+  transition: background 0.3s;
+}
+
+.console[data-status="idle"] .signal i:not(:first-child) {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.field {
+  position: relative;
+  padding: 0.65rem 1.4rem 0.7rem;
+  transition: background 0.2s;
 }
 
 .field + .field {
-  border-radius: 0 0 1.5rem 1.5rem;
+  border-top: 1px solid rgb(166 120 255 / 0.5);
 }
 
-.field:focus-within {
-  border-color: var(--gold);
+/* Vạch sáng bên trái báo ô đang nhập */
+.field::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0.8rem;
+  left: 0;
+  width: 4px;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  transform: scaleY(0);
+  transition: transform 0.2s;
 }
 
-.field:first-child:focus-within {
-  box-shadow: 0 2px 0 var(--gold);
-  z-index: 1;
+.field:has(input:focus, textarea:focus) {
+  background: rgb(255 180 84 / 0.07);
+}
+
+.field:has(input:focus, textarea:focus)::before {
+  transform: none;
+}
+
+.field:has(input:focus, textarea:focus) label {
+  color: var(--gold);
 }
 
 .field label {
   display: block;
-  color: var(--suit);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.4;
+  color: #c6abff;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.7;
 }
 
 .field input,
@@ -331,13 +428,14 @@ main {
   border: 0;
   background: none;
   color: var(--suit);
+  caret-color: var(--gold);
   font: inherit;
   line-height: 1.5;
   resize: none;
 }
 
 .field textarea {
-  width: calc(100% - 6.5rem);
+  width: calc(100% - 6.6rem);
 }
 
 .field input:focus,
@@ -350,32 +448,65 @@ main {
   opacity: 1;
 }
 
+/* Nút khớp vào góc vát của khung */
 .field button {
+  --cut: 14px;
   position: absolute;
-  right: 0.7rem;
-  bottom: 0.7rem;
-  padding: 0.55rem 1.4rem;
+  right: 6px;
+  bottom: 6px;
+  min-width: 6.4rem;
+  padding: 0.7rem 1.2rem;
   border: 0;
-  border-radius: 999px;
-  background: var(--gold);
+  background: linear-gradient(100deg, #ffc777, var(--gold) 55%, #ff9a4d);
   color: #22103a;
-  font: inherit;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .field button:hover {
-  background: #ffc981;
+  background: #ffd08c;
+}
+
+/* clip-path cắt mất viền ngoài nên báo focus bằng nền sáng và gạch chân */
+.field button:focus-visible {
+  outline: none;
+  border-radius: 0;
+  background: #fff;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
 .field button:disabled {
-  opacity: 0.7;
   cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .console[data-status="sending"] .signal i {
+    animation: signal 0.9s infinite;
+  }
+
+  .console[data-status="sending"] .signal i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .console[data-status="sending"] .signal i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes signal {
+  50% {
+    opacity: 0.2;
+  }
 }
 
 #form-status {
   min-height: 1.65em;
-  margin-top: 0.5rem;
+  max-width: none;
+  margin: 0.6rem 0 0;
   padding-left: 1.4rem;
   font-size: 0.95rem;
   color: #ffb3a1;
@@ -476,6 +607,15 @@ main {
 }
 
 @media (max-width: 350px) {
+  .field button {
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+
+  .field textarea {
+    width: calc(100% - 4.6rem);
+  }
+
   .bar {
     gap: 0.4rem;
     padding-inline: 0.8rem;
@@ -498,7 +638,6 @@ main {
 /* Thông báo có thể nằm trước phi hành gia nên cần nền riêng */
 #form-status:not(:empty) {
   padding-block: 0.3rem;
-  border-radius: 1rem;
   background: rgb(6 4 18 / 0.88);
 }
 
