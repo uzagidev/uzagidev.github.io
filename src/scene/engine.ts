@@ -76,7 +76,7 @@ function buildStations(portrait: boolean): Station[] {
     {
       ...planet(V(24, -6, -335), 9, 43, V(-0.2, 0.3, 1)),
       shift: -0.23,
-      ship: portrait ? V(2.4, 3.6, -20) : V(2.6, 3.9, -20),
+      ship: portrait ? V(2.4, 3.6, -20) : V(2.4, 3.6, -20),
       shipTurn: turn(0.35, -0.6, 0.2),
     },
     {
@@ -159,69 +159,38 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   const detail = small ? 5 : 6;
   const size = small ? 512 : 768;
   const planets = [
-    makePlanet(
-      {
-        radius: 9,
-        colors: ["#574d78", "#8379a6", "#b3a9cc", "#e6dfee"],
-        atmosphere: "#a88cff",
-        scale: 2.2,
-        craters: 1,
-        bump: 1.3,
-      },
-      detail,
-      size,
-    ),
-    makePlanet(
-      {
-        radius: 12,
-        colors: ["#0c2c5e", "#17939a", "#e88a5d", "#fbe0b4"],
-        atmosphere: "#4fd8e8",
-        scale: 1.7,
-        sea: 0.5,
-        clouds: 0.85,
-        bump: 1.1,
-      },
-      detail,
-      size,
-    ),
-    makePlanet(
-      { radius: 9, colors: ["#a9502f", "#e08e4b", "#f3c888", "#fff0d2"], atmosphere: "#ffb469", scale: 1.3, bands: 0.86 },
-      detail,
-      size,
-    ),
-    makePlanet(
-      {
-        radius: 8,
-        colors: ["#6d2a63", "#b8497e", "#e98aa0", "#ffd9d2"],
-        atmosphere: "#ff7fb0",
-        scale: 2.4,
-        craters: 0.6,
-        bump: 1,
-      },
-      detail,
-      small ? 512 : 1024,
-    ),
+    makePlanet("moon", detail, size),
+    makePlanet("earth", detail, size),
+    makePlanet("saturn", detail, small ? 384 : 512),
+    makePlanet("mars", detail, small ? 512 : 1024),
   ];
   planets.forEach((p, i) => {
     p.group.position.copy(stations[i + 1].center);
     scene.add(p.group);
   });
 
-  const ring = makeRing(10.6, 13.9, 9);
+  const ring = makeRing(8.1, 13.3, 6.5);
   ring.rotation.set(-Math.PI / 2 + 0.12, 0.34, 0);
   ring.material.uniforms.uC.value = planets[2].group.position;
   planets[2].group.add(ring);
+  // Sao Thổ hơi dẹt và nghiêng cùng mặt phẳng vành đai
+  planets[2].group.children[0].scale.y = 0.93;
+  // Xoay chỏm băng của Sao Hoả khỏi chỗ hạ cánh
+  planets[3].ball.rotation.set(0.5, 0, 1.3);
 
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
-  const TILT = 0.74;
+  const LATITUDE = 0.74;
+  const VIETNAM = 105;
   const spin = new THREE.Group();
-  planets[1].group.rotation.x = -TILT;
+  planets[1].group.rotation.x = 0.06;
   planets[1].group.add(spin);
   spin.add(planets[1].ball);
+  // Dự án đầu tiên nằm phía châu Á, các dự án sau lần lượt đi về phía đông
+  planets[1].ball.rotation.y = -THREE.MathUtils.degToRad(VIETNAM + 90);
   landmarks.forEach((name, i) => {
     const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
-    holder.rotation.y = angle;
+    holder.rotation.set(-LATITUDE, angle, 0, "YXZ");
     const mark = makeProp[name]();
     mark.position.z = 12;
     mark.rotation.x = Math.PI / 2 - 0.25;
@@ -263,7 +232,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
         vertexShader:
           "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader:
-          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.08,.01,.1,smoothstep(1.,.1,length(v))*.65*uA); }",
+          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.09,.03,.015,smoothstep(1.,.1,length(v))*.65*uA); }",
       }),
     );
     planets[3].group.add(mesh);
@@ -366,7 +335,6 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   let raf = 0;
   let stopped = false;
   let slow = 0;
-  let baking = 0;
   const target = new THREE.Vector3();
   const previous = new THREE.Vector3();
   const velocity = new THREE.Vector3();
@@ -389,8 +357,9 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
     clock += dt * motion;
 
     // Vẽ dần bề mặt các hành tinh ở xa, mỗi khung hình một mặt, để không bị khựng
-    if (baking < planets.length) {
-      if (planets[baking].bake(renderer)) baking++;
+    const pending = planets.find((p) => p.loaded && !p.baked);
+    if (pending) {
+      pending.bake(renderer);
     } else if (elapsed < 200) {
       // Máy không theo kịp thì giảm độ phân giải thay vì để giật
       slow = clamp(slow + (elapsed > 21 ? 1 : -0.5), 0, 50);
@@ -556,7 +525,8 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
       p.group.visible = p.baked && Math.abs(n + 1 - t) < 1.6;
       p.uniforms.uTime.value = clock;
     });
-    planets[0].ball.rotation.y = clock * 0.03;
+    // Mặt Trăng luôn hướng nửa quen thuộc về người xem, chỉ lắc nhẹ
+    planets[0].ball.rotation.y = -Math.PI / 2 + Math.sin(clock * 0.12) * 0.16;
     planets[2].ball.rotation.y = clock * 0.05;
     const wanted = activeProject(scrollY);
     landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
@@ -583,12 +553,10 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   // Hành tinh gần chỗ người xem đang đứng phải xong trước khi hiện cảnh
   const nearest = Math.round(journey(scrollY));
   const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2];
-  urgent.forEach((n) => {
-    while (!planets[n].bake(renderer));
-  });
   // Biên dịch hết shader từ đầu để không khựng khi vật thể mới xuất hiện
-  renderer.compileAsync(scene, camera).then(() => {
+  Promise.all([renderer.compileAsync(scene, camera), ...urgent.map((n) => planets[n].ready)]).then(() => {
     if (stopped) return;
+    for (const n of urgent) while (planets[n].loaded && !planets[n].bake(renderer));
     last = performance.now();
     raf = requestAnimationFrame((now) => {
       frame(now);

@@ -24,6 +24,7 @@ Toàn bộ chữ (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
 | `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
+| `public/textures/` | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
 | `src/useLanguage.ts` | Tự chọn ngôn ngữ theo múi giờ |
 | `src/logo.ts`, `public/images/logo.svg` | Logo |
 
