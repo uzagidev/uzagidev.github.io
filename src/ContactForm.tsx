@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import Phrases from "./Phrases";
 import { orderCourier } from "./courier";
 import Panel from "./Panel";
 import { FORM_KEY, siteName, type Content } from "./content";
@@ -84,7 +85,7 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
       {/* Bẫy bot: người thật không thấy ô này */}
       <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" hidden />
       <p id="form-status" role="status" data-status={status}>
-        {status !== "idle" && status !== "sending" && t[status]}
+        {status !== "idle" && status !== "sending" && <Phrases>{t[status]}</Phrases>}
       </p>
     </form>
   );

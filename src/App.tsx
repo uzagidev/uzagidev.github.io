@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import "./App.css";
 import Logo from "./Logo";
 import Panel from "./Panel";
+import Phrases from "./Phrases";
 import RouteMap from "./RouteMap";
 import Scene from "./Scene";
 import ContactForm from "./ContactForm";
@@ -62,14 +63,20 @@ function App() {
       <main>
         <section id="top" className="hero" data-station>
           <h1>{siteName}</h1>
-          <p>{t.intro}</p>
+          <p>
+            <Phrases>{t.intro}</Phrases>
+          </p>
         </section>
 
         <section id="about" className="stop right" data-station>
           <div className="copy">
-            <h2>{t.about.title}</h2>
+            <h2>
+              <Phrases>{t.about.title}</Phrases>
+            </h2>
             {t.about.paragraphs.map((p) => (
-              <p key={p}>{p}</p>
+              <p key={p}>
+                <Phrases>{p}</Phrases>
+              </p>
             ))}
           </div>
         </section>
@@ -82,7 +89,9 @@ function App() {
                 <Panel lamps={t.projects.length} lit={i}>
                   <div className="card">
                     <h3>{p.name}</h3>
-                    <p>{p.description}</p>
+                    <p>
+                      <Phrases>{p.description}</Phrases>
+                    </p>
                     <ul className="tech" aria-label={t.techLabel}>
                       {p.tech.map((name) => (
                         <li key={name}>{name}</li>
@@ -102,7 +111,9 @@ function App() {
 
         <section id="tools" className="stop right deck tools" data-station>
           <div className="copy">
-            <h2>{t.tools.title}</h2>
+            <h2>
+              <Phrases>{t.tools.title}</Phrases>
+            </h2>
             {t.tools.groups.map((g, i) => (
               <article key={g.name} data-tools>
                 <Panel lamps={t.tools.groups.length} lit={i}>
@@ -127,8 +138,12 @@ function App() {
 
         <section id="contact" className="stop landing" data-station>
           <div className="copy">
-            <h2>{t.contact.title}</h2>
-            <p>{t.contact.text}</p>
+            <h2>
+              <Phrases>{t.contact.title}</Phrases>
+            </h2>
+            <p>
+              <Phrases>{t.contact.text}</Phrases>
+            </p>
             <ContactForm t={t.contact} />
           </div>
         </section>

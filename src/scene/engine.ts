@@ -10,6 +10,7 @@ import { Meteors } from "./meteors";
 import { breathe, nextFrame } from "./pace";
 import { pickQuality } from "./quality";
 import { makePlanet, makeRing, SUN } from "./planet";
+import { makeLandmark } from "./moonprops";
 import { makeProp } from "./props";
 import { Rover } from "./rover";
 import { Ship } from "./ship";
@@ -283,15 +284,16 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
     holder.rotation.set(-LATITUDE, angle, 0, "YXZ");
-    const mark = makeProp[name]();
-    // Ngả ra sau cho dễ nhìn; laptop thì đáy phải nằm phẳng trên mặt đất
-    mark.rotation.x = Math.PI / 2 - { headphones: 0.25, bike: 0.25, keyboard: 0.6, laptop: 0 }[name];
-    mark.scale.setScalar(name === "keyboard" ? 2 : 2.5);
-    // Đáy phẳng chạm đất ở chính giữa, nơi không có đỉnh nào để đo
-    mark.position.z = Math.max(restingHeight(mark, 12), name === "laptop" ? 12.15 : 0);
+    const mark = makeLandmark[name]();
+    // Ngả nhẹ ra sau cho dễ nhìn
+    mark.rotation.x = Math.PI / 2 - { lander: 0.1, flag: 0.3, telescope: 0.12, mortar: 0.1 }[name];
+    mark.scale.setScalar({ lander: 2.1, flag: 1.95, telescope: 2.25, mortar: 2.3 }[name]);
+    mark.position.z = restingHeight(mark, 12);
     const shade = makeGroundShadow(holder, 1);
     shade.position.z = 12.03;
-    shade.scale.set(3.1, name === "laptop" ? 2.6 : 1.3, 1);
+    const [wide, deep] = { lander: [3.6, 3.4], flag: [1.1, 0.8], telescope: [2.3, 2.2], mortar: [3.1, 2.4] }[name];
+    shade.position.x = name === "flag" ? -1.35 : 0;
+    shade.scale.set(wide, deep, 1);
     shade.material.uniforms.uA.value = 1.3;
     holder.add(mark);
     spin.add(holder);

@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type { PropName } from "../content";
 import { LOGO_HEAD, LOGO_VISOR } from "../logo";
 import { mergeRigid } from "./merge";
 
@@ -40,6 +39,22 @@ export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingC
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+/** Cờ Việt Nam: tỉ lệ 3:2, bán kính ngôi sao bằng 1/5 chiều dài cờ. */
+export function vietnamFlag() {
+  return canvasTexture(384, 256, (ctx) => {
+    ctx.fillStyle = "#da251d";
+    ctx.fillRect(0, 0, 384, 256);
+    ctx.fillStyle = "#ffff00";
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const angle = (i * Math.PI) / 5 - Math.PI / 2;
+      const radius = (384 / 5) * (i % 2 ? 0.382 : 1);
+      ctx.lineTo(192 + Math.cos(angle) * radius, 128 + Math.sin(angle) * radius);
+    }
+    ctx.fill();
+  });
 }
 
 /** Logo neon, vẽ quanh tâm (x, y) với cạnh khung là size. */
@@ -287,7 +302,7 @@ function mug() {
   return g;
 }
 
-export const makeProp: Record<PropName | "mug" | "mouse", () => THREE.Group> = {
+export const makeProp = {
   keyboard: () => mergeRigid(keyboard()),
   laptop: () => mergeRigid(laptop()),
   bike: () => mergeRigid(bike()),

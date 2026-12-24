@@ -79,3 +79,11 @@ textarea {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Màn hình hẹp: mỗi vế câu đi liền một khối, dài quá mới ngắt và ngắt cho hai dòng cân nhau */
+@media (max-aspect-ratio: 95/100) {
+  .phrase {
+    display: inline-block;
+    text-wrap: balance;
+  }
+}

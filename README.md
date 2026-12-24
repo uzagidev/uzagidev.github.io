@@ -17,6 +17,8 @@ Mỗi dự án có hai ô để trống sẵn:
 - `image`: ảnh chiếu lên màn hologram, ví dụ `/images/projects/mot.webp` (đặt file trong `public/images/projects/`, tỉ lệ 16:10, khoảng 1024 x 640).
 - `url`: link dự án. Có link thì hiện nút và bấm được vào màn hologram.
 
+Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào không muốn bị tách thì viết `~` thay khoảng trắng, ví dụ `quan~tâm`.
+
 Đồ nghề nằm ở `toolGroups`: mỗi nhóm là một thùng đồ trên Sao Hoả (đẹp nhất với 1 tới 5 món, tối đa 4 nhóm có màu riêng). Logo chọn trong `src/techIcons.ts`; muốn thêm thì chép `path` của logo từ https://simpleicons.org.
 
 ## Bật form liên hệ

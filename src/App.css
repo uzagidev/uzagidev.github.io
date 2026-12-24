@@ -804,6 +804,10 @@ main {
 }
 
 @media (max-width: 350px) {
+  .stop h2 {
+    font-size: 1.6rem;
+  }
+
   .field button {
     min-width: 0;
     padding-inline: 1rem;

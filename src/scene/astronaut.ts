@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { makeFlameMaterial } from "./flame";
 import { mergeJoints } from "./merge";
-import { add, canvasTexture, drawLogo, mat } from "./props";
+import { add, canvasTexture, drawLogo, mat, vietnamFlag } from "./props";
 
 /** Góc khớp: [vai x, vai z, khuỷu x] và [hông x, hông z, gối x], trái rồi phải. */
 interface Pose {
@@ -77,24 +77,12 @@ export class Astronaut {
     ["#ff7a59", "#ffb454", "#5cf0d2"].forEach((c, i) =>
       add(body, new THREE.SphereGeometry(0.032, 12, 8), new THREE.MeshBasicMaterial({ color: c }), 0.13, 0.1 - i * 0.085, 0.425),
     );
-    // Cờ Việt Nam trên ngực trái: tỉ lệ 3:2, bán kính ngôi sao bằng 1/5 chiều dài cờ
-    const flag = canvasTexture(384, 256, (ctx) => {
-      ctx.fillStyle = "#da251d";
-      ctx.fillRect(0, 0, 384, 256);
-      ctx.fillStyle = "#ffff00";
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const angle = (i * Math.PI) / 5 - Math.PI / 2;
-        const radius = (384 / 5) * (i % 2 ? 0.382 : 1);
-        ctx.lineTo(192 + Math.cos(angle) * radius, 128 + Math.sin(angle) * radius);
-      }
-      ctx.fill();
-    });
+    // Cờ Việt Nam trên ngực trái
     add(body, new RoundedBoxGeometry(0.3, 0.21, 0.05, 2, 0.02), suit, 0.2, 0.305, 0.32);
     add(
       body,
       new THREE.PlaneGeometry(0.27, 0.18),
-      new THREE.MeshStandardMaterial({ map: flag, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ map: vietnamFlag(), roughness: 0.7 }),
       0.2,
       0.305,
       0.347,
