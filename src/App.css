@@ -199,32 +199,52 @@ main {
   letter-spacing: -0.02em;
 }
 
+.projects .console {
+  width: 100%;
+  text-align: left;
+}
+
+.card {
+  padding: 1.5rem 1.6rem 1.6rem;
+}
+
 .projects article p {
-  margin-top: 1rem;
+  margin-top: 0.8rem;
 }
 
 .tech {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
+  gap: 0.5rem;
   margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
-  color: var(--planet);
 }
 
-.projects article a {
-  margin-top: 1.5rem;
-  color: var(--suit);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--planet);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+.tech li {
+  --cut: 7px;
+  padding: 0.2rem 0.85rem;
+  background: rgb(127 61 255 / 0.32);
+  color: #d9ccff;
+  font-size: 0.9rem;
 }
 
-.projects article a:hover {
-  color: var(--planet);
+/* Cùng dáng với nút Gửi */
+.card a {
+  --cut: 12px;
+  display: inline-block;
+  margin-top: 1.4rem;
+  padding: 0.6rem 1.4rem;
+  background: linear-gradient(100deg, #ffc777, var(--gold) 55%, #ff9a4d);
+  color: #22103a;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.card a:hover {
+  background: #ffd08c;
 }
 
 .tools dl {
@@ -337,7 +357,11 @@ main {
 
 .panel,
 .screen,
-.field button {
+.field button,
+.card a,
+.tech li,
+.lang,
+.lang span {
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 
@@ -370,7 +394,7 @@ main {
   transition: background 0.3s;
 }
 
-.console[data-status="idle"] .signal i:not(:first-child) {
+.console[data-status="idle"] .signal i:not(.is-lit) {
   opacity: 0.3;
   box-shadow: none;
 }
@@ -471,7 +495,8 @@ main {
 }
 
 /* clip-path cắt mất viền ngoài nên báo focus bằng nền sáng và gạch chân */
-.field button:focus-visible {
+.field button:focus-visible,
+.card a:focus-visible {
   outline: none;
   border-radius: 0;
   background: #fff;
@@ -516,20 +541,114 @@ main {
   color: #7fe8cf;
 }
 
+/* Lớp ngoài là viền neon, lớp trong là mặt nút */
 .lang {
-  padding: 0.3rem 0.75rem;
+  --cut: 8px;
+  padding: 1.5px;
   border: 0;
-  border-radius: 999px;
-  background: rgb(127 61 255 / 0.45);
+  background: linear-gradient(115deg, #b892ff, #7f3dff);
   color: var(--suit);
-  font: inherit;
-  font-size: 0.9rem;
+  font-family: var(--display);
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.lang:hover {
-  background: var(--violet);
+.lang span {
+  display: block;
+  padding: 0.35rem 0.85rem;
+  background: #1d1045;
+}
+
+.lang:hover span {
+  background: #4a22a0;
+}
+
+.lang:focus-visible {
+  outline: none;
+}
+
+.lang:focus-visible span {
+  background: var(--gold);
+  color: #22103a;
+}
+
+/* Bản đồ hành trình ở mép phải */
+.route {
+  position: fixed;
+  top: 50%;
+  right: 0.8rem;
+  z-index: 3;
+  transform: translateY(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s;
+}
+
+.route.is-shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+.route svg {
+  display: block;
+  overflow: visible;
+}
+
+.route-line {
+  stroke: rgb(195 187 219 / 0.4);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+
+.route-done {
+  stroke: #a678ff;
+  stroke-width: 2;
+}
+
+.route-ship path {
+  fill: var(--gold);
+  stroke: var(--void);
+  stroke-width: 1.5;
+}
+
+.route a {
+  position: absolute;
+  inset-inline: 0;
+  height: 44px;
+  margin-top: -22px;
+  color: var(--suit);
+  text-decoration: none;
+}
+
+.route a span {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  padding: 0.2rem 0.8rem;
+  background: rgb(6 4 18 / 0.88);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+
+.route a:hover span {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Hẹp hơn thì bản đồ sẽ chạm vào chữ */
+@media (max-width: 1099px), (max-height: 480px), (max-aspect-ratio: 95/100) {
+  .route {
+    display: none;
+  }
 }
 
 /* Màn hình dọc: hành tinh ở nửa trên, chữ ở nửa dưới */
@@ -553,8 +672,11 @@ main {
   }
 
   .lang {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
+  }
+
+  .lang span {
+    padding: 0.3rem 0.6rem;
   }
 
   .stop:not(.landing) {
@@ -650,4 +772,9 @@ main {
   #form-status[data-status="failed"] {
     animation: appear 0.35s 1.3s backwards;
   }
+}
+
+/* Bấm nhanh nhiều lần trên điện thoại không bị phóng to trang */
+html {
+  touch-action: manipulation;
 }

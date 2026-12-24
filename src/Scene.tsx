@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { finishIntro } from "./intro";
+import { reportTravel } from "./travel";
 
 // Tải song song với React thay vì đợi trang dựng xong
 const engine = import("./scene/engine");
@@ -14,9 +16,18 @@ export default function Scene() {
     engine
       .then(({ startScene }) => {
         if (cancelled || !ref.current) return;
-        stop = startScene(ref.current, () => setReady(true));
+        stop = startScene(ref.current, {
+          onReady: () => {
+            setReady(true);
+            finishIntro();
+          },
+          onTravel: reportTravel,
+        });
       })
-      .catch((error) => console.warn("Không dựng được cảnh 3D:", error));
+      .catch((error) => {
+        console.warn("Không dựng được cảnh 3D:", error);
+        finishIntro();
+      });
     return () => {
       cancelled = true;
       stop?.();

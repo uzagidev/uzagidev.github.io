@@ -12,6 +12,11 @@ yarn build    # đóng gói vào dist/
 
 Toàn bộ chữ (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
 
+Mỗi dự án có hai ô để trống sẵn:
+
+- `image`: ảnh chiếu lên màn hologram, ví dụ `/images/projects/mot.webp` (đặt file trong `public/images/projects/`, tỉ lệ 16:10, khoảng 1024 x 640).
+- `url`: link dự án. Có link thì hiện nút và bấm được vào màn hologram.
+
 ## Bật form liên hệ
 
 1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
@@ -24,6 +29,8 @@ Toàn bộ chữ (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
 | `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
+| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts` | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục) |
+| `index.html`, `src/intro.ts` | Màn mở đầu logo tự vẽ |
 | `public/textures/` | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
 | `src/useLanguage.ts` | Tự chọn ngôn ngữ theo múi giờ |
 | `src/logo.ts`, `public/images/logo.svg` | Logo |

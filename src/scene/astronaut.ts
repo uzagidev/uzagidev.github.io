@@ -176,8 +176,8 @@ export class Astronaut {
     });
   }
 
-  /** Trộn các tư thế theo trọng số (tổng bằng 1) và thêm nhịp cử động nhẹ. */
-  update(weights: Record<PoseName, number>, time: number, motion: number) {
+  /** Trộn các tư thế theo trọng số (tổng bằng 1) và thêm nhịp cử động nhẹ; look là góc quay đầu (ngang, dọc). */
+  update(weights: Record<PoseName, number>, time: number, motion: number, look: THREE.Vector2) {
     const names = Object.keys(POSES) as PoseName[];
     const mix = (pick: (p: Pose) => number) => names.reduce((sum, n) => sum + pick(POSES[n]) * weights[n], 0);
     const waving = weights.wave;
@@ -190,8 +190,8 @@ export class Astronaut {
       bend.rotation.x = mix((p) => p[key][2]) + sway;
       bend.rotation.z = key === "armR" ? waving * (0.35 + Math.sin(time * 5) * 0.35 * motion) : 0;
     });
-    this.head.rotation.x = mix((p) => p.head);
-    this.head.rotation.y = Math.sin(time * 0.5) * 0.12 * motion;
+    this.head.rotation.x = mix((p) => p.head) - look.y;
+    this.head.rotation.y = Math.sin(time * 0.5) * 0.12 * motion + look.x;
     const power = weights.fly * 0.8;
     this.flameMaterial.uniforms.uPower.value = power;
     this.flameMaterial.uniforms.uTime.value = time;

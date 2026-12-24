@@ -179,31 +179,78 @@ function bike() {
   return g;
 }
 
-function page() {
+function headphones() {
   const g = new THREE.Group();
-  const texture = canvasTexture(384, 512, (ctx) => {
-    ctx.fillStyle = "#f6f1e8";
-    ctx.fillRect(0, 0, 384, 512);
-    ctx.fillStyle = "#8b5cff";
-    ctx.fillRect(40, 44, 180, 26);
-    ctx.fillStyle = "#4b4468";
-    [300, 270, 304, 220, 290, 304, 160].forEach((w, i) => ctx.fillRect(40, 108 + i * 48, w, 13));
-    ctx.fillStyle = "rgba(50,214,180,.35)";
-    ctx.fillRect(28, 236, 328, 56);
-  });
-  const paper = new THREE.PlaneGeometry(1.2, 1.6, 12, 1);
-  const p = paper.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 2.2) * 0.12);
-  paper.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide, roughness: 0.85 });
-  add(g, paper, m, 0, 0.95, 0);
-  // Khung ngắm: bốn góc quét chữ
-  const teal = new THREE.MeshBasicMaterial({ color: "#5cf0d2" });
-  for (const sx of [-1, 1])
-    for (const sy of [-1, 1]) {
-      add(g, new THREE.BoxGeometry(0.3, 0.045, 0.045), teal, sx * 0.66, 0.95 + sy * 0.92, 0.1);
-      add(g, new THREE.BoxGeometry(0.045, 0.3, 0.045), teal, sx * 0.79, 0.95 + sy * 0.79, 0.1);
+  const violet = mat("#7f3dff", 0.4, 0.1);
+  const shell = mat("#efeae3", 0.42, 0.1);
+  const dark = mat("#231d38", 0.75);
+  const metal = mat("#d9d5e6", 0.25, 0.8);
+  const glow = new THREE.MeshBasicMaterial({ color: "#5cf0d2" });
+  // Quai đeo: vỏ ngoài và lớp đệm bên trong
+  const band = add(g, new THREE.TorusGeometry(0.72, 0.075, 14, 56, Math.PI), violet, 0, 0.92, 0);
+  band.scale.z = 1.9;
+  const cushion = add(g, new THREE.TorusGeometry(0.64, 0.06, 12, 48, Math.PI * 0.7), dark, 0, 0.92, 0);
+  cushion.rotation.z = Math.PI * 0.15;
+  cushion.scale.z = 1.8;
+  for (const s of [-1, 1]) {
+    tube(g, [s * 0.72, 0.95, 0], [s * 0.76, 0.5, 0], 0.045, metal);
+    const cup = new THREE.Group();
+    cup.position.set(s * 0.72, 0.46, 0);
+    cup.rotation.set(0, 0, -s * (Math.PI / 2 - 0.1));
+    // Trục y của chụp tai hướng ra ngoài
+    add(cup, new THREE.CylinderGeometry(0.36, 0.42, 0.2, 40), shell, 0, 0.08, 0);
+    add(cup, new THREE.CylinderGeometry(0.27, 0.36, 0.07, 40), violet, 0, 0.21, 0);
+    add(cup, new THREE.TorusGeometry(0.29, 0.022, 10, 40), glow, 0, 0.225, 0).rotation.x = Math.PI / 2;
+    const pad = add(cup, new THREE.TorusGeometry(0.29, 0.13, 14, 40), dark, 0, -0.1, 0);
+    pad.rotation.x = Math.PI / 2;
+    g.add(cup);
+  }
+  // Cần micro
+  tube(g, [-0.8, 0.3, 0.3], [-0.52, 0.02, 0.72], 0.025, metal);
+  add(g, new THREE.CapsuleGeometry(0.06, 0.1, 8, 16), dark, -0.47, -0.02, 0.77).rotation.z = 1.1;
+  return g;
+}
+
+function mouse() {
+  const g = new THREE.Group();
+  const shell = mat("#efeae3", 0.42, 0.1);
+  const dark = mat("#1d1730", 0.55);
+  // Vỏ: nửa trên của khối tròn dẹt, phần đuôi gù hơn phần đầu
+  const boxy = (v: number) => Math.sign(v) * Math.abs(v) ** 0.82;
+  const shape = (geometry: THREE.BufferGeometry, grow = 1) => {
+    const p = geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i);
+      p.setXYZ(
+        i,
+        boxy(p.getX(i)) * (0.42 + z * 0.03) * grow,
+        Math.max(p.getY(i), 0) ** 0.8 * (0.33 + z * 0.06) * grow,
+        boxy(z) * 0.68 * grow,
+      );
     }
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+  add(g, shape(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2)), shell);
+  // Hai nút bấm ốp lên nửa trước
+  const violet = mat("#7f3dff", 0.4, 0.1, THREE.DoubleSide);
+  for (const s of [-1, 1]) {
+    const button = new THREE.PlaneGeometry(1, 1, 14, 14);
+    const p = button.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = -0.12 - (p.getY(i) + 0.5) * 0.8;
+      const x = s * THREE.MathUtils.lerp(0.045, Math.sqrt(1 - z * z) * 0.94, p.getX(i) + 0.5);
+      p.setXYZ(i, x, Math.sqrt(Math.max(0, 1 - x * x - z * z)), z);
+    }
+    add(g, shape(button, 1.03), violet);
+  }
+  add(g, new THREE.CylinderGeometry(1, 0.94, 0.07, 48), dark, 0, -0.02, 0).scale.set(0.41, 1, 0.67);
+  // Dải sáng quanh chân
+  const strip = add(g, new THREE.TorusGeometry(1, 0.03, 8, 56), new THREE.MeshBasicMaterial({ color: "#a066ff" }), 0, 0.03, 0);
+  strip.rotation.x = Math.PI / 2;
+  strip.scale.set(0.42, 0.68, 1);
+  const wheel = add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.1, 24), mat("#ffb454", 0.35, 0.15), 0, 0.25, -0.34);
+  wheel.rotation.z = Math.PI / 2;
   return g;
 }
 
@@ -240,10 +287,11 @@ function mug() {
   return g;
 }
 
-export const makeProp: Record<PropName | "mug", () => THREE.Group> = {
+export const makeProp: Record<PropName | "mug" | "mouse", () => THREE.Group> = {
   keyboard: () => mergeRigid(keyboard()),
   laptop: () => mergeRigid(laptop()),
   bike: () => mergeRigid(bike()),
-  page: () => mergeRigid(page()),
+  headphones: () => mergeRigid(headphones()),
+  mouse: () => mergeRigid(mouse()),
   mug: () => mergeRigid(mug()),
 };

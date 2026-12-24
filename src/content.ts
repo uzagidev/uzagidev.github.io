@@ -2,7 +2,7 @@
 // Phần "giữ chỗ" / "placeholder" là để thay bằng nội dung thật.
 
 export type Lang = "vi" | "en";
-export type PropName = "page" | "bike" | "keyboard" | "laptop";
+export type PropName = "headphones" | "bike" | "keyboard" | "laptop";
 
 export interface Project {
   name: string;
@@ -10,6 +10,8 @@ export interface Project {
   tech: string[];
   /** Để trống thì không hiện link. */
   url: string;
+  /** Ảnh chụp dự án, đặt trong public (ví dụ "/images/projects/mot.webp", tỉ lệ 16:10). Để trống thì hiện ảnh giữ chỗ. */
+  image: string;
 }
 
 /**
@@ -22,13 +24,15 @@ export const FORM_KEY: string = "";
 export const siteName = "uzagidev";
 
 /** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
-export const landmarks: PropName[] = ["page", "bike", "keyboard", "laptop"];
+export const landmarks: PropName[] = ["headphones", "bike", "keyboard", "laptop"];
 
 const vi = {
   description: "Trang cá nhân của uzagidev.",
   home: "Về đầu trang",
   sections: "Các mục",
   nav: { about: "Giới thiệu", projects: "Dự án", tools: "Đồ nghề", contact: "Liên hệ" },
+  /** Tên các chặng trên bản đồ hành trình. */
+  stops: ["Xuất phát", "Trái Đất", "Mặt Trăng", "Sao Hoả", "Sao Thổ"],
   switchTo: { short: "EN", label: "Switch to English" },
   intro: "Một câu giới thiệu ngắn về bạn.",
   about: {
@@ -43,6 +47,7 @@ const vi = {
     description: "Mô tả ngắn về dự án: nó giải quyết việc gì, dành cho ai và bạn đã làm phần nào.",
     tech: ["Công nghệ A", "Công nghệ B", "Công nghệ C"],
     url: "",
+    image: "",
   })),
   techLabel: "Công nghệ",
   projectLink: "Xem dự án",
@@ -76,6 +81,7 @@ const en: Content = {
   home: "Back to top",
   sections: "Sections",
   nav: { about: "About", projects: "Projects", tools: "Tools", contact: "Contact" },
+  stops: ["Launch", "Earth", "The Moon", "Mars", "Saturn"],
   switchTo: { short: "VI", label: "Chuyển sang tiếng Việt" },
   intro: "One short sentence introducing you.",
   about: {
@@ -90,6 +96,7 @@ const en: Content = {
     description: "A short placeholder description: what it solves, who it is for and which part you built.",
     tech: ["Technology A", "Technology B", "Technology C"],
     url: "",
+    image: "",
   })),
   techLabel: "Technologies",
   projectLink: "View project",

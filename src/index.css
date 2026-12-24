@@ -38,8 +38,7 @@ body::before {
   background:
     radial-gradient(60vmax 32vmax at 78% 22%, rgb(92 40 168 / 0.36), transparent 70%),
     radial-gradient(52vmax 30vmax at 12% 78%, rgb(24 66 140 / 0.32), transparent 70%),
-    radial-gradient(30vmax 14vmax at 55% 55%, rgb(190 70 120 / 0.12), transparent 70%),
-    var(--void);
+    radial-gradient(30vmax 14vmax at 55% 55%, rgb(190 70 120 / 0.12), transparent 70%), var(--void);
 }
 
 h1,
