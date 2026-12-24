@@ -1,16 +1,780 @@
-#root {
-  max-width: 1280px;
+/* Nền chữ trên điện thoại rộng hơn màn hình, cắt ở đây để không cuộn ngang */
+main {
+  overflow-x: clip;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+
+.scene.is-ready {
+  opacity: 1;
+}
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
   display: flex;
-  justify-content: center;
   align-items: center;
-  margin: 0 auto;
-  padding: 2rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1.25rem, 4vw, 4rem);
+}
+
+/* Nền mờ để menu luôn đọc được khi vật thể bay ngang */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  background: linear-gradient(rgb(6 4 18 / 0.85), rgb(6 4 18 / 0.5) 55%, transparent);
+  pointer-events: none;
+}
+
+.logo {
+  display: flex;
+}
+
+.mark {
+  display: block;
+  margin: -0.4rem 0 -0.4rem -0.6rem;
+  overflow: visible;
+}
+
+/* Ống neon: lớp màu phát sáng bên ngoài, lõi gần trắng bên trong */
+.tube.violet {
+  stroke: #a066ff;
+  filter: drop-shadow(0 0 2px #8b46ff) drop-shadow(0 0 7px #7f3dff);
+}
+
+.tube.gold {
+  stroke: var(--gold);
+  filter: drop-shadow(0 0 2px #ff9a2e) drop-shadow(0 0 6px #ff8a1e);
+}
+
+.tube path {
+  stroke-width: 4.6;
+}
+
+.tube path + path {
+  stroke: #fbf6ff;
+  stroke-width: 1.8;
+}
+
+.bar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vw, 2.2rem);
+}
+
+.bar nav a {
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-shadow:
+    0 0 10px var(--void),
+    0 0 4px var(--void);
+  border-bottom: 2px solid transparent;
+}
+
+.bar nav a:hover,
+.bar nav a[aria-current] {
+  color: var(--suit);
+}
+
+.bar nav a[aria-current] {
+  border-color: var(--gold);
+}
+
+/* Chữ của hero nằm dưới canvas để phi hành gia bay phía trước tên */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, 5vh, 3.5rem);
+}
+
+.hero h1 {
+  font-size: 15.2vw;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+
+.hero p {
+  max-width: 34ch;
+  margin-top: 1.4rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.5;
+}
+
+/* Khoảng trống phía trên mỗi điểm dừng là quãng đường bay */
+.stop {
+  --planet: var(--gold);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  margin-top: 150vh;
+  padding: 6rem clamp(1.25rem, 6vw, 7rem);
+}
+
+.stop.right {
+  justify-content: flex-end;
+}
+
+.copy {
+  width: min(100%, 33rem);
+}
+
+#about {
+  --planet: #8cc4ff;
+}
+
+#projects {
+  --planet: #b9c6ff;
+}
+
+#tools {
+  --planet: #ff9f78;
+}
+
+.stop h2 {
+  font-size: clamp(2rem, 3.7vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.stop h2 + p {
+  margin-top: 1.6rem;
+}
+
+.stop p + p {
+  margin-top: 1rem;
+}
+
+.projects .copy {
+  max-width: 27rem;
+}
+
+.projects {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Tiêu đề đi cùng dự án đầu tiên, mỗi dự án chiếm gần trọn một màn hình */
+.projects h2 {
+  position: absolute;
+  top: 7rem;
+}
+
+.projects article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.projects h3 {
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.projects .console {
+  width: 100%;
+  text-align: left;
+}
+
+.card {
+  padding: 1.5rem 1.6rem 1.6rem;
+}
+
+.projects article p {
+  margin-top: 0.8rem;
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech li {
+  --cut: 7px;
+  padding: 0.2rem 0.85rem;
+  background: rgb(127 61 255 / 0.32);
+  color: #d9ccff;
+  font-size: 0.9rem;
+}
+
+/* Cùng dáng với nút Gửi */
+.card a {
+  --cut: 12px;
+  display: inline-block;
+  margin-top: 1.4rem;
+  padding: 0.6rem 1.4rem;
+  background: linear-gradient(100deg, #ffc777, var(--gold) 55%, #ff9a4d);
+  color: #22103a;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.card a:hover {
+  background: #ffd08c;
+}
+
+.tools dl {
+  margin: 2.2rem 0 0;
+}
+
+.tools dl > div + div {
+  margin-top: 1.4rem;
+}
+
+.tools dt {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--planet);
+}
+
+.tools dd {
+  margin: 0.15rem 0 0;
+  color: var(--suit);
+}
+
+.landing {
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(6rem, 14vh, 9rem);
   text-align: center;
 }
 
-.hello {
-  font-size: 2em;
-  filter: drop-shadow(0 0 2em #646cffaa);
+.landing .copy {
+  width: min(100%, 48rem);
+}
+
+/* Chữ hiện dần khi tàu đã sắp chạm đất */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 60% entry 95%;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.landing p {
+  max-width: 44ch;
+  margin-inline: auto;
+}
+
+/* Lên tàu và hạ cánh cần thêm quãng cuộn */
+#about,
+#contact {
+  margin-top: 230vh;
+}
+
+.contact-form {
+  width: min(100%, 31rem);
+  margin: 1.3rem auto 0;
+  text-align: left;
+}
+
+/* Bảng liên lạc của tàu: góc vát, viền neon; đèn tín hiệu đổi màu theo trạng thái gửi */
+.console {
+  --cut: 20px;
+  --line: 1.5px;
+  --lamp: #a678ff;
+  position: relative;
+  filter: drop-shadow(0 0 9px rgb(127 61 255 / 0.6));
+}
+
+.console[data-status="sending"] {
+  --lamp: var(--gold);
+}
+
+.console[data-status="sent"] {
+  --lamp: #7fe8cf;
+}
+
+.console:is([data-status="invalid"], [data-status="failed"], [data-status="unavailable"]) {
+  --lamp: #ff8f78;
+}
+
+/* Hai ngàm sáng ở hai góc vuông */
+.console::before,
+.console::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: solid #b892ff;
+  pointer-events: none;
+}
+
+.console::before {
+  top: -6px;
+  right: -6px;
+  border-width: 2px 2px 0 0;
+}
+
+.console::after {
+  bottom: -6px;
+  left: -6px;
+  border-width: 0 0 2px 2px;
+}
+
+.panel,
+.screen,
+.field button,
+.card a,
+.tech li,
+.lang,
+.lang span {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.panel {
+  padding: var(--line);
+  background: linear-gradient(115deg, #b892ff, #6a35d8 38%, #6a35d8 62%, #b892ff);
+}
+
+.screen {
+  position: relative;
+  background:
+    radial-gradient(circle, rgb(166 120 255 / 0.2) 0.8px, transparent 1.1px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #170d38, #090519 60%);
+}
+
+.signal {
+  position: absolute;
+  top: 0.85rem;
+  right: 1.1rem;
+  display: flex;
+  gap: 5px;
+}
+
+.signal i {
+  width: 16px;
+  height: 5px;
+  background: var(--lamp);
+  box-shadow: 0 0 8px var(--lamp);
+  transform: skewX(-30deg);
+  transition: background 0.3s;
+}
+
+.console[data-status="idle"] .signal i:not(.is-lit) {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.field {
+  position: relative;
+  padding: 0.65rem 1.4rem 0.7rem;
+  transition: background 0.2s;
+}
+
+.field + .field {
+  border-top: 1px solid rgb(166 120 255 / 0.5);
+}
+
+/* Vạch sáng bên trái báo ô đang nhập */
+.field::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0.8rem;
+  left: 0;
+  width: 4px;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  transform: scaleY(0);
+  transition: transform 0.2s;
+}
+
+.field:has(input:focus, textarea:focus) {
+  background: rgb(255 180 84 / 0.07);
+}
+
+.field:has(input:focus, textarea:focus)::before {
+  transform: none;
+}
+
+.field:has(input:focus, textarea:focus) label {
+  color: var(--gold);
+}
+
+.field label {
+  display: block;
+  color: #c6abff;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suit);
+  caret-color: var(--gold);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+}
+
+.field textarea {
+  width: calc(100% - 6.6rem);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+}
+
+.field ::placeholder {
+  color: #9a90b8;
+  opacity: 1;
+}
+
+/* Nút khớp vào góc vát của khung */
+.field button {
+  --cut: 14px;
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  min-width: 6.4rem;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  background: linear-gradient(100deg, #ffc777, var(--gold) 55%, #ff9a4d);
+  color: #22103a;
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.field button:hover {
+  background: #ffd08c;
+}
+
+/* clip-path cắt mất viền ngoài nên báo focus bằng nền sáng và gạch chân */
+.field button:focus-visible,
+.card a:focus-visible {
+  outline: none;
+  border-radius: 0;
+  background: #fff;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.field button:disabled {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .console[data-status="sending"] .signal i {
+    animation: signal 0.9s infinite;
+  }
+
+  .console[data-status="sending"] .signal i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .console[data-status="sending"] .signal i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes signal {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+#form-status {
+  min-height: 1.65em;
+  max-width: none;
+  margin: 0.6rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.95rem;
+  color: #ffb3a1;
+}
+
+#form-status[data-status="sent"] {
+  color: #7fe8cf;
+}
+
+/* Lớp ngoài là viền neon, lớp trong là mặt nút */
+.lang {
+  --cut: 8px;
+  padding: 1.5px;
+  border: 0;
+  background: linear-gradient(115deg, #b892ff, #7f3dff);
+  color: var(--suit);
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang span {
+  display: block;
+  padding: 0.35rem 0.85rem;
+  background: #1d1045;
+}
+
+.lang:hover span {
+  background: #4a22a0;
+}
+
+.lang:focus-visible {
+  outline: none;
+}
+
+.lang:focus-visible span {
+  background: var(--gold);
+  color: #22103a;
+}
+
+/* Bản đồ hành trình ở mép phải */
+.route {
+  position: fixed;
+  top: 50%;
+  right: 0.8rem;
+  z-index: 3;
+  transform: translateY(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s;
+}
+
+.route.is-shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+.route svg {
+  display: block;
+  overflow: visible;
+}
+
+.route-line {
+  stroke: rgb(195 187 219 / 0.4);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+
+.route-done {
+  stroke: #a678ff;
+  stroke-width: 2;
+}
+
+.route-ship path {
+  fill: var(--gold);
+  stroke: var(--void);
+  stroke-width: 1.5;
+}
+
+.route a {
+  position: absolute;
+  inset-inline: 0;
+  height: 44px;
+  margin-top: -22px;
+  color: var(--suit);
+  text-decoration: none;
+}
+
+.route a span {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  padding: 0.2rem 0.8rem;
+  background: rgb(6 4 18 / 0.88);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+
+.route a:hover span {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Hẹp hơn thì bản đồ sẽ chạm vào chữ */
+@media (max-width: 1099px), (max-height: 480px), (max-aspect-ratio: 95/100) {
+  .route {
+    display: none;
+  }
+}
+
+/* Màn hình dọc: hành tinh ở nửa trên, chữ ở nửa dưới */
+@media (max-aspect-ratio: 95/100) {
+  .bar {
+    padding-block: 0.8rem;
+  }
+
+  .bar nav {
+    gap: clamp(0.55rem, 2.6vw, 1.6rem);
+  }
+
+  .bar nav a {
+    font-size: clamp(0.75rem, 3.5vw, 0.95rem);
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lang {
+    font-size: 0.7rem;
+  }
+
+  .lang span {
+    padding: 0.3rem 0.6rem;
+  }
+
+  .stop:not(.landing) {
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .stop .copy {
+    width: min(100%, 36rem);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  .stop:not(.landing, .projects) .copy,
+  .projects article {
+    padding: 5rem 0 7vh;
+  }
+
+  .stop:not(.landing, .projects) .copy,
+  .projects article {
+    position: relative;
+  }
+
+  /* Nền tối dần để chữ không chìm vào bề mặt hành tinh */
+  .stop:not(.landing, .projects) .copy::before,
+  .projects article::before {
+    content: "";
+    position: absolute;
+    inset: auto -50vw 0;
+    z-index: -1;
+    height: 100%;
+    background: linear-gradient(transparent, rgb(6 4 18 / 0.8) 5rem, rgb(6 4 18 / 0.8) 80%, transparent);
+  }
+
+  .projects article {
+    justify-content: flex-end;
+    min-height: 0;
+    margin-top: 55vh;
+  }
+
+  .projects article:first-of-type {
+    margin-top: 48vh;
+  }
+
+  .projects h2 {
+    position: static;
+    padding-top: 5rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .field button {
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+
+  .field textarea {
+    width: calc(100% - 4.6rem);
+  }
+
+  .bar {
+    gap: 0.4rem;
+    padding-inline: 0.8rem;
+  }
+
+  .bar nav {
+    gap: 0.42rem;
+  }
+
+  .bar nav a {
+    font-size: 0.7rem;
+  }
+
+  .mark {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Thông báo có thể nằm trước phi hành gia nên cần nền riêng */
+#form-status:not(:empty) {
+  padding-block: 0.3rem;
+  background: rgb(6 4 18 / 0.88);
+}
+
+/* Kết quả hiện ra khi phi thuyền đưa thư đã bay khuất (hoặc đã quay về nút) */
+@media (prefers-reduced-motion: no-preference) {
+  #form-status[data-status="sent"] {
+    animation: appear 0.35s 2.6s backwards;
+  }
+
+  #form-status[data-status="failed"] {
+    animation: appear 0.35s 1.3s backwards;
+  }
+}
+
+/* Bấm nhanh nhiều lần trên điện thoại không bị phóng to trang */
+html {
+  touch-action: manipulation;
 }

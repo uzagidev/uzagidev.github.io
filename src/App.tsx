@@ -1,14 +1,125 @@
+import { useEffect, useState } from "react";
 import "./App.css";
+import Logo from "./Logo";
+import Panel from "./Panel";
+import RouteMap from "./RouteMap";
+import Scene from "./Scene";
+import ContactForm from "./ContactForm";
+import { siteName } from "./content";
+import { useLanguage } from "./useLanguage";
+
+const links = [
+  { id: "about", key: "about" },
+  { id: "projects", key: "projects" },
+  { id: "tools", key: "tools" },
+  { id: "contact", key: "contact" },
+] as const;
+
+function useCurrentSection() {
+  const [current, setCurrent] = useState("");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setCurrent(e.target.id);
+          else setCurrent((id) => (id === e.target.id ? "" : id));
+        }),
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+  return current;
+}
 
 function App() {
+  const current = useCurrentSection();
+  const { t, toggle } = useLanguage();
   return (
     <>
-      <div className="hello">
-        <h1>&lt;Hello world/&gt;</h1>
-      </div>
+      <Scene />
+      <header className="bar">
+        <a href="#top" className="logo" aria-label={t.home}>
+          <Logo />
+        </a>
+        <nav aria-label={t.sections}>
+          {links.map((l) => (
+            <a key={l.id} href={`#${l.id}`} aria-current={current === l.id ? "location" : undefined}>
+              {t.nav[l.key]}
+            </a>
+          ))}
+          <button type="button" className="lang" onClick={toggle} aria-label={t.switchTo.label}>
+            <span>{t.switchTo.short}</span>
+          </button>
+        </nav>
+      </header>
+      <RouteMap names={t.stops} />
+
+      <main>
+        <section id="top" className="hero" data-station>
+          <h1>{siteName}</h1>
+          <p>{t.intro}</p>
+        </section>
+
+        <section id="about" className="stop right" data-station>
+          <div className="copy">
+            <h2>{t.about.title}</h2>
+            {t.about.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </section>
+
+        <section id="projects" className="stop left projects" data-station>
+          <div className="copy">
+            <h2>{t.nav.projects}</h2>
+            {t.projects.map((p, i) => (
+              <article key={p.name} data-project>
+                <Panel lamps={t.projects.length} lit={i}>
+                  <div className="card">
+                    <h3>{p.name}</h3>
+                    <p>{p.description}</p>
+                    <ul className="tech" aria-label={t.techLabel}>
+                      {p.tech.map((name) => (
+                        <li key={name}>{name}</li>
+                      ))}
+                    </ul>
+                    {p.url && (
+                      <a href={p.url} target="_blank" rel="noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
+                        {t.projectLink}
+                      </a>
+                    )}
+                  </div>
+                </Panel>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="tools" className="stop right tools" data-station>
+          <div className="copy">
+            <h2>{t.tools.title}</h2>
+            <dl>
+              {t.tools.groups.map((g) => (
+                <div key={g.name}>
+                  <dt>{g.name}</dt>
+                  <dd>{g.items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section id="contact" className="stop landing" data-station>
+          <div className="copy">
+            <h2>{t.contact.title}</h2>
+            <p>{t.contact.text}</p>
+            <ContactForm t={t.contact} />
+          </div>
+        </section>
+      </main>
     </>
   );
 }
 
 export default App;
-
