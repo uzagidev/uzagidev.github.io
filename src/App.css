@@ -169,22 +169,22 @@ main {
   margin-top: 1rem;
 }
 
-.projects .copy {
+.deck .copy {
   max-width: 27rem;
 }
 
-.projects {
+.deck {
   padding-top: 0;
   padding-bottom: 0;
 }
 
 /* Tiêu đề đi cùng dự án đầu tiên, mỗi dự án chiếm gần trọn một màn hình */
-.projects h2 {
+.deck h2 {
   position: absolute;
   top: 7rem;
 }
 
-.projects article {
+.deck article {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -192,14 +192,14 @@ main {
   min-height: 100vh;
 }
 
-.projects h3 {
+.deck h3 {
   font-size: clamp(1.45rem, 2.2vw, 2rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-.projects .console {
+.deck .console {
   width: 100%;
   text-align: left;
 }
@@ -208,7 +208,7 @@ main {
   padding: 1.5rem 1.6rem 1.6rem;
 }
 
-.projects article p {
+.deck article p {
   margin-top: 0.8rem;
 }
 
@@ -247,23 +247,53 @@ main {
   background: #ffd08c;
 }
 
-.tools dl {
-  margin: 2.2rem 0 0;
+/* Mỗi nhóm đồ nghề một màu, trùng với màu thùng trên Sao Hoả */
+.tools article:nth-of-type(1) {
+  --kit: #a985ff;
 }
 
-.tools dl > div + div {
-  margin-top: 1.4rem;
+.tools article:nth-of-type(2) {
+  --kit: #38d6bd;
 }
 
-.tools dt {
-  font-family: var(--display);
-  font-weight: 500;
-  color: var(--planet);
+.tools article:nth-of-type(3) {
+  --kit: #ffae4a;
 }
 
-.tools dd {
-  margin: 0.15rem 0 0;
+.tools h3 {
+  color: var(--kit);
+}
+
+.tools h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+}
+
+.kit {
+  flex-direction: column;
+}
+
+.kit li {
+  position: relative;
+  padding: 0.6rem 1rem 0.6rem 2.3rem;
   color: var(--suit);
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.kit li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 8px;
+  height: 8px;
+  background: var(--kit);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.kit li:hover,
+.kit li.is-lit {
+  background: color-mix(in srgb, var(--kit) 45%, transparent);
 }
 
 .landing {
@@ -644,6 +674,27 @@ main {
   transform: translate(0, -50%);
 }
 
+/* Màn hình ngang mà thấp: thu gọn để tiêu đề không chạm bảng đồ nghề */
+@media (max-height: 680px) and (min-aspect-ratio: 95/100) {
+  .tools h2 {
+    top: 4.5rem;
+    font-size: 1.35rem;
+  }
+
+  .tools .card {
+    padding-block: 1rem 1.1rem;
+  }
+
+  .kit {
+    gap: 0.35rem;
+    margin-top: 0.7rem;
+  }
+
+  .kit li {
+    padding-block: 0.3rem;
+  }
+}
+
 /* Hẹp hơn thì bản đồ sẽ chạm vào chữ */
 @media (max-width: 1099px), (max-height: 480px), (max-aspect-ratio: 95/100) {
   .route {
@@ -691,19 +742,19 @@ main {
     margin-inline: auto;
   }
 
-  .stop:not(.landing, .projects) .copy,
-  .projects article {
+  .stop:not(.landing, .deck) .copy,
+  .deck article {
     padding: 5rem 0 7vh;
   }
 
-  .stop:not(.landing, .projects) .copy,
-  .projects article {
+  .stop:not(.landing, .deck) .copy,
+  .deck article {
     position: relative;
   }
 
   /* Nền tối dần để chữ không chìm vào bề mặt hành tinh */
-  .stop:not(.landing, .projects) .copy::before,
-  .projects article::before {
+  .stop:not(.landing, .deck) .copy::before,
+  .deck article::before {
     content: "";
     position: absolute;
     inset: auto -50vw 0;
@@ -712,17 +763,17 @@ main {
     background: linear-gradient(transparent, rgb(6 4 18 / 0.8) 5rem, rgb(6 4 18 / 0.8) 80%, transparent);
   }
 
-  .projects article {
+  .deck article {
     justify-content: flex-end;
     min-height: 0;
     margin-top: 55vh;
   }
 
-  .projects article:first-of-type {
+  .deck article:first-of-type {
     margin-top: 48vh;
   }
 
-  .projects h2 {
+  .deck h2 {
     position: static;
     padding-top: 5rem;
   }

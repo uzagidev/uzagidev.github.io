@@ -3,6 +3,7 @@
 
 export type Lang = "vi" | "en";
 export type PropName = "headphones" | "bike" | "keyboard" | "laptop";
+export type ToolName = "terminal" | "code" | "branch" | "pencil" | "palette" | "cursor" | "gear" | "wrench" | "database";
 
 export interface Project {
   name: string;
@@ -25,6 +26,13 @@ export const siteName = "uzagidev";
 
 /** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
 export const landmarks: PropName[] = ["headphones", "bike", "keyboard", "laptop"];
+
+/** Món đồ 3D bay ra từ mỗi thùng ở phần Đồ nghề, theo thứ tự nhóm rồi tới thứ tự công cụ. */
+export const crates: ToolName[][] = [
+  ["terminal", "code", "branch"],
+  ["pencil", "palette", "cursor"],
+  ["gear", "wrench", "database"],
+];
 
 const vi = {
   description: "Trang cá nhân của uzagidev.",

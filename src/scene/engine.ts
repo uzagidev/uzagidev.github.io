@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import { landmarks } from "../content";
+import { crates as crateTools, landmarks } from "../content";
 import { introDone } from "../intro";
+import { toolFocus } from "../toolFocus";
 import { Astronaut } from "./astronaut";
+import { Crate } from "./crates";
 import { Hologram } from "./hologram";
 import { MailShip } from "./mailship";
 import { Meteors } from "./meteors";
@@ -9,6 +11,7 @@ import { breathe, nextFrame } from "./pace";
 import { pickQuality } from "./quality";
 import { makePlanet, makeRing, SUN } from "./planet";
 import { makeProp } from "./props";
+import { Rover } from "./rover";
 import { Ship } from "./ship";
 import { makeDust, makeStars } from "./stars";
 
@@ -38,6 +41,13 @@ interface Station {
   /** Dời chủ thể trên màn hình ngang: tỉ lệ bề rộng, âm là sang trái. */
   shift: number;
 }
+
+const MARS = V(24, -6, -335);
+const MARS_VIEW = V(-0.2, 0.3, 1);
+/** Góc giữa hai thùng đồ nghề liền nhau, tính từ tâm Sao Hoả. */
+const CRATE_STEP = 1.15;
+/** Tỉ lệ của xe tự hành. */
+const ROVER = 1.3;
 
 const turn = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 
@@ -80,10 +90,12 @@ function buildStations(portrait: boolean): Station[] {
       shipTurn: turn(0.3, 0.85, -0.14),
     },
     {
-      ...planet(V(24, -6, -335), 9, 43, V(-0.2, 0.3, 1)),
-      shift: -0.23,
-      ship: portrait ? V(2.4, 3.6, -20) : V(2.4, 3.6, -20),
-      shipTurn: turn(0.35, -0.6, 0.2),
+      ...planet(MARS, 9, 28, MARS_VIEW.clone()),
+      // Nhìn cao hơn tâm để chừa chỗ cho xe và đồ nghề ở đường chân trời
+      look: MARS.clone().add(V(0, portrait ? 6.2 : 6.6, 0)),
+      shift: -0.25,
+      ship: portrait ? V(2.1, -1.9, -16.5) : V(-4.5, -3.5, -16.5),
+      shipTurn: turn(0.3, 0.8, -0.12),
     },
     {
       center: last,
@@ -222,8 +234,6 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   // Việt Nam hướng về người xem khi vừa rời Trái Đất
   const VIETNAM = -THREE.MathUtils.degToRad(105 + 90);
   planets[0].group.rotation.set(0.22, 0, -0.12);
-  // Trục Sao Hoả nghiêng 25 độ như thật, thấy được chỏm băng
-  planets[2].group.rotation.set(0.3, 0, 0.44);
 
   const makeGroundShadow = (parent: THREE.Object3D, radius: number) => {
     const mesh = new THREE.Mesh(
@@ -286,6 +296,51 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     holder.add(mark);
     spin.add(holder);
     beacons.push(mark);
+  }
+
+  // Xe tự hành đứng yên gần đỉnh Sao Hoả, hành tinh lăn bên dưới đưa từng thùng đồ tới
+  await breathe();
+  const mars = planets[2];
+  const roll = new THREE.Group();
+  const rover = new Rover(9);
+  const roverSpot = new THREE.Group();
+  {
+    const toward = MARS_VIEW.clone().normalize();
+    const right = V(0, 1, 0).cross(toward).normalize();
+    // Ngả đường chạy về phía người xem để thấy cả mặt đất
+    const top = toward.clone().cross(right).multiplyScalar(Math.cos(0.36)).addScaledVector(toward, Math.sin(0.36));
+    mars.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, top, right.clone().cross(top)));
+    // Chỏm băng nằm lệch khỏi đường xe chạy
+    mars.ball.quaternion.setFromUnitVectors(V(0, 1, 0), V(-0.77, 0.3, 0.56).normalize());
+    roll.add(mars.ball);
+    roverSpot.rotation.z = 0.23;
+    rover.group.position.y = 9;
+    rover.group.scale.setScalar(ROVER);
+    const shade = makeGroundShadow(roverSpot, 1);
+    shade.position.y = 9.04;
+    shade.rotation.x = -Math.PI / 2;
+    shade.scale.set(2.6, 1.6, 1);
+    shade.material.uniforms.uA.value = 1.3;
+    roverSpot.add(rover.group);
+    mars.group.add(roll, roverSpot);
+  }
+  const crates: Crate[] = [];
+  for (const [i, names] of crateTools.entries()) {
+    await breathe();
+    const crate = new Crate(i, names);
+    const holder = new THREE.Group();
+    holder.rotation.z = -i * CRATE_STEP - 0.2;
+    crate.group.position.y = 8.95;
+    crate.group.rotation.y = -0.22;
+    crate.group.scale.setScalar(1.18);
+    const shade = makeGroundShadow(holder, 1);
+    shade.position.y = 9.04;
+    shade.rotation.x = -Math.PI / 2;
+    shade.scale.set(1.85, 1.4, 1);
+    shade.material.uniforms.uA.value = 1.3;
+    holder.add(crate.group);
+    roll.add(holder);
+    crates.push(crate);
   }
 
   // Chảo ăng-ten ở điểm hạ cánh
@@ -352,6 +407,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let portrait = false;
   let holds: [number, number][] = [];
   let marks: number[] = [];
+  let toolMarks: number[] = [];
   /** Mép dưới của form liên hệ khi mục đó nằm trọn trên màn hình. */
   let formBottom = 0;
   let curves: THREE.CatmullRomCurve3[] = [];
@@ -394,7 +450,10 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const form = document.querySelector(".contact-form #form-status");
     const landing = form?.closest("section");
     formBottom = form && landing ? form.getBoundingClientRect().top - landing.getBoundingClientRect().top : 0;
-    marks = [...document.querySelectorAll<HTMLElement>("[data-project]")].map((el) => top(el) + el.offsetHeight / 2);
+    const middles = (selector: string) =>
+      [...document.querySelectorAll<HTMLElement>(selector)].map((el) => top(el) + el.offsetHeight / 2);
+    marks = middles("[data-project]");
+    toolMarks = middles("[data-tools]");
   }
 
   /** 0..n-1; phần lẻ nghĩa là đang bay giữa hai điểm dừng. */
@@ -406,8 +465,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     return holds.length - 1;
   }
 
-  /** Dự án đang nằm giữa màn hình, có nội suy khi cuộn giữa hai dự án. */
-  function activeProject(y: number) {
+  /** Mục đang nằm giữa màn hình, có nội suy khi cuộn giữa hai mục. */
+  function activeOf(marks: number[], y: number) {
     const at = y + height * (portrait ? 0.68 : 0.5);
     for (let i = 0; i < marks.length - 1; i++)
       if (at < marks[i + 1]) return i + smoothstep(at, lerp(marks[i], marks[i + 1], 0.3), lerp(marks[i], marks[i + 1], 0.7));
@@ -429,6 +488,10 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let greeted = -10;
   /** Phi hành gia đang ở ngoài tàu và đứng yên. */
   let outside = false;
+  /** Đang dừng ở Sao Hoả. */
+  let atMars = false;
+  const probe = new THREE.Vector3();
+  const UP = V(0, 1, 0);
   const click = new THREE.Vector2();
   const spot = new THREE.Vector3();
 
@@ -446,6 +509,16 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     hologram.contains(p, camera)
       ? document.querySelectorAll("[data-project]")[hologram.active]?.querySelector<HTMLAnchorElement>("a[href]")
       : null;
+  /** Đồ nghề đang bay trên thùng mở nằm dưới điểm p: [nhóm, món]. */
+  const toolAt = (p: THREE.Vector2): [number, number] | null => {
+    for (const [g, crate] of crates.entries())
+      if (atMars && crate.open > 0.9)
+        for (const [i, tool] of crate.tools.entries())
+          if (touches(p, tool.pivot.getWorldPosition(probe), 0.75, 0.75)) return [g, i];
+    return null;
+  };
+  const roverAt = (p: THREE.Vector2) =>
+    atMars && touches(p, rover.group.getWorldPosition(probe).addScaledVector(UP, 1.2), 1.7, 1.4);
   const astronautAt = (p: THREE.Vector2) => outside && touches(p, astronaut.group.position, 0.8, 1.6);
 
   const onOver = (e: PointerEvent) => {
@@ -470,6 +543,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       if (clock - greeted > 2.4) greeted = clock;
       return;
     }
+    const picked = toolAt(click);
+    if (picked) return void (crates[picked[0]].tools[picked[1]].whirl = 1);
+    if (roverAt(click)) return rover.hop();
     const hit = floaterAt(click);
     if (!hit) return;
     // Đẩy ra xa điểm chạm và lùi vào trong, xoay vài vòng rồi trôi về
@@ -505,6 +581,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let rush = 0;
   let t = -1;
   let landmark = 0;
+  let trip = 0;
+  let hovered: [number, number] | null = null;
   let last = performance.now();
   let clock = 0;
   let raf = 0;
@@ -757,11 +835,30 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       p.uniforms.uTime.value = clock;
     });
     planets[0].ball.rotation.y = VIETNAM + clock * 0.012;
-    planets[2].ball.rotation.y = clock * 0.03;
     saturn.ball.rotation.y = clock * 0.05;
-    const wanted = activeProject(scrollY);
+    const wanted = activeOf(marks, scrollY);
     landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
     spin.rotation.y = -(landmark / landmarks.length) * Math.PI * 2;
+
+    // Xe tự hành và các thùng đồ nghề
+    atMars = Math.abs(t - 3) < 0.05;
+    if (mars.group.visible) {
+      const next = activeOf(toolMarks, scrollY);
+      const old = trip;
+      trip = motion && !first ? damp(trip, next, 3.6, dt) : next;
+      if (Math.abs(trip - next) < 0.0005) trip = next;
+      roll.rotation.z = trip * CRATE_STEP;
+      const road = CRATE_STEP * 9;
+      const here = Math.round(trip);
+      const near = 1 - smoothstep(Math.abs(t - 3), 0.04, 0.2);
+      const parked = near * (1 - smoothstep(Math.abs(trip - here), 0.06, 0.22));
+      const focus = hovered ?? [toolFocus.group, toolFocus.item];
+      crates.forEach((crate, n) =>
+        crate.update(n === here && parked > 0.5 ? 1 : 0, n === focus[0] ? focus[1] : -1, dt, clock, !motion),
+      );
+      rover.pixels = height * dpr;
+      rover.update((trip * road) / ROVER, ((trip - old) * road) / ROVER, crates[here].open, dt, clock);
+    }
 
     // Màn chiếu ảnh dự án, lơ lửng trước Mặt Trăng
     const at = clamp(Math.round(landmark), 0, beacons.length - 1);
@@ -788,7 +885,19 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     );
     if (Math.abs(pointer.x) <= 1) {
       const link = !overControl && linkAt(pointer);
-      const hot = !!link || (!overControl && motion > 0 && (astronautAt(pointer) || (t < 0.3 && !!floaterAt(pointer))));
+      const over = overControl ? null : toolAt(pointer);
+      if (over?.join() !== hovered?.join()) {
+        hovered = over;
+        document
+          .querySelectorAll("[data-tools]")
+          .forEach((el, g) =>
+            el.querySelectorAll("li").forEach((li, i) => li.classList.toggle("is-lit", over?.[0] === g && over[1] === i)),
+          );
+      }
+      const hot =
+        !!link ||
+        !!over ||
+        (!overControl && motion > 0 && (astronautAt(pointer) || roverAt(pointer) || (t < 0.3 && !!floaterAt(pointer))));
       document.body.style.cursor = hot ? "pointer" : "";
     }
     meteors.update(dt, camera.aspect);
@@ -810,7 +919,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const observer = new ResizeObserver(measure);
   observer.observe(canvas);
   observer.observe(document.body);
-  document.querySelectorAll("[data-station], [data-project]").forEach((el) => observer.observe(el));
+  document.querySelectorAll("[data-station], [data-project], [data-tools]").forEach((el) => observer.observe(el));
   addEventListener("pointermove", onPointer, { passive: true });
   addEventListener("pointerover", onOver, { passive: true });
   addEventListener("click", onClick);

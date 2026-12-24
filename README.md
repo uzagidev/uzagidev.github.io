@@ -17,6 +17,8 @@ Mỗi dự án có hai ô để trống sẵn:
 - `image`: ảnh chiếu lên màn hologram, ví dụ `/images/projects/mot.webp` (đặt file trong `public/images/projects/`, tỉ lệ 16:10, khoảng 1024 x 640).
 - `url`: link dự án. Có link thì hiện nút và bấm được vào màn hologram.
 
+Phần Đồ nghề: đổi tên nhóm và công cụ ở `tools.groups` của cả hai ngôn ngữ. Món đồ 3D bay ra từ mỗi thùng chọn trong `crates`, theo cùng thứ tự (có sẵn: `terminal`, `code`, `branch`, `pencil`, `palette`, `cursor`, `gear`, `wrench`, `database`).
+
 ## Bật form liên hệ
 
 1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
@@ -29,6 +31,7 @@ Mỗi dự án có hai ô để trống sẵn:
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
 | `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
+| `src/scene/rover.ts`, `crates.ts` | Xe tự hành và các thùng đồ nghề trên Sao Hoả |
 | `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts` | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục) |
 | `index.html`, `src/intro.ts` | Màn mở đầu logo tự vẽ |
 | `public/textures/` | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |

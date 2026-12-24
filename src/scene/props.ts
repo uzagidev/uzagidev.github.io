@@ -22,7 +22,7 @@ export function add(parent: THREE.Object3D, geometry: THREE.BufferGeometry, mate
 }
 
 /** Hình trụ nối hai điểm. */
-function tube(parent: THREE.Object3D, a: number[], b: number[], r: number, m: THREE.Material) {
+export function tube(parent: THREE.Object3D, a: number[], b: number[], r: number, m: THREE.Material) {
   const from = new THREE.Vector3().fromArray(a);
   const to = new THREE.Vector3().fromArray(b);
   const dir = to.clone().sub(from);
