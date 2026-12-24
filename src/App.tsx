@@ -7,6 +7,8 @@ import Scene from "./Scene";
 import ContactForm from "./ContactForm";
 import { siteName } from "./content";
 import { openAtHash } from "./openAtHash";
+import { techIcons } from "./techIcons";
+import { focusTool } from "./toolFocus";
 import { useLanguage } from "./useLanguage";
 
 const links = [
@@ -72,7 +74,7 @@ function App() {
           </div>
         </section>
 
-        <section id="projects" className="stop left projects" data-station>
+        <section id="projects" className="stop left deck projects" data-station>
           <div className="copy">
             <h2>{t.nav.projects}</h2>
             {t.projects.map((p, i) => (
@@ -98,17 +100,28 @@ function App() {
           </div>
         </section>
 
-        <section id="tools" className="stop right tools" data-station>
+        <section id="tools" className="stop right deck tools" data-station>
           <div className="copy">
             <h2>{t.tools.title}</h2>
-            <dl>
-              {t.tools.groups.map((g) => (
-                <div key={g.name}>
-                  <dt>{g.name}</dt>
-                  <dd>{g.items.join(", ")}</dd>
-                </div>
-              ))}
-            </dl>
+            {t.tools.groups.map((g, i) => (
+              <article key={g.name} data-tools>
+                <Panel lamps={t.tools.groups.length} lit={i}>
+                  <div className="card">
+                    <h3>{g.name}</h3>
+                    <ul className="tech kit">
+                      {g.items.map(({ name, icon }, k) => (
+                        <li key={name} onPointerEnter={() => focusTool(i, k)} onPointerLeave={() => focusTool(-1, -1)}>
+                          <svg viewBox="0 0 24 24" fill={techIcons[icon].color} aria-hidden="true">
+                            <path d={techIcons[icon].path} />
+                          </svg>
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Panel>
+              </article>
+            ))}
           </div>
         </section>
 

@@ -17,6 +17,8 @@ Mỗi dự án có hai ô để trống sẵn:
 - `image`: ảnh chiếu lên màn hologram, ví dụ `/images/projects/mot.webp` (đặt file trong `public/images/projects/`, tỉ lệ 16:10, khoảng 1024 x 640).
 - `url`: link dự án. Có link thì hiện nút và bấm được vào màn hologram.
 
+Đồ nghề nằm ở `toolGroups`: mỗi nhóm là một thùng đồ trên Sao Hoả (đẹp nhất với 1 tới 5 món, tối đa 4 nhóm có màu riêng). Logo chọn trong `src/techIcons.ts`; muốn thêm thì chép `path` của logo từ https://simpleicons.org.
+
 ## Bật form liên hệ
 
 1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
@@ -29,9 +31,11 @@ Mỗi dự án có hai ô để trống sẵn:
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
 | `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
+| `src/scene/rover.ts`, `crates.ts` | Xe tự hành và các thùng đồ nghề trên Sao Hoả |
 | `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts` | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục) |
 | `index.html`, `src/intro.ts` | Màn mở đầu logo tự vẽ |
 | `public/textures/` | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
+| `src/techIcons.ts` | Logo công nghệ, lấy từ Simple Icons (CC0) |
 | `src/useLanguage.ts` | Tự chọn ngôn ngữ theo múi giờ |
 | `src/logo.ts`, `public/images/logo.svg` | Logo |
 
