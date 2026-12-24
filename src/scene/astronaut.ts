@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { makeFlameMaterial } from "./flame";
+import { mergeJoints } from "./merge";
 import { add, canvasTexture, drawLogo, mat } from "./props";
 
 /** Góc khớp: [vai x, vai z, khuỷu x] và [hông x, hông z, gối x], trái rồi phải. */
@@ -25,6 +27,13 @@ const POSES = {
     legL: [0.12, -0.1, 0.12],
     legR: [0.28, 0.1, 0.42],
     head: -0.5,
+  },
+  sit: {
+    armL: [-0.75, -0.12, -0.85],
+    armR: [-0.75, 0.12, -0.85],
+    legL: [-1.5, -0.08, 1.5],
+    legR: [-1.5, 0.08, 1.5],
+    head: 0.05,
   },
   wave: {
     armL: [0, -0.32, -0.25],
@@ -69,39 +78,26 @@ export class Astronaut {
       add(body, new THREE.SphereGeometry(0.032, 12, 8), new THREE.MeshBasicMaterial({ color: c }), 0.13, 0.2 - i * 0.085, 0.425),
     );
 
-    // Balo phản lực, mặt sau in logo </>
+    // Balo phản lực, mặt sau in logo
     add(body, new RoundedBoxGeometry(0.84, 1.0, 0.36, 5, 0.12), metal, 0, 0.16, -0.46);
     const badge = canvasTexture(256, 256, (ctx) => {
-      ctx.fillStyle = "#7f3dff";
+      ctx.fillStyle = "#170c38";
       ctx.beginPath();
       ctx.roundRect(8, 8, 240, 240, 56);
       ctx.fill();
-      drawLogo(ctx, 128, 128, 190, "#ffffff");
+      drawLogo(ctx, 128, 132, 200);
     });
     const plate = add(
       body,
       new THREE.PlaneGeometry(0.52, 0.52),
-      new THREE.MeshStandardMaterial({ map: badge, transparent: true, roughness: 0.5 }),
-      0, 0.24, -0.645,
+      new THREE.MeshBasicMaterial({ map: badge, transparent: true }),
+      0,
+      0.24,
+      -0.645,
     );
     plate.rotation.y = Math.PI;
 
-    this.flameMaterial = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      uniforms: { uPower: { value: 0 }, uTime: { value: 0 } },
-      vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-        void main(){ vUv=uv; vec4 p=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-p.xyz); gl_Position=projectionMatrix*p; }`,
-      fragmentShader: `uniform float uPower,uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-        void main(){ float along=vUv.y; float core=pow(abs(dot(normalize(vN),vV)),1.6);
-          float flick=.85+.15*sin(uTime*40.+along*18.);
-          vec3 c=mix(vec3(.45,.16,1.),vec3(1.,.78,.5),pow(along,2.));
-          float a=core*pow(along,1.3)*uPower*flick; gl_FragColor=vec4(c*a*1.5,a); 
-          #include <colorspace_fragment>
-        }`,
-    });
+    this.flameMaterial = makeFlameMaterial();
     for (const x of [-0.24, 0.24]) {
       add(body, new THREE.CylinderGeometry(0.1, 0.16, 0.2, 20), dark, x, -0.42, -0.46);
       const cone = new THREE.CylinderGeometry(0.12, 0.02, 1.7, 20, 1, true);
@@ -121,7 +117,9 @@ export class Astronaut {
       this.head,
       new THREE.SphereGeometry(0.46, 48, 32),
       new THREE.MeshStandardMaterial({ color: "#ffb048", metalness: 1, roughness: 0.1, envMapIntensity: 1.7 }),
-      0, 0.42, 0.165,
+      0,
+      0.42,
+      0.165,
     );
     visor.scale.set(0.95, 0.76, 1);
     for (const s of [-1, 1]) {
@@ -170,6 +168,7 @@ export class Astronaut {
       legR: limb(0.23, -0.5, 0.21, 0.5, 0.5, true),
     };
 
+    mergeJoints(this.group);
     this.group.traverse((o) => {
       if (o instanceof THREE.Mesh && !(o.material instanceof THREE.ShaderMaterial)) {
         o.castShadow = o.receiveShadow = true;
@@ -177,30 +176,28 @@ export class Astronaut {
     });
   }
 
-  /** Trộn tư thế nghỉ với tư thế bay (fly 0..1) và thêm nhịp cử động nhẹ. */
-  update(rest: PoseName, next: PoseName, nextWeight: number, fly: number, time: number, motion: number) {
-    const mix = (pick: (p: Pose) => number) =>
-      THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(pick(POSES[rest]), pick(POSES[next]), nextWeight),
-        pick(POSES.fly),
-        fly,
-      );
-    const waving = ((rest === "wave" ? 1 - nextWeight : 0) + (next === "wave" ? nextWeight : 0)) * (1 - fly);
+  /** Trộn các tư thế theo trọng số (tổng bằng 1) và thêm nhịp cử động nhẹ. */
+  update(weights: Record<PoseName, number>, time: number, motion: number) {
+    const names = Object.keys(POSES) as PoseName[];
+    const mix = (pick: (p: Pose) => number) => names.reduce((sum, n) => sum + pick(POSES[n]) * weights[n], 0);
+    const waving = weights.wave;
+    const loose = 1 - waving - weights.sit * 0.8;
     (["armL", "armR", "legL", "legR"] as const).forEach((key, i) => {
       const [root, bend] = this.limbs[key];
-      const sway = Math.sin(time * 0.9 + i * 1.7) * 0.07 * motion;
-      root.rotation.x = mix((p) => p[key][0]) + sway * (1 - waving);
-      root.rotation.z = mix((p) => p[key][1]) + sway * 0.6 * (1 - waving);
-      bend.rotation.x = mix((p) => p[key][2]) + sway * (1 - waving);
+      const sway = Math.sin(time * 0.9 + i * 1.7) * 0.07 * motion * loose;
+      root.rotation.x = mix((p) => p[key][0]) + sway;
+      root.rotation.z = mix((p) => p[key][1]) + sway * 0.6;
+      bend.rotation.x = mix((p) => p[key][2]) + sway;
       bend.rotation.z = key === "armR" ? waving * (0.35 + Math.sin(time * 5) * 0.35 * motion) : 0;
     });
     this.head.rotation.x = mix((p) => p.head);
-    this.head.rotation.y = Math.sin(time * 0.5) * 0.12 * motion * (1 - fly);
-    this.flameMaterial.uniforms.uPower.value = fly;
+    this.head.rotation.y = Math.sin(time * 0.5) * 0.12 * motion;
+    const power = weights.fly * 0.8;
+    this.flameMaterial.uniforms.uPower.value = power;
     this.flameMaterial.uniforms.uTime.value = time;
     for (const f of this.flames) {
-      f.visible = fly > 0.02;
-      f.scale.y = 0.35 + fly * 0.85 + Math.sin(time * 31) * 0.06 * fly;
+      f.visible = power > 0.02;
+      f.scale.y = 0.3 + power * 0.5;
     }
   }
 }

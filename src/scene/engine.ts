@@ -1,12 +1,24 @@
 import * as THREE from "three";
-import { projects } from "../content";
-import { Astronaut, type PoseName } from "./astronaut";
+import { landmarks } from "../content";
+import { Astronaut } from "./astronaut";
 import { makePlanet, makeRing, SUN } from "./planet";
-import { makeProp, mug } from "./props";
+import { makeProp } from "./props";
+import { Ship } from "./ship";
 import { makeDust, makeStars } from "./stars";
 
 const { lerp, clamp, smoothstep, smootherstep, damp } = THREE.MathUtils;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** Độ cao camera so với mặt đất và khoảng cách tới phi hành gia ở điểm hạ cánh. */
+const EYE = 3.2;
+const NEAR_WIDE = 10.5;
+const NEAR_PORTRAIT = 8.4;
+const HERO_WIDE = V(2.15, 0.4, -7.7);
+const HERO_PORTRAIT = V(0.35, 0.1, -6.3);
+/** Chỗ tàu đáp trên mặt đất (x, z), tính từ đỉnh hành tinh. */
+const LANDING_WIDE = new THREE.Vector2(2.9, -2.4);
+const LANDING_PORTRAIT = new THREE.Vector2(1.15, -3);
+const shipScale = (portrait: boolean) => (portrait ? 0.72 : 1);
 
 /** Một điểm dừng của hành trình; thứ tự khớp với các <section data-station>. */
 interface Station {
@@ -14,57 +26,78 @@ interface Station {
   radius: number;
   camera: THREE.Vector3;
   look: THREE.Vector3;
-  /** Vị trí phi hành gia trong hệ toạ độ camera. */
-  astronaut: THREE.Vector3;
-  turn: THREE.Euler;
-  pose: PoseName;
+  /** Chỗ tàu đậu, trong hệ toạ độ camera. */
+  ship: THREE.Vector3;
+  shipTurn: THREE.Quaternion;
   /** Dời chủ thể trên màn hình ngang: tỉ lệ bề rộng, âm là sang trái. */
   shift: number;
 }
 
-const planetStation = (
-  center: THREE.Vector3,
-  radius: number,
-  distance: number,
-  from: THREE.Vector3,
-  rest: Pick<Station, "astronaut" | "turn" | "shift">,
-): Station => ({
-  center,
-  radius,
-  camera: center.clone().addScaledVector(from.normalize(), distance),
-  look: center.clone(),
-  pose: "float",
-  ...rest,
-});
+const turn = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 
 function buildStations(portrait: boolean): Station[] {
+  const planet = (center: THREE.Vector3, radius: number, distance: number, from: THREE.Vector3) => ({
+    center,
+    radius,
+    camera: center.clone().addScaledVector(from.normalize(), distance),
+    look: center.clone(),
+  });
+  // Điểm hạ cánh: camera đứng ngang tầm phi hành gia trên đỉnh hành tinh
   const last = V(6, -10, -455);
   const r = 8;
-  const near = portrait ? 7.6 : 10;
+  const eye = r + EYE;
+  const near = portrait ? NEAR_PORTRAIT : NEAR_WIDE;
+  const x = portrait ? LANDING_PORTRAIT.x : LANDING_WIDE.x;
+  const z = portrait ? LANDING_PORTRAIT.y : LANDING_WIDE.y;
+  const ground = Math.sqrt(r * r - x * x - z * z);
+  const up = V(x, ground, z).normalize();
   return [
     {
-      center: V(0, 0, 0), radius: 3, camera: V(0, 0, 10), look: V(0, 0, 0), pose: "float", shift: 0,
-      astronaut: portrait ? V(0.35, 0.3, -5) : V(1.9, 0.62, -6.6),
-      turn: new THREE.Euler(0.12, -0.38, -0.2),
+      center: V(0, 0, 0),
+      radius: 3,
+      camera: V(0, 0, 10),
+      look: V(0, 0, 0),
+      shift: 0,
+      ship: portrait ? V(-3.4, 5.4, -24) : V(-1.6, 0.9, -25),
+      shipTurn: turn(0.25, 0.75, -0.1),
     },
-    planetStation(V(24, -4, -100), 9, 35, V(-0.25, 0.12, 1), {
-      astronaut: V(portrait ? 1.5 : 3.3, portrait ? -1.6 : -1.5, -12),
-      turn: new THREE.Euler(0.1, -0.75, 0.22), shift: -0.23,
-    }),
-    planetStation(V(-26, 8, -215), 12, 47, V(0.2, 0.1, 1), {
-      astronaut: V(portrait ? -2.2 : -4.3, portrait ? -2.6 : -2.2, -13),
-      turn: new THREE.Euler(-0.15, 0.7, -0.2), shift: 0.22,
-    }),
-    planetStation(V(24, -6, -335), 9, 43, V(-0.2, 0.3, 1), {
-      astronaut: V(portrait ? 1.9 : 3.0, 2.3, -14),
-      turn: new THREE.Euler(0.25, -0.5, 0.3), shift: -0.23,
-    }),
     {
-      center: last, radius: r, pose: "wave", shift: 0,
-      camera: last.clone().add(V(0, r + 2.4, near)),
-      look: last.clone().add(V(0, r + 2.4, 0)),
-      astronaut: V(0, Astronaut.FOOT - 2.4, -near),
-      turn: new THREE.Euler(0, -0.12, 0),
+      ...planet(V(24, -4, -100), 9, 35, V(-0.25, 0.12, 1)),
+      shift: -0.23,
+      ship: portrait ? V(2.4, -2.6, -19) : V(4.0, -3.0, -19),
+      shipTurn: turn(0.3, -0.75, 0.12),
+    },
+    {
+      ...planet(V(-26, 8, -215), 12, 47, V(0.2, 0.1, 1)),
+      shift: 0.22,
+      ship: portrait ? V(-2.8, -3.2, -19) : V(-4.4, -3.4, -20),
+      shipTurn: turn(0.3, 0.85, -0.14),
+    },
+    {
+      ...planet(V(24, -6, -335), 9, 43, V(-0.2, 0.3, 1)),
+      shift: -0.23,
+      ship: portrait ? V(2.4, 3.6, -20) : V(2.6, 3.9, -20),
+      shipTurn: turn(0.35, -0.6, 0.2),
+    },
+    {
+      center: last,
+      radius: r,
+      shift: 0,
+      camera: last.clone().add(V(0, eye, near)),
+      look: last.clone().add(V(0, eye, 0)),
+      ship: up
+        .clone()
+        .multiplyScalar(r + Ship.GEAR * shipScale(portrait) - 0.04)
+        .add(V(0, -eye, -near)),
+      shipTurn: new THREE.Quaternion()
+        .setFromUnitVectors(
+          V(0, 1, 0),
+          up
+            .clone()
+            .lerp(V(0, 1, 0), 0.55)
+            .normalize(),
+        )
+        .multiply(turn(0, -1.05, 0)),
     },
   ];
 }
@@ -92,11 +125,11 @@ function buildEnvironment(renderer: THREE.WebGLRenderer) {
   return target.texture;
 }
 
-export function startScene(canvas: HTMLCanvasElement) {
+export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const small = matchMedia("(max-width: 800px), (pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-  const dpr = Math.min(devicePixelRatio, small ? 1.5 : 2);
+  let dpr = Math.min(devicePixelRatio, small ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -109,8 +142,8 @@ export function startScene(canvas: HTMLCanvasElement) {
 
   const sun = new THREE.DirectionalLight("#fff1e0", 3.1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 1, far: 20 });
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 24 });
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.02;
   const rim = new THREE.DirectionalLight("#7a4dff", 3.4);
@@ -123,38 +156,77 @@ export function startScene(canvas: HTMLCanvasElement) {
   let stations = buildStations(false);
 
   // ---- Hành tinh ----
-  const detail = small ? 4 : 5;
+  const detail = small ? 5 : 6;
+  const size = small ? 512 : 768;
   const planets = [
-    makePlanet({ radius: 9, colors: ["#574d78", "#8379a6", "#b3a9cc", "#e6dfee"], atmosphere: "#a88cff", scale: 2.2, craters: 1, bump: 1.6 }, detail),
-    makePlanet({ radius: 12, colors: ["#0c2c5e", "#17939a", "#e88a5d", "#fbe0b4"], atmosphere: "#4fd8e8", scale: 1.7, sea: 0.5, clouds: 0.85, bump: 1.5 }, detail),
-    makePlanet({ radius: 9, colors: ["#a9502f", "#e08e4b", "#f3c888", "#fff0d2"], atmosphere: "#ffb469", scale: 1.3, bands: 0.86 }, detail),
-    makePlanet({ radius: 8, colors: ["#6d2a63", "#b8497e", "#e98aa0", "#ffd9d2"], atmosphere: "#ff7fb0", scale: 2.4, craters: 0.6, bump: 1.1 }, detail),
+    makePlanet(
+      {
+        radius: 9,
+        colors: ["#574d78", "#8379a6", "#b3a9cc", "#e6dfee"],
+        atmosphere: "#a88cff",
+        scale: 2.2,
+        craters: 1,
+        bump: 1.3,
+      },
+      detail,
+      size,
+    ),
+    makePlanet(
+      {
+        radius: 12,
+        colors: ["#0c2c5e", "#17939a", "#e88a5d", "#fbe0b4"],
+        atmosphere: "#4fd8e8",
+        scale: 1.7,
+        sea: 0.5,
+        clouds: 0.85,
+        bump: 1.1,
+      },
+      detail,
+      size,
+    ),
+    makePlanet(
+      { radius: 9, colors: ["#a9502f", "#e08e4b", "#f3c888", "#fff0d2"], atmosphere: "#ffb469", scale: 1.3, bands: 0.86 },
+      detail,
+      size,
+    ),
+    makePlanet(
+      {
+        radius: 8,
+        colors: ["#6d2a63", "#b8497e", "#e98aa0", "#ffd9d2"],
+        atmosphere: "#ff7fb0",
+        scale: 2.4,
+        craters: 0.6,
+        bump: 1,
+      },
+      detail,
+      small ? 512 : 1024,
+    ),
   ];
   planets.forEach((p, i) => {
     p.group.position.copy(stations[i + 1].center);
     scene.add(p.group);
   });
 
-  const ring = makeRing(11.5, 19, 9);
+  const ring = makeRing(10.6, 13.9, 9);
   ring.rotation.set(-Math.PI / 2 + 0.12, 0.34, 0);
   ring.material.uniforms.uC.value = planets[2].group.position;
   planets[2].group.add(ring);
 
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
-  const TILT = 0.92;
+  const TILT = 0.74;
   const spin = new THREE.Group();
   planets[1].group.rotation.x = -TILT;
   planets[1].group.add(spin);
   spin.add(planets[1].ball);
-  projects.forEach((project, i) => {
-    const angle = (i / projects.length) * Math.PI * 2;
+  landmarks.forEach((name, i) => {
+    const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
     holder.rotation.y = angle;
-    const mark = makeProp[project.landmark]();
+    const mark = makeProp[name]();
     mark.position.z = 12;
     mark.rotation.x = Math.PI / 2 - 0.25;
-    mark.scale.setScalar(project.landmark === "keyboard" ? 2 : 2.5);
-    if (project.landmark === "keyboard") mark.position.z += 1.7;
+    mark.scale.setScalar(name === "keyboard" ? 2 : 2.5);
+    if (name === "keyboard") mark.position.z += 1.7;
     holder.add(mark);
     spin.add(holder);
   });
@@ -181,17 +253,24 @@ export function startScene(canvas: HTMLCanvasElement) {
     dish.quaternion.setFromUnitVectors(V(0, 1, 0), up);
     planets[3].group.add(dish);
   }
-  const footShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.75, 40),
-    new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { uA: { value: 0 } },
-      vertexShader: "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.08,.01,.1,smoothstep(1.,.1,length(v))*.65*uA); }",
-    }),
-  );
-  footShadow.rotation.x = -Math.PI / 2;
-  footShadow.position.set(0.12, 8.03, -0.05);
-  planets[3].group.add(footShadow);
+  const makeGroundShadow = (radius: number) => {
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 40),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uA: { value: 0 } },
+        vertexShader:
+          "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader:
+          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.08,.01,.1,smoothstep(1.,.1,length(v))*.65*uA); }",
+      }),
+    );
+    planets[3].group.add(mesh);
+    return mesh;
+  };
+  const footShadow = makeGroundShadow(0.7);
+  const shipShadow = makeGroundShadow(2);
 
   // ---- Đồ vật trôi quanh phi hành gia ở phần mở đầu ----
   const floaters = [
@@ -199,7 +278,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     { make: makeProp.laptop, wide: V(5.6, 1.75, 0), tall: V(2.0, 3.2, -1), scale: 0.95, turn: V(0.35, -0.6, -0.25) },
     { make: makeProp.bike, wide: V(-5.9, -0.5, -2), tall: V(-2.1, -1.1, 0), scale: 1.05, turn: V(0.1, 0.5, 0.3) },
     { make: makeProp.page, wide: V(-0.55, 2.5, -3), tall: V(0.4, 5.2, -3), scale: 0.95, turn: V(0.15, 0.4, -0.3) },
-    { make: mug, wide: V(4.5, -0.85, 1.6), tall: V(2.0, -0.9, 1), scale: 0.85, turn: V(0.2, 0.3, -0.45) },
+    { make: makeProp.mug, wide: V(4.5, -0.85, 1.6), tall: V(2.0, -0.9, 1), scale: 0.85, turn: V(0.2, 0.3, -0.45) },
   ].map((f, i) => {
     const object = f.make();
     const pivot = new THREE.Group();
@@ -212,7 +291,8 @@ export function startScene(canvas: HTMLCanvasElement) {
   });
 
   const astronaut = new Astronaut();
-  scene.add(astronaut.group);
+  const ship = new Ship();
+  scene.add(astronaut.group, ship.group);
 
   // ---- Bố cục trang -> hành trình ----
   let width = 1;
@@ -233,7 +313,10 @@ export function startScene(canvas: HTMLCanvasElement) {
       const next = stations[i + 1];
       const side = Math.sign(next.center.x - s.center.x);
       const pass = s.center.clone().add(V(side * s.radius * 2.1, s.radius * 0.5, s.radius * 0.3));
-      const approach = next.camera.clone().lerp(pass, 0.4).add(V(0, 4, 0));
+      const approach = next.camera
+        .clone()
+        .lerp(pass, 0.4)
+        .add(V(0, 4, 0));
       return new THREE.CatmullRomCurve3([s.camera, pass, approach, next.camera], false, "centripetal");
     });
     const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
@@ -242,6 +325,14 @@ export function startScene(canvas: HTMLCanvasElement) {
       const end = y + el.offsetHeight;
       return [i === 0 ? 0 : y - height * 0.3, i === all.length - 1 ? Infinity : end - height * (i === 0 ? 0.92 : 0.7)];
     });
+    const place = (mesh: THREE.Object3D, x: number, z: number) => {
+      const up = V(x, Math.sqrt(64 - x * x - z * z), z).normalize();
+      mesh.position.copy(up).multiplyScalar(8.03);
+      mesh.quaternion.setFromUnitVectors(V(0, 0, 1), up);
+    };
+    place(footShadow, portrait ? -0.75 : -0.5, 0);
+    place(shipShadow, ...(portrait ? LANDING_PORTRAIT : LANDING_WIDE).toArray());
+    shipShadow.scale.setScalar(shipScale(portrait));
     marks = [...document.querySelectorAll<HTMLElement>("[data-project]")].map((el) => top(el) + el.offsetHeight / 2);
   }
 
@@ -273,6 +364,9 @@ export function startScene(canvas: HTMLCanvasElement) {
   let last = performance.now();
   let clock = 0;
   let raf = 0;
+  let stopped = false;
+  let slow = 0;
+  let baking = 0;
   const target = new THREE.Vector3();
   const previous = new THREE.Vector3();
   const velocity = new THREE.Vector3();
@@ -280,18 +374,33 @@ export function startScene(canvas: HTMLCanvasElement) {
   const qa = new THREE.Quaternion();
   const qb = new THREE.Quaternion();
   const screen = new THREE.Vector3();
-  // Nằm sấp, đầu hướng về phía trước, lưng quay về camera
-  const flying = new THREE.Quaternion()
-    .setFromEuler(new THREE.Euler(-1.12, 0, 0))
-    .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)));
-  const flyingRoll = new THREE.Quaternion();
+  const seat = new THREE.Vector3();
+  const euler = new THREE.Euler();
+  // Đuôi tàu quay về camera, hơi ngửa để thấy vòm kính
+  const boardingTurn = turn(0.3, -0.7, 0.05);
+  const cruising = turn(0.3, 0, 0).multiply(turn(0, Math.PI, 0));
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const elapsed = now - last;
+    const dt = Math.min(elapsed / 1000, 0.05);
     last = now;
     const motion = reduced.matches ? 0 : 1;
     clock += dt * motion;
+
+    // Vẽ dần bề mặt các hành tinh ở xa, mỗi khung hình một mặt, để không bị khựng
+    if (baking < planets.length) {
+      if (planets[baking].bake(renderer)) baking++;
+    } else if (elapsed < 200) {
+      // Máy không theo kịp thì giảm độ phân giải thay vì để giật
+      slow = clamp(slow + (elapsed > 21 ? 1 : -0.5), 0, 50);
+      if (slow === 50 && dpr > 0.8) {
+        slow = 0;
+        dpr = Math.max(0.8, dpr * 0.8);
+        renderer.setPixelRatio(dpr);
+        stars.material.uniforms.uDpr.value = dpr;
+      }
+    }
 
     const goal = journey(scrollY);
     const first = t < 0;
@@ -302,13 +411,16 @@ export function startScene(canvas: HTMLCanvasElement) {
     const k = t - i;
     const a = stations[i];
     const b = stations[i + 1];
-    const ease = smootherstep(k, 0, 1);
-    const fly = smoothstep(k, 0.03, 0.24) * (1 - smoothstep(k, 0.74, 0.97));
-    const toNext = smoothstep(k, 0.35, 0.65);
+    const boarding = i === 0;
+    const landing = i === stations.length - 2;
+    // Chặng đầu dành đoạn mở màn để lên tàu, chặng cuối dành đoạn kết để đáp và bước ra
+    const leg = boarding ? clamp((k - 0.34) / 0.66, 0, 1) : landing ? clamp(k / 0.74, 0, 1) : k;
+    const ease = smootherstep(leg, 0, 1);
+    const fly = smoothstep(leg, 0.03, 0.24) * (1 - smoothstep(leg, 0.74, 0.97));
 
     // Camera
     curves[i].getPoint(ease, camera.position);
-    target.lerpVectors(a.look, b.look, smoothstep(k, 0.04, 0.6));
+    target.lerpVectors(a.look, b.look, smoothstep(leg, 0.04, 0.6));
     if (motion && Math.abs(pointer.x) <= 1) {
       parallax.x = damp(parallax.x, pointer.x, 2.5, dt);
       parallax.y = damp(parallax.y, pointer.y, 2.5, dt);
@@ -320,9 +432,9 @@ export function startScene(canvas: HTMLCanvasElement) {
     camera.rotateZ(-Math.sign(b.center.x - a.center.x) * fly * 0.12);
     const half = Math.tan(THREE.MathUtils.degToRad(20 + fly * 7));
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(portrait ? half / Math.min(1, camera.aspect * 1.25) : half));
-    const across = portrait ? 0 : lerp(a.shift, b.shift, ease);
-    const lift = (s: Station, n: number) => (n === 0 ? 0.06 : s.pose === "wave" ? 0 : 0.21);
-    const upward = portrait ? lerp(lift(a, i), lift(b, i + 1), ease) : 0;
+    const across = portrait ? 0 : lerp(a.shift, b.shift, ease) * (1 - fly);
+    const lift = (n: number) => (n === 0 ? 0.03 : n === stations.length - 1 ? 0 : 0.185);
+    const upward = portrait ? lerp(lift(i), lift(i + 1), ease) : 0;
     camera.setViewOffset(width, height, -across * width, upward * height, width, height);
     camera.updateMatrixWorld();
 
@@ -330,31 +442,84 @@ export function startScene(canvas: HTMLCanvasElement) {
     if (first || velocity.length() > 60) velocity.set(0, 0, 0);
     previous.copy(camera.position);
 
-    // Phi hành gia: vọt lên trước, camera đuổi theo, rồi vào vị trí
-    const leave = 1 - smoothstep(k, 0, 0.3);
-    const arrive = smoothstep(k, 0.68, 1);
+    // Tàu: vọt lên trước, camera đuổi theo, rồi vào chỗ đậu
+    const pickup = boarding ? smoothstep(k, 0, 0.2) : 1;
+    const leave = 1 - smoothstep(leg, 0, 0.3);
+    const arrive = smoothstep(leg, 0.66, 1);
     const cruise = 1 - leave - arrive;
-    local.set(0, 0, 0)
-      .addScaledVector(a.astronaut, leave)
-      .addScaledVector(b.astronaut, arrive)
-      .add(screen.set(Math.sin(k * 9) * 0.7, -0.5 + Math.sin(k * 7) * 0.4, portrait ? -9 : -9.5).multiplyScalar(cruise));
-    const standing = (a.pose === "wave" ? 1 - arrive : 0) + (b.pose === "wave" ? arrive : 0);
-    const drift = motion * (1 - standing) * (1 - fly * 0.6);
-    local.y += Math.sin(clock * 0.8) * 0.1 * drift;
-    local.x += Math.sin(clock * 0.53 + 1) * 0.07 * drift;
-    astronaut.group.position.copy(local).applyMatrix4(camera.matrixWorld);
-    qa.setFromEuler(a.turn).slerp(qb.setFromEuler(b.turn), toNext);
-    flyingRoll.setFromAxisAngle(screen.set(0, 0, 1), Math.sin(k * 9 + 1.2) * 0.3);
-    qa.slerp(flyingRoll.multiply(flying), fly);
-    if (drift) qa.multiply(qb.setFromEuler(new THREE.Euler(Math.sin(clock * 0.45) * 0.07 * drift, Math.sin(clock * 0.37) * 0.16 * drift, Math.sin(clock * 0.5) * 0.07 * drift)));
-    astronaut.group.quaternion.copy(camera.quaternion).multiply(qa);
-    astronaut.update(a.pose, b.pose, toNext, fly, clock, motion);
-    footShadow.material.uniforms.uA.value = smoothstep(standing, 0.75, 1);
+    const size = shipScale(portrait);
+    local.copy(a.ship);
+    qa.copy(a.shipTurn);
+    if (boarding) {
+      local.lerp(screen.set(portrait ? 0.3 : 1.2, -1.1, -11), pickup);
+      qa.slerp(qb.copy(boardingTurn), pickup);
+    }
+    local
+      .multiplyScalar(leave)
+      .addScaledVector(b.ship, arrive)
+      .add(screen.set(Math.sin(leg * 9) * 0.9, (portrait ? -2.2 : -1.9) + Math.sin(leg * 7) * 0.5, -11.5).multiplyScalar(cruise));
+    // Đáp thẳng đứng xuống mặt đất
+    const touchdown = landing ? smoothstep(k, 0.56, 0.8) : 0;
+    if (landing) local.y += arrive * (1 - touchdown) * 2.6;
+    const hover = motion * (landing ? 1 - touchdown : 1) * (1 - fly * 0.5);
+    local.y += Math.sin(clock * 0.8 + 2) * 0.12 * hover;
+    ship.group.position.copy(local).applyMatrix4(camera.matrixWorld);
+    qa.slerp(b.shipTurn, smoothstep(leg, 0.5, 0.95));
+    qb.setFromEuler(euler.set(0, 0, Math.sin(leg * 9 + 1.2) * 0.32)).multiply(cruising);
+    qa.slerp(qb, fly);
+    qa.multiply(qb.setFromEuler(euler.set(Math.sin(clock * 0.6) * 0.03 * hover, 0, Math.sin(clock * 0.5) * 0.05 * hover)));
+    ship.group.quaternion.copy(camera.quaternion).multiply(qa);
+    ship.group.scale.setScalar(size);
+    ship.group.updateMatrixWorld();
+    const hop = boarding ? 1 - smoothstep(k, 0.1, 0.27) : landing ? smoothstep(k, 0.83, 0.97) : 0;
+    const open = boarding ? smoothstep(k, 0.05, 0.13) * (1 - smoothstep(k, 0.26, 0.33)) : landing ? smoothstep(k, 0.77, 0.84) : 0;
+    const descend = landing ? smoothstep(k, 0.55, 0.62) * (1 - smoothstep(k, 0.76, 0.8)) * 0.45 : 0;
+    ship.update(
+      Math.max(fly, descend, boarding ? pickup * leave * 0.25 : 0),
+      open,
+      landing ? smoothstep(k, 0.5, 0.64) : 0,
+      clock,
+    );
 
-    sun.target.position.copy(astronaut.group.position);
-    sun.position.copy(astronaut.group.position).addScaledVector(SUN, 9);
-    rim.target.position.copy(astronaut.group.position);
-    rim.position.copy(astronaut.group.position).add(screen.set(6, 1.5, -6));
+    // Phi hành gia: ngồi trong khoang lái, chỉ ra ngoài ở đầu và cuối hành trình
+    if (boarding) local.copy(portrait ? HERO_PORTRAIT : HERO_WIDE);
+    else local.set(portrait ? -0.75 : -0.5, Astronaut.FOOT - EYE - 0.02, portrait ? -NEAR_PORTRAIT : -NEAR_WIDE);
+    const adrift = boarding ? motion : 0;
+    local.y += Math.sin(clock * 0.8) * 0.1 * adrift;
+    local.x += Math.sin(clock * 0.53 + 1) * 0.07 * adrift;
+    local.applyMatrix4(camera.matrixWorld);
+    seat.copy(Ship.SEAT).applyMatrix4(ship.group.matrixWorld);
+    astronaut.group.position.lerpVectors(seat, local, hop);
+    // Vòng cung nhảy qua thành khoang
+    astronaut.group.position.y += Math.sin(hop * Math.PI) * 1.5 * size;
+    if (boarding)
+      qb.setFromEuler(
+        euler.set(
+          0.12 + Math.sin(clock * 0.45) * 0.07 * adrift,
+          -0.38 + Math.sin(clock * 0.37) * 0.16 * adrift,
+          -0.2 + Math.sin(clock * 0.5) * 0.07 * adrift,
+        ),
+      );
+    else qb.setFromEuler(euler.set(0, 0.1, 0));
+    qa.copy(camera.quaternion).multiply(qb);
+    astronaut.group.quaternion.copy(ship.group.quaternion).slerp(qa, smoothstep(hop, 0.15, 0.95));
+    astronaut.group.scale.setScalar(lerp(Ship.SEAT_SCALE * size, 1, hop));
+    const leap = Math.sin(hop * Math.PI) * 0.7;
+    const sit = (1 - leap) * (1 - hop);
+    astronaut.update(
+      { fly: leap, sit, float: boarding ? 1 - leap - sit : 0, wave: boarding ? 0 : 1 - leap - sit },
+      clock,
+      motion,
+    );
+    footShadow.material.uniforms.uA.value = landing ? smoothstep(k, 0.92, 0.98) : 0;
+    shipShadow.material.uniforms.uA.value = touchdown;
+
+    sun.target.position.lerpVectors(ship.group.position, astronaut.group.position, boarding ? hop : hop * 0.5);
+    sun.position.copy(sun.target.position).addScaledVector(SUN, 11);
+    // Bóng nhạt bớt khi đứng cạnh nhau để không loang lên mũi tàu
+    sun.shadow.intensity = landing ? 1 - hop * 0.7 : 1;
+    rim.target.position.copy(sun.target.position);
+    rim.position.copy(sun.target.position).add(screen.set(6, 1.5, -6));
 
     // Đồ vật trôi lơ lửng, dạt ra khi con trỏ tới gần
     for (const f of floaters) {
@@ -374,6 +539,11 @@ export function startScene(canvas: HTMLCanvasElement) {
         home.y + Math.sin(clock * 0.7 + f.phase * 1.3) * 0.16 + f.push.y,
         home.z,
       );
+      // Khi tàu cất cánh, đồ vật dạt sang hai bên và nhỏ dần trước ống kính
+      const part = 1 + smoothstep(k, 0.34, 0.7) * 2.2;
+      f.pivot.position.x *= part;
+      f.pivot.position.y *= part;
+      f.pivot.scale.setScalar(f.scale * Math.max(0.001, smoothstep(f.pivot.position.distanceTo(camera.position), 2.5, 6)));
       f.pivot.rotation.set(
         f.turn.x + Math.sin(clock * 0.4 + f.phase) * 0.2 + f.push.y,
         f.turn.y + Math.sin(clock * 0.3 + f.phase) * 0.35 + f.push.x,
@@ -383,19 +553,22 @@ export function startScene(canvas: HTMLCanvasElement) {
 
     // Hành tinh
     planets.forEach((p, n) => {
-      p.group.visible = Math.abs(n + 1 - t) < 1.6;
+      p.group.visible = p.baked && Math.abs(n + 1 - t) < 1.6;
       p.uniforms.uTime.value = clock;
     });
     planets[0].ball.rotation.y = clock * 0.03;
     planets[2].ball.rotation.y = clock * 0.05;
     const wanted = activeProject(scrollY);
     landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
-    spin.rotation.y = -(landmark / projects.length) * Math.PI * 2;
+    spin.rotation.y = -(landmark / landmarks.length) * Math.PI * 2;
 
     stars.position.copy(camera.position);
     stars.material.uniforms.uTime.value = clock;
     dust.material.uniforms.uCam.value.copy(camera.position);
-    dust.material.uniforms.uStretch.value.copy(velocity).multiplyScalar(0.05 / Math.max(dt, 0.008)).clampLength(0.06, 9);
+    dust.material.uniforms.uStretch.value
+      .copy(velocity)
+      .multiplyScalar(0.05 / Math.max(dt, 0.008))
+      .clampLength(0.06, 9);
     dust.material.uniforms.uPower.value = 0.3 + fly * 0.6;
 
     renderer.render(scene, camera);
@@ -405,10 +578,27 @@ export function startScene(canvas: HTMLCanvasElement) {
   const observer = new ResizeObserver(measure);
   observer.observe(canvas);
   observer.observe(document.body);
+  document.querySelectorAll("[data-station], [data-project]").forEach((el) => observer.observe(el));
   addEventListener("pointermove", onPointer, { passive: true });
-  raf = requestAnimationFrame(frame);
+  // Hành tinh gần chỗ người xem đang đứng phải xong trước khi hiện cảnh
+  const nearest = Math.round(journey(scrollY));
+  const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2];
+  urgent.forEach((n) => {
+    while (!planets[n].bake(renderer));
+  });
+  // Biên dịch hết shader từ đầu để không khựng khi vật thể mới xuất hiện
+  renderer.compileAsync(scene, camera).then(() => {
+    if (stopped) return;
+    last = performance.now();
+    raf = requestAnimationFrame((now) => {
+      frame(now);
+      onReady();
+    });
+  });
 
   return () => {
+    stopped = true;
+    planets.forEach((p) => p.dispose());
     cancelAnimationFrame(raf);
     observer.disconnect();
     removeEventListener("pointermove", onPointer);

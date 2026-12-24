@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
+// Tải song song với React thay vì đợi trang dựng xong
+const engine = import("./scene/engine");
+
 /** Khung cảnh 3D cố định phía sau nội dung. Không có WebGL thì trang vẫn đọc được bình thường. */
 export default function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -8,11 +11,10 @@ export default function Scene() {
   useEffect(() => {
     let stop: (() => void) | undefined;
     let cancelled = false;
-    import("./scene/engine")
+    engine
       .then(({ startScene }) => {
         if (cancelled || !ref.current) return;
-        stop = startScene(ref.current);
-        setReady(true);
+        stop = startScene(ref.current, () => setReady(true));
       })
       .catch((error) => console.warn("Không dựng được cảnh 3D:", error));
     return () => {

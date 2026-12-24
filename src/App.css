@@ -1,3 +1,8 @@
+/* Nền chữ trên điện thoại rộng hơn màn hình, cắt ở đây để không cuộn ngang */
+main {
+  overflow-x: clip;
+}
+
 .scene {
   position: fixed;
   inset: 0;
@@ -21,19 +26,53 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding: 1.1rem clamp(1.25rem, 4vw, 4rem);
+}
+
+/* Nền mờ để menu luôn đọc được khi vật thể bay ngang */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  background: linear-gradient(rgb(6 4 18 / 0.85), rgb(6 4 18 / 0.5) 55%, transparent);
+  pointer-events: none;
 }
 
 .logo {
   display: flex;
 }
 
-.logo img {
-  filter: brightness(1.7) saturate(0.8);
+.mark {
+  display: block;
+  margin: -0.4rem 0 -0.4rem -0.6rem;
+  overflow: visible;
+}
+
+/* Ống neon: lớp màu phát sáng bên ngoài, lõi gần trắng bên trong */
+.tube.violet {
+  stroke: #a066ff;
+  filter: drop-shadow(0 0 2px #8b46ff) drop-shadow(0 0 7px #7f3dff);
+}
+
+.tube.gold {
+  stroke: var(--gold);
+  filter: drop-shadow(0 0 2px #ff9a2e) drop-shadow(0 0 6px #ff8a1e);
+}
+
+.tube path {
+  stroke-width: 4.6;
+}
+
+.tube path + path {
+  stroke: #fbf6ff;
+  stroke-width: 1.8;
 }
 
 .bar nav {
   display: flex;
+  align-items: center;
   gap: clamp(0.9rem, 2.4vw, 2.2rem);
 }
 
@@ -101,15 +140,15 @@
   width: min(100%, 33rem);
 }
 
-#gioi-thieu {
+#about {
   --planet: #b9a2ff;
 }
 
-#du-an {
+#projects {
   --planet: #5fe0e6;
 }
 
-#do-nghe {
+#tools {
   --planet: #ffb469;
 }
 
@@ -126,6 +165,10 @@
 
 .stop p + p {
   margin-top: 1rem;
+}
+
+.projects .copy {
+  max-width: 27rem;
 }
 
 .projects {
@@ -212,36 +255,124 @@
   width: min(100%, 48rem);
 }
 
+/* Chữ hiện dần khi tàu đã sắp chạm đất */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 60% entry 95%;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .landing p {
   max-width: 44ch;
   margin-inline: auto;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.9rem;
-  margin-top: 1.6rem;
+/* Lên tàu và hạ cánh cần thêm quãng cuộn */
+#about,
+#contact {
+  margin-top: 230vh;
 }
 
-.button {
-  padding: 0.75rem 1.5rem;
+.contact-form {
+  width: min(100%, 29rem);
+  margin: 1.3rem auto 0;
+  text-align: left;
+}
+
+.contact-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding-left: 1.4rem;
+  color: var(--suit);
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  border-radius: 999px;
+  background: rgb(6 4 18 / 0.72);
+  box-shadow: inset 0 0 0 2px #8d82b0;
+}
+
+.field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 0.5rem 0.8rem 1.4rem;
+  border: 0;
+  background: none;
+  color: var(--suit);
+  font: inherit;
+}
+
+.field input:focus {
+  outline: none;
+}
+
+.field input::placeholder {
+  color: #9a90b8;
+}
+
+.field button {
+  margin: 5px;
+  padding: 0 1.5rem;
+  border: 0;
   border-radius: 999px;
   background: var(--gold);
   color: #22103a;
+  font: inherit;
   font-weight: 600;
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.button:hover {
+.field button:hover {
   background: #ffc981;
 }
 
-.button.quiet {
-  background: none;
+.field button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+#form-status {
+  min-height: 1.65em;
+  margin-top: 0.5rem;
+  padding-left: 1.4rem;
+  font-size: 0.95rem;
+  color: #ffb3a1;
+}
+
+#form-status[data-status="sent"] {
+  color: #7fe8cf;
+}
+
+.lang {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(127 61 255 / 0.45);
   color: var(--suit);
-  box-shadow: inset 0 0 0 2px var(--lilac);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang:hover {
+  background: var(--violet);
 }
 
 /* Màn hình dọc: hành tinh ở nửa trên, chữ ở nửa dưới */
@@ -250,8 +381,23 @@
     padding-block: 0.8rem;
   }
 
+  .bar nav {
+    gap: clamp(0.55rem, 2.6vw, 1.6rem);
+  }
+
   .bar nav a {
-    font-size: 0.875rem;
+    font-size: clamp(0.75rem, 3.5vw, 0.95rem);
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lang {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
   }
 
   .stop:not(.landing) {
@@ -262,6 +408,7 @@
 
   .stop .copy {
     width: min(100%, 36rem);
+    max-width: none;
     margin-inline: auto;
   }
 
@@ -299,5 +446,25 @@
   .projects h2 {
     position: static;
     padding-top: 5rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .bar {
+    gap: 0.4rem;
+    padding-inline: 0.8rem;
+  }
+
+  .bar nav {
+    gap: 0.42rem;
+  }
+
+  .bar nav a {
+    font-size: 0.7rem;
+  }
+
+  .mark {
+    width: 34px;
+    height: 34px;
   }
 }

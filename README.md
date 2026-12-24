@@ -1,30 +1,30 @@
-# React + TypeScript + Vite
+# uzagidev.github.io
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Trang cá nhân 3D: cuộn trang để lái tàu vũ trụ qua từng hành tinh. React, Vite và Three.js, mọi mô hình đều dựng bằng code.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+```bash
+yarn          # cài thư viện
+yarn dev      # chạy thử
+yarn build    # đóng gói vào dist/
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+## Sửa nội dung
+
+Toàn bộ chữ (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
+
+## Bật form liên hệ
+
+1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
+2. Dán key vào `FORM_KEY` trong `src/content.ts`. Key này được phép công khai.
+
+## Cấu trúc
+
+| File | Vai trò |
+| --- | --- |
+| `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
+| `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
+| `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
+| `src/useLanguage.ts` | Tự chọn ngôn ngữ theo múi giờ |
+| `src/logo.ts`, `public/images/logo.svg` | Logo |
+
+Đẩy lên `main` thì GitHub Actions tự build và deploy.

@@ -1,18 +1,20 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { PropName } from "../content";
+import { LOGO_HEAD, LOGO_VISOR } from "../logo";
+import { mergeRigid } from "./merge";
 
-export const mat = (color: string, roughness = 0.6, metalness = 0) =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const materials = new Map<string, THREE.MeshStandardMaterial>();
 
-export function add(
-  parent: THREE.Object3D,
-  geometry: THREE.BufferGeometry,
-  material: THREE.Material,
-  x = 0,
-  y = 0,
-  z = 0,
-) {
+/** Dùng chung vật liệu giống nhau để gộp mesh được. */
+export function mat(color: string, roughness = 0.6, metalness = 0, side: THREE.Side = THREE.FrontSide) {
+  const key = [color, roughness, metalness, side].join();
+  let m = materials.get(key);
+  if (!m) materials.set(key, (m = new THREE.MeshStandardMaterial({ color, roughness, metalness, side })));
+  return m;
+}
+
+export function add(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
   parent.add(mesh);
@@ -29,11 +31,7 @@ function tube(parent: THREE.Object3D, a: number[], b: number[], r: number, m: TH
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
 }
 
-export function canvasTexture(
-  w: number,
-  h: number,
-  draw: (ctx: CanvasRenderingContext2D) => void,
-) {
+export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -44,24 +42,28 @@ export function canvasTexture(
   return texture;
 }
 
-/** Biểu tượng </> lấy từ logo của trang. */
-export function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) {
+/** Logo neon, vẽ quanh tâm (x, y) với cạnh khung là size. */
+export function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 0.13;
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(size / 64, size / 64);
   ctx.lineCap = ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(-0.27, -0.2);
-  ctx.lineTo(-0.44, 0);
-  ctx.lineTo(-0.27, 0.2);
-  ctx.moveTo(0.27, -0.2);
-  ctx.lineTo(0.44, 0);
-  ctx.lineTo(0.27, 0.2);
-  ctx.moveTo(0.07, -0.32);
-  ctx.lineTo(-0.07, 0.32);
-  ctx.stroke();
+  for (const [path, glow, tube, core] of [
+    [LOGO_HEAD, "#8b46ff", "#a973ff", "#fbf6ff"],
+    [LOGO_VISOR, "#ff9a2e", "#ffb454", "#fff6e4"],
+  ]) {
+    const line = new Path2D(path);
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = size * 0.12;
+    ctx.strokeStyle = tube;
+    ctx.lineWidth = 5.4;
+    ctx.stroke(line);
+    ctx.stroke(line);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = core;
+    ctx.lineWidth = 2.2;
+    ctx.stroke(line);
+  }
   ctx.restore();
 }
 
@@ -86,7 +88,7 @@ function keyboardHalf(side: 1 | -1) {
     keys.setColorAt(n++, colors[i === 3 ? 2 : 0]);
   }
   half.add(keys);
-  const knob = add(half, new THREE.CylinderGeometry(0.11, 0.11, 0.16, 24), mat("#ffb454", 0.3, 0.7), side * -0.5, -0.5, 0.12);
+  const knob = add(half, new THREE.CylinderGeometry(0.11, 0.11, 0.16, 24), mat("#ffb454", 0.35, 0.15), side * -0.5, -0.5, 0.12);
   knob.rotation.x = Math.PI / 2;
   return half;
 }
@@ -118,14 +120,21 @@ function laptop() {
   const screen = canvasTexture(512, 320, (ctx) => {
     ctx.fillStyle = "#1a1238";
     ctx.fillRect(0, 0, 512, 320);
-    const rows = [[0, 150], [1, 210], [2, 120], [2, 180], [1, 90], [0, 60]];
+    const rows = [
+      [0, 150],
+      [1, 210],
+      [2, 120],
+      [2, 180],
+      [1, 90],
+      [0, 60],
+    ];
     rows.forEach(([indent, w], i) => {
       ctx.fillStyle = ["#ff8a5c", "#a78bff", "#6fe0c8", "#ffb454", "#a78bff", "#ff8a5c"][i];
       ctx.beginPath();
       ctx.roundRect(36 + indent * 30, 44 + i * 40, w, 16, 8);
       ctx.fill();
     });
-    drawLogo(ctx, 400, 160, 130, "#f1ebe2");
+    drawLogo(ctx, 400, 160, 170);
   });
   add(lid, new THREE.PlaneGeometry(1.84, 1.14), new THREE.MeshBasicMaterial({ map: screen }), 0, 0.65, 0.037);
   g.add(lid);
@@ -148,7 +157,11 @@ function bike() {
     }
   }
   const [rear, crank, seat, head, front] = [
-    [-0.75, 0.5, 0], [-0.1, 0.45, 0], [-0.3, 1.15, 0], [0.5, 1.15, 0], [0.75, 0.5, 0],
+    [-0.75, 0.5, 0],
+    [-0.1, 0.45, 0],
+    [-0.3, 1.15, 0],
+    [0.5, 1.15, 0],
+    [0.75, 0.5, 0],
   ];
   tube(g, rear, crank, 0.035, frame);
   tube(g, rear, seat, 0.03, frame);
@@ -194,20 +207,43 @@ function page() {
   return g;
 }
 
-export function mug() {
+function mug() {
   const g = new THREE.Group();
-  const glaze = mat("#ffb454", 0.3);
-  const profile = [[0, 0], [0.36, 0], [0.4, 0.05], [0.4, 0.85], [0.35, 0.85], [0.34, 0.1], [0, 0.08]];
-  glaze.side = THREE.DoubleSide;
-  add(g, new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 40), glaze);
+  const glaze = mat("#ffb454", 0.3, 0, THREE.DoubleSide);
+  const profile = [
+    [0, 0],
+    [0.36, 0],
+    [0.4, 0.05],
+    [0.4, 0.85],
+    [0.35, 0.85],
+    [0.34, 0.1],
+    [0, 0.08],
+  ];
+  add(
+    g,
+    new THREE.LatheGeometry(
+      profile.map(([x, y]) => new THREE.Vector2(x, y)),
+      40,
+    ),
+    glaze,
+  );
   const handle = add(g, new THREE.TorusGeometry(0.22, 0.055, 10, 24, Math.PI), glaze, 0.39, 0.43, 0);
   handle.rotation.z = -Math.PI / 2;
   // Không trọng lực nên cà phê trôi ra thành giọt
   const coffee = mat("#5a2e1c", 0.12);
-  [[0.05, 1.05, 0, 0.21], [0.28, 1.42, 0.1, 0.12], [-0.1, 1.6, -0.06, 0.075], [0.18, 1.82, 0, 0.05]].forEach(
-    ([x, y, z, r]) => add(g, new THREE.SphereGeometry(r, 24, 16), coffee, x, y, z),
-  );
+  [
+    [0.05, 1.05, 0, 0.21],
+    [0.28, 1.42, 0.1, 0.12],
+    [-0.1, 1.6, -0.06, 0.075],
+    [0.18, 1.82, 0, 0.05],
+  ].forEach(([x, y, z, r]) => add(g, new THREE.SphereGeometry(r, 24, 16), coffee, x, y, z));
   return g;
 }
 
-export const makeProp: Record<PropName, () => THREE.Group> = { keyboard, laptop, bike, page };
+export const makeProp: Record<PropName | "mug", () => THREE.Group> = {
+  keyboard: () => mergeRigid(keyboard()),
+  laptop: () => mergeRigid(laptop()),
+  bike: () => mergeRigid(bike()),
+  page: () => mergeRigid(page()),
+  mug: () => mergeRigid(mug()),
+};
