@@ -5,65 +5,102 @@ import { add, canvasTexture, mat, tube } from "./props";
 
 const cream = () => mat("#fff6ea", 0.5);
 const leaf = () => mat("#3f9a4c", 0.6, 0, THREE.DoubleSide);
-const plate = () => mat("#7f3dff", 0.35, 0.1);
 
-function makePlate(parent: THREE.Object3D, r: number) {
-  const profile = [
-    [0, 0],
-    [r * 0.62, 0],
-    [r, 0.12],
-    [r, 0.16],
-    [r * 0.62, 0.06],
-    [0, 0.06],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  add(parent, new THREE.LatheGeometry(profile, 48), plate());
-}
-
-/** Bánh trung thu viền răng cưa, mặt bánh hướng về +Z. */
-function makeMooncake() {
+/** Nửa quả bổ đôi, mặt cắt hướng về +Z. */
+function makeHalf(r: number, skin: THREE.Material, rim: THREE.Material, flesh: THREE.Material, tall = 1) {
   const g = new THREE.Group();
-  const crust = mat("#eb9d47", 0.45);
-  const raised = mat("#ffcb7d", 0.4);
-  const outline = new THREE.Shape();
-  for (let i = 0; i <= 144; i++) {
-    const a = (i / 144) * Math.PI * 2;
-    const r = 0.6 + Math.abs(Math.sin(a * 6)) * 0.07;
-    if (i) outline.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    else outline.moveTo(r, 0);
-  }
-  const body = new THREE.ExtrudeGeometry(outline, {
-    depth: 0.3,
-    bevelEnabled: true,
-    bevelSize: 0.05,
-    bevelThickness: 0.06,
-    bevelSegments: 4,
-  });
-  add(g, body, crust, 0, 0, -0.15);
-  add(g, new THREE.TorusGeometry(0.54, 0.028, 10, 60), raised, 0, 0, 0.215);
-  // Hoa văn: bông hoa tám cánh
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const petal = add(g, new THREE.TorusGeometry(0.1, 0.024, 8, 24), raised, Math.cos(a) * 0.31, Math.sin(a) * 0.31, 0.215);
-    petal.rotation.z = a;
-    petal.scale.set(1.35, 0.85, 1);
-  }
-  add(g, new THREE.SphereGeometry(0.12, 24, 16), raised, 0, 0, 0.2).scale.z = 0.45;
+  add(g, new THREE.SphereGeometry(r, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), skin).rotation.x = -Math.PI / 2;
+  add(g, new THREE.CircleGeometry(r, 44), rim, 0, 0, 0.002);
+  add(g, new THREE.CircleGeometry(r * 0.87, 44), flesh, 0, 0, 0.01);
+  g.scale.y = tall;
   return g;
 }
 
-function mooncakes() {
+/** Thanh long ruột trắng: một quả nguyên và nửa quả bổ đôi. */
+function dragonfruit() {
   const g = new THREE.Group();
-  makePlate(g, 1.15);
-  const lying = makeMooncake();
-  lying.rotation.x = -Math.PI / 2;
-  lying.position.set(-0.32, 0.28, -0.22);
-  const upper = makeMooncake();
-  upper.rotation.set(-Math.PI / 2, 0, 0.3);
-  upper.position.set(-0.3, 0.7, -0.26);
-  const front = makeMooncake();
-  front.rotation.set(-0.3, 0.12, 0.1);
-  front.position.set(0.32, 0.76, 0.42);
-  g.add(lying, upper, front);
+  const pink = mat("#ff3d8b", 0.42);
+  const tip = mat("#8fd14f", 0.55, 0, THREE.DoubleSide);
+  const fruit = new THREE.Group();
+  add(fruit, new THREE.SphereGeometry(0.6, 40, 28), pink, 0, 0.76, 0).scale.y = 1.24;
+  // Tai quả: gốc hồng, chóp xanh, so le theo từng vòng và cong ra ngoài
+  for (let row = 0; row < 5; row++) {
+    const phi = 0.55 + row * 0.5;
+    const r = Math.cos(phi - Math.PI / 2) * 0.58;
+    const y = 0.76 - Math.sin(phi - Math.PI / 2) * 0.72;
+    for (let i = 0; i < 6; i++) {
+      const a = ((i + (row % 2) / 2) / 6) * Math.PI * 2;
+      const holder = new THREE.Group();
+      holder.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+      holder.rotation.y = -a;
+      const scale = new THREE.Group();
+      scale.rotation.z = -0.62;
+      add(scale, new THREE.ConeGeometry(0.15, 0.36, 10), pink, 0, 0.1, 0).scale.x = 0.45;
+      add(scale, new THREE.ConeGeometry(0.075, 0.2, 10), tip, 0, 0.24, 0).scale.x = 0.55;
+      holder.add(scale);
+      fruit.add(holder);
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const blade = add(fruit, new THREE.ConeGeometry(0.075, 0.5, 8), tip, Math.cos(a) * 0.12, 1.62, Math.sin(a) * 0.12);
+    blade.rotation.set(Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45);
+  }
+  fruit.position.set(-0.4, 0, -0.28);
+  fruit.rotation.z = 0.1;
+  g.add(fruit);
+  const half = makeHalf(0.52, pink, mat("#ff6fae", 0.45), mat("#fffaf7", 0.4), 1.16);
+  const seed = mat("#241a2c", 0.4);
+  // Hạt rải đều theo góc vàng
+  for (let i = 1; i < 60; i++) {
+    const a = i * 2.39996;
+    const r = Math.sqrt(i / 60) * 0.41;
+    add(half, new THREE.SphereGeometry(0.017, 6, 5), seed, Math.cos(a) * r, Math.sin(a) * r, 0.014);
+  }
+  half.position.set(0.48, 0.62, 0.5);
+  half.rotation.set(-0.22, -0.08, -0.12);
+  g.add(half);
+  return g;
+}
+
+/** Măng cụt: hai quả nguyên và một quả tách vỏ thấy múi trắng. */
+function mangosteen() {
+  const g = new THREE.Group();
+  const skin = mat("#7a2a78", 0.38);
+  const makeWhole = (x: number, y: number, z: number, r: number, lean: number) => {
+    const fruit = new THREE.Group();
+    add(fruit, new THREE.SphereGeometry(r, 40, 28), skin).scale.y = 0.9;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.5;
+      const sepal = add(fruit, new THREE.SphereGeometry(r * 0.42, 20, 12), mat("#86c65a", 0.6));
+      sepal.scale.set(1, 0.22, 0.85);
+      sepal.position.set(Math.cos(a) * r * 0.42, r * 0.84, Math.sin(a) * r * 0.42);
+      sepal.rotation.set(0, -a, -0.35, "YXZ");
+    }
+    tube(fruit, [0, r * 0.85, 0], [0.03, r * 1.32, 0], r * 0.09, mat("#6b8f3f", 0.7));
+    fruit.position.set(x, y, z);
+    fruit.rotation.z = lean;
+    g.add(fruit);
+  };
+  makeWhole(-0.5, 0.56, -0.2, 0.62, 0.16);
+  makeWhole(0.55, 0.47, -0.42, 0.52, -0.22);
+  const open = makeHalf(0.55, skin, mat("#a8436f", 0.6), mat("#d8748f", 0.6));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const clove = add(
+      open,
+      new THREE.SphereGeometry(0.19, 22, 16),
+      mat("#fffdf8", 0.3),
+      Math.cos(a) * 0.235,
+      Math.sin(a) * 0.235,
+      0.03,
+    );
+    clove.scale.set(1.1, i % 3 ? 0.66 : 0.8, 0.8);
+    clove.rotation.z = a;
+  }
+  open.position.set(0.2, 0.55, 0.62);
+  open.rotation.set(-0.35, 0.05, 0);
+  g.add(open);
   return g;
 }
 
@@ -124,69 +161,6 @@ function watermelon() {
   return g;
 }
 
-function makeStrawberry(size: number) {
-  const g = new THREE.Group();
-  const profile = [
-    [0, 0],
-    [0.1, 0.03],
-    [0.26, 0.22],
-    [0.34, 0.42],
-    [0.3, 0.55],
-    [0.14, 0.62],
-    [0, 0.62],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const curve = new THREE.SplineCurve(profile);
-  add(g, new THREE.LatheGeometry(curve.getPoints(20), 28), mat("#f5304a", 0.3));
-  const seed = mat("#ffd67a", 0.5);
-  for (let row = 0; row < 3; row++)
-    for (let i = 0; i < 7; i++) {
-      const a = ((i + row * 0.5) / 7) * Math.PI * 2;
-      const r = [0.215, 0.3, 0.335][row];
-      add(g, new THREE.SphereGeometry(0.022, 6, 5), seed, Math.cos(a) * r, [0.17, 0.3, 0.44][row], Math.sin(a) * r);
-    }
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const blade = add(g, new THREE.ConeGeometry(0.07, 0.26, 6), leaf(), Math.cos(a) * 0.13, 0.63, Math.sin(a) * 0.13);
-    blade.rotation.set(Math.sin(a) * 1.35, 0, -Math.cos(a) * 1.35);
-  }
-  g.scale.setScalar(size);
-  return g;
-}
-
-function cake() {
-  const g = new THREE.Group();
-  makePlate(g, 1.12);
-  const sponge = mat("#f0b768", 0.8);
-  const pink = mat("#ff86ad", 0.32);
-  add(g, new THREE.CylinderGeometry(0.84, 0.84, 0.3, 56), sponge, 0, 0.22, 0);
-  add(g, new THREE.CylinderGeometry(0.87, 0.87, 0.13, 56), cream(), 0, 0.42, 0);
-  add(g, new THREE.CylinderGeometry(0.84, 0.84, 0.3, 56), sponge, 0, 0.62, 0);
-  // Lớp kem hồng chảy xuống quanh mép
-  add(g, new THREE.CylinderGeometry(0.85, 0.88, 0.14, 56), pink, 0, 0.82, 0);
-  add(g, new THREE.TorusGeometry(0.82, 0.07, 12, 56), pink, 0, 0.85, 0).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const long = 0.12 + ((i * 7) % 5) * 0.045;
-    add(g, new THREE.CapsuleGeometry(0.075, long, 6, 14), pink, Math.cos(a) * 0.84, 0.79 - long / 2, Math.sin(a) * 0.84);
-  }
-  // Kem bắt bông và dâu xếp vòng, một quả lớn ở giữa
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + Math.PI / 2;
-    const [x, z] = [Math.cos(a) * 0.6, Math.sin(a) * 0.6];
-    add(g, new THREE.SphereGeometry(0.17, 20, 14), cream(), x, 0.93, z).scale.y = 0.6;
-    const berry = makeStrawberry(0.5);
-    berry.rotation.x = Math.PI;
-    berry.position.set(x, 1.3, z);
-    g.add(berry);
-  }
-  add(g, new THREE.SphereGeometry(0.3, 24, 16), cream(), 0, 0.95, 0).scale.y = 0.6;
-  const big = makeStrawberry(0.95);
-  big.rotation.x = Math.PI;
-  big.position.set(0, 1.68, 0);
-  g.add(big);
-  return g;
-}
-
 function pineapple() {
   const g = new THREE.Group();
   const body = new THREE.Group();
@@ -241,10 +215,10 @@ function pineapple() {
   return g;
 }
 
-/** Bánh và trái cây trên Mặt Trăng: đáy ở y = 0, cao khoảng 1,5 tới 2 đơn vị, mặt trước hướng về +Z. */
+/** Trái cây trên Mặt Trăng: đáy ở y = 0, cao khoảng 1,5 tới 2 đơn vị, mặt trước hướng về +Z. */
 export const makeLandmark: Record<LandmarkName, () => THREE.Group> = {
-  mooncakes: () => mergeRigid(mooncakes()),
+  dragonfruit: () => mergeRigid(dragonfruit()),
   watermelon: () => mergeRigid(watermelon()),
-  cake: () => mergeRigid(cake()),
+  mangosteen: () => mergeRigid(mangosteen()),
   pineapple: () => mergeRigid(pineapple()),
 };

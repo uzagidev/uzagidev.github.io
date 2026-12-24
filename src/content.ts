@@ -5,7 +5,7 @@
 import type { TechIcon } from "./techIcons";
 
 export type Lang = "vi" | "en";
-export type LandmarkName = "mooncakes" | "watermelon" | "cake" | "pineapple";
+export type LandmarkName = "dragonfruit" | "watermelon" | "mangosteen" | "pineapple";
 
 export interface Project {
   name: string;
@@ -27,7 +27,7 @@ export const FORM_KEY: string = "";
 export const siteName = "uzagidev";
 
 /** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
-export const landmarks: LandmarkName[] = ["mooncakes", "watermelon", "cake", "pineapple"];
+export const landmarks: LandmarkName[] = ["dragonfruit", "watermelon", "mangosteen", "pineapple"];
 
 export interface Tool {
   name: string;
@@ -75,6 +75,25 @@ const vi = {
   description: "Trang cá nhân của uzagidev.",
   home: "Về đầu trang",
   sections: "Các mục",
+  /** Tên hiện khi bấm vào vật trong cảnh 3D: [tên, ghi chú]. */
+  names: {
+    station: ["Trạm Vũ trụ Quốc tế ISS", "Từ năm 1998"],
+    hubble: ["Kính viễn vọng Hubble", "Phóng năm 1990"],
+    sputnik: ["Sputnik 1", "Vệ tinh đầu tiên, 1957"],
+    webb: ["Kính James Webb", "Phóng năm 2021"],
+    juno: ["Juno", "Tới Sao Mộc, phóng năm 2011"],
+    voyager: ["Voyager 1", "Phóng năm 1977"],
+    dragonfruit: ["Thanh long", ""],
+    watermelon: ["Dưa hấu", ""],
+    mangosteen: ["Măng cụt", ""],
+    pineapple: ["Trái thơm và cam", ""],
+    keyboard: ["Bàn phím tách đôi", ""],
+    laptop: ["Laptop", ""],
+    bike: ["Xe đạp", ""],
+    headphones: ["Tai nghe", ""],
+    mouse: ["Chuột", ""],
+    mug: ["Cà phê", ""],
+  },
   nav: { about: "Giới thiệu", projects: "Dự án", tools: "Đồ nghề", contact: "Liên hệ" },
   /** Tên các chặng trên bản đồ hành trình. */
   stops: ["Xuất phát", "Trái Đất", "Mặt Trăng", "Sao Hoả", "Sao Thổ"],
@@ -117,11 +136,31 @@ const vi = {
 };
 
 export type Content = typeof vi;
+export type NamedThing = keyof Content["names"];
 
 const en: Content = {
   description: "The personal site of uzagidev.",
   home: "Back to top",
   sections: "Sections",
+  /** Tên hiện khi bấm vào vật trong cảnh 3D: [tên, ghi chú]. */
+  names: {
+    station: ["International Space Station", "Since 1998"],
+    hubble: ["Hubble Space Telescope", "Launched 1990"],
+    sputnik: ["Sputnik 1", "The first satellite, 1957"],
+    webb: ["James Webb Space Telescope", "Launched 2021"],
+    juno: ["Juno", "To Jupiter, launched 2011"],
+    voyager: ["Voyager 1", "Launched 1977"],
+    dragonfruit: ["Dragon fruit", ""],
+    watermelon: ["Watermelon", ""],
+    mangosteen: ["Mangosteen", ""],
+    pineapple: ["Pineapple and orange", ""],
+    keyboard: ["Split keyboard", ""],
+    laptop: ["Laptop", ""],
+    bike: ["Bicycle", ""],
+    headphones: ["Headphones", ""],
+    mouse: ["Mouse", ""],
+    mug: ["Coffee", ""],
+  },
   nav: { about: "About", projects: "Projects", tools: "Tools", contact: "Contact" },
   stops: ["Launch", "Earth", "The Moon", "Mars", "Saturn"],
   switchTo: { short: "VI", label: "Chuyển sang tiếng Việt" },
