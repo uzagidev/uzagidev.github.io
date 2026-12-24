@@ -32,8 +32,8 @@ export function makeStars(count: number, pixelRatio: number) {
     vertexShader: `attribute vec3 color; attribute vec2 seed; uniform float uTime,uDpr; varying vec3 vC; varying float vA, vBig;
       void main(){ vC=color; vBig=smoothstep(.25,.7,seed.y);
         float tw=.5+.5*sin(uTime*(.6+seed.x*2.4)+seed.x*60.);
-        vA=mix(.25,1.,tw)*mix(.55,1.,seed.y);
-        gl_PointSize=uDpr*(1.3+seed.y*3.+vBig*13.*(.65+.35*tw));
+        vA=mix(.35,1.,tw)*mix(.75,1.,sqrt(seed.y));
+        gl_PointSize=uDpr*(1.9+sqrt(seed.y)*2.6+vBig*20.*(.6+.4*tw));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `varying vec3 vC; varying float vA, vBig;
       void main(){ vec2 p=gl_PointCoord*2.-1.; float r=length(p);

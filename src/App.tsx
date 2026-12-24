@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import Logo from "./Logo";
 import Scene from "./Scene";
-import { about, contact, profile, projects, tools } from "./content";
+import ContactForm from "./ContactForm";
+import { siteName } from "./content";
+import { useLanguage } from "./useLanguage";
 
 const links = [
-  { id: "gioi-thieu", label: "Giới thiệu" },
-  { id: "du-an", label: "Dự án" },
-  { id: "do-nghe", label: "Đồ nghề" },
-  { id: "lien-he", label: "Liên hệ" },
-];
+  { id: "about", key: "about" },
+  { id: "projects", key: "projects" },
+  { id: "tools", key: "tools" },
+  { id: "contact", key: "contact" },
+] as const;
 
 function useCurrentSection() {
   const [current, setCurrent] = useState("");
@@ -29,62 +32,68 @@ function useCurrentSection() {
 
 function App() {
   const current = useCurrentSection();
+  const { t, toggle } = useLanguage();
   return (
     <>
       <Scene />
       <header className="bar">
-        <a href="#top" className="logo" aria-label="Về đầu trang">
-          <img src="/images/logo-code.svg" alt="" width="30" height="30" />
+        <a href="#top" className="logo" aria-label={t.home}>
+          <Logo />
         </a>
-        <nav aria-label="Các mục">
+        <nav aria-label={t.sections}>
           {links.map((l) => (
             <a key={l.id} href={`#${l.id}`} aria-current={current === l.id ? "location" : undefined}>
-              {l.label}
+              {t.nav[l.key]}
             </a>
           ))}
+          <button type="button" className="lang" onClick={toggle} aria-label={t.switchTo.label}>
+            {t.switchTo.short}
+          </button>
         </nav>
       </header>
 
       <main>
         <section id="top" className="hero" data-station>
-          <h1>{profile.name}</h1>
-          <p>{profile.intro}</p>
+          <h1>{siteName}</h1>
+          <p>{t.intro}</p>
         </section>
 
-        <section id="gioi-thieu" className="stop right" data-station>
+        <section id="about" className="stop right" data-station>
           <div className="copy">
-            <h2>{about.title}</h2>
-            {about.paragraphs.map((p) => (
+            <h2>{t.about.title}</h2>
+            {t.about.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
         </section>
 
-        <section id="du-an" className="stop left projects" data-station>
+        <section id="projects" className="stop left projects" data-station>
           <div className="copy">
-            <h2>Dự án</h2>
-            {projects.map((p) => (
-              <article key={p.url} data-project>
+            <h2>{t.nav.projects}</h2>
+            {t.projects.map((p) => (
+              <article key={p.name} data-project>
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
-                <ul className="tech" aria-label="Công nghệ">
-                  {p.tech.map((t) => (
-                    <li key={t}>{t}</li>
+                <ul className="tech" aria-label={t.techLabel}>
+                  {p.tech.map((name) => (
+                    <li key={name}>{name}</li>
                   ))}
                 </ul>
-                <a href={p.url} target="_blank" rel="noreferrer" aria-label={`Xem mã nguồn ${p.name} trên GitHub`}>
-                  Xem mã nguồn
-                </a>
+                {p.url && (
+                  <a href={p.url} target="_blank" rel="noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
+                    {t.projectLink}
+                  </a>
+                )}
               </article>
             ))}
           </div>
         </section>
 
-        <section id="do-nghe" className="stop right tools" data-station>
+        <section id="tools" className="stop right tools" data-station>
           <div className="copy">
-            <h2>{tools.title}</h2>
+            <h2>{t.tools.title}</h2>
             <dl>
-              {tools.groups.map((g) => (
+              {t.tools.groups.map((g) => (
                 <div key={g.name}>
                   <dt>{g.name}</dt>
                   <dd>{g.items.join(", ")}</dd>
@@ -94,20 +103,11 @@ function App() {
           </div>
         </section>
 
-        <section id="lien-he" className="stop landing" data-station>
+        <section id="contact" className="stop landing" data-station>
           <div className="copy">
-            <h2>{contact.title}</h2>
-            <p>{contact.text}</p>
-            <div className="actions">
-              <a className="button" href={profile.github} target="_blank" rel="noreferrer">
-                Mở GitHub của mình
-              </a>
-              {profile.email && (
-                <a className="button quiet" href={`mailto:${profile.email}`}>
-                  Gửi email
-                </a>
-              )}
-            </div>
+            <h2>{t.contact.title}</h2>
+            <p>{t.contact.text}</p>
+            <ContactForm t={t.contact} />
           </div>
         </section>
       </main>
