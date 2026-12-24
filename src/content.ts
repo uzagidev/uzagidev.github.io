@@ -106,7 +106,7 @@ const en: Content = {
     label: "Your email",
     placeholder: "you@example.com",
     messageLabel: "Message",
-    messagePlaceholder: "For example: Contact for work",
+    messagePlaceholder: "e.g. Contact for work",
     send: "Send",
     sending: "Sending…",
     sent: "Sent. I’ll write to you soon.",
