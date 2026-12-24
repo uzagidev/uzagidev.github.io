@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import "./App.css";
 import Logo from "./Logo";
 import Panel from "./Panel";
@@ -6,6 +6,7 @@ import RouteMap from "./RouteMap";
 import Scene from "./Scene";
 import ContactForm from "./ContactForm";
 import { siteName } from "./content";
+import { openAtHash } from "./openAtHash";
 import { useLanguage } from "./useLanguage";
 
 const links = [
@@ -35,6 +36,7 @@ function useCurrentSection() {
 function App() {
   const current = useCurrentSection();
   const { t, toggle } = useLanguage();
+  useLayoutEffect(openAtHash, []);
   return (
     <>
       <Scene />

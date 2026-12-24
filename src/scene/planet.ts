@@ -63,7 +63,7 @@ const BAKE_FRAGMENT = `${NOISE}
       return g0.y*(g0.x*textureLod(uHeight,a,0.).r+g1.x*textureLod(uHeight,vec2(b.x,a.y),0.).r)
         +g1.y*(g0.x*textureLod(uHeight,vec2(a.x,b.y),0.).r+g1.x*textureLod(uHeight,b,0.).r); }
     float height(vec3 v){ return smoothMap(lonLat(v)); }
-    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.7); return vec4(c*1.55*vec3(1.,.975,.94),0.); }
+    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.5); return vec4(c*1.85*vec3(1.,.975,.94),0.); }
   #elif defined(EARTH)
     float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*.75; }
     vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
@@ -215,6 +215,7 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
     defines: {
       ...(normal && { BUMP: 1 }),
       ...(clouds && { CLOUDS: 1 }),
+      ...(kind === "moon" && { DUST: 1 }),
       ...(kind === "saturn" && { RINGS: 1, RADIUS: style.radius.toFixed(3) }),
     },
     uniforms,
@@ -242,7 +243,12 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
           float cover=band(r,1.24,1.53)*.2+band(r,1.53,1.95)*.85+band(r,2.03,2.27)*.55;
           day*=1.-cover*step(0.,s);
         #endif
-        vec3 lit=col*(max(dot(B,uSun),0.)*day*1.5+vec3(.018,.018,.035));
+        float sun=max(dot(B,uSun),0.); vec3 ambient=vec3(.018,.018,.035);
+        #ifdef DUST
+          // Bụi Mặt Trăng hắt sáng gần như đều, không tối dần về rìa như bề mặt thường
+          sun=pow(sun,.7); ambient=vec3(.05,.052,.075);
+        #endif
+        vec3 lit=col*(sun*day*1.5+ambient);
         lit+=sea*(1.-cl)*pow(max(dot(reflect(-uSun,N),V),0.),40.)*.55*vec3(1.,.9,.8);
         lit+=uAtm*pow(1.-max(dot(N,V),0.),3.)*(day*.95+.06);
         gl_FragColor=vec4(lit,1.);
