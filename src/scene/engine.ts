@@ -177,7 +177,8 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   const size = small ? 512 : 768;
   const planets = [
     makePlanet("earth", detail, size),
-    makePlanet("moon", detail, size),
+    // Nhìn gần và lâu nhất nên cần nét hơn các hành tinh khác
+    makePlanet("moon", detail, small ? 640 : 1024, [small ? "moon-small" : "moon", "moon-height"]),
     makePlanet("mars", detail, size),
     makePlanet("enceladus", detail, small ? 512 : 1024),
     // Không phải điểm dừng: hiện trên bầu trời của Enceladus
@@ -206,6 +207,23 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   // Trục Sao Hoả nghiêng 25 độ như thật, thấy được chỏm băng
   planets[2].group.rotation.set(0.3, 0, 0.44);
 
+  const makeGroundShadow = (parent: THREE.Object3D, radius: number) => {
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 40),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uA: { value: 0 } },
+        vertexShader:
+          "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader:
+          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.02,.04,.09,smoothstep(1.,.1,length(v))*.65*uA); }",
+      }),
+    );
+    parent.add(mesh);
+    return mesh;
+  };
+
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
   const LATITUDE = 0.74;
   const spin = new THREE.Group();
@@ -214,15 +232,36 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
   spin.add(planets[1].ball);
   // Nửa quen thuộc của Mặt Trăng ứng với dự án đầu tiên
   planets[1].ball.rotation.y = -Math.PI / 2;
+  /** Khoảng cách từ tâm hành tinh để vật vừa chạm mặt cầu, không điểm nào lún xuống. */
+  const restingHeight = (object: THREE.Object3D, radius: number) => {
+    let rest = 0;
+    const p = new THREE.Vector3();
+    object.updateMatrixWorld(true);
+    object.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const points = o.geometry.getAttribute("position");
+      for (let n = 0; n < points.count; n++) {
+        p.fromBufferAttribute(points, n).applyMatrix4(o.matrixWorld);
+        const across = p.x * p.x + p.y * p.y;
+        if (across < radius * radius) rest = Math.max(rest, Math.sqrt(radius * radius - across) - p.z);
+      }
+    });
+    return rest;
+  };
   const beacons = landmarks.map((name, i) => {
     const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
     holder.rotation.set(-LATITUDE, angle, 0, "YXZ");
     const mark = makeProp[name]();
-    mark.position.z = 12;
-    mark.rotation.x = Math.PI / 2 - 0.25;
+    // Ngả ra sau cho dễ nhìn; laptop thì đáy phải nằm phẳng trên mặt đất
+    mark.rotation.x = Math.PI / 2 - { headphones: 0.25, bike: 0.25, keyboard: 0.6, laptop: 0 }[name];
     mark.scale.setScalar(name === "keyboard" ? 2 : 2.5);
-    if (name === "keyboard") mark.position.z += 1.7;
+    // Đáy phẳng chạm đất ở chính giữa, nơi không có đỉnh nào để đo
+    mark.position.z = Math.max(restingHeight(mark, 12), name === "laptop" ? 12.15 : 0);
+    const shade = makeGroundShadow(holder, 1);
+    shade.position.z = 12.03;
+    shade.scale.set(3.1, name === "laptop" ? 2.6 : 1.3, 1);
+    shade.material.uniforms.uA.value = 1.3;
     holder.add(mark);
     spin.add(holder);
     return mark;
@@ -250,24 +289,8 @@ export function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: Sce
     dish.quaternion.setFromUnitVectors(V(0, 1, 0), up);
     planets[3].group.add(dish);
   }
-  const makeGroundShadow = (radius: number) => {
-    const mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(radius, 40),
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: { uA: { value: 0 } },
-        vertexShader:
-          "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader:
-          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.02,.04,.09,smoothstep(1.,.1,length(v))*.65*uA); }",
-      }),
-    );
-    planets[3].group.add(mesh);
-    return mesh;
-  };
-  const footShadow = makeGroundShadow(0.7);
-  const shipShadow = makeGroundShadow(2);
+  const footShadow = makeGroundShadow(planets[3].group, 0.7);
+  const shipShadow = makeGroundShadow(planets[3].group, 2);
 
   // ---- Đồ vật trôi quanh phi hành gia ở phần mở đầu ----
   const floaters = [

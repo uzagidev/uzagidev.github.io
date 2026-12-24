@@ -15,7 +15,7 @@ interface PlanetStyle {
 
 const STYLES: Record<PlanetKind, PlanetStyle> = {
   earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, maps: ["earth", "earth-height", "earth-clouds"] },
-  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 1.5, maps: ["moon", "moon-height"] },
+  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, maps: ["moon", "moon-height"] },
   mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
   enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9 },
   saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
@@ -52,8 +52,14 @@ const BAKE_FRAGMENT = `${NOISE}
   vec3 warpAt(vec3 p){ return vec3(fbm(p+3.1),fbm(p+17.4),fbm(p+41.)); }
 
   #if defined(MOON)
-    float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*1.1+crater(v*11.)*.035+fbm(v*24.)*.05; }
-    vec4 surface(vec3 v){ vec3 c=pow(textureLod(uMap,lonLat(v),0.).rgb,vec3(2.2)); c=mix(c,vec3(dot(c,vec3(.33))),.5); return vec4(pow(c*2.1,vec3(1.15)),0.); }
+    // Nội suy bậc ba: bản đồ độ cao thưa hơn bề mặt, nội suy thường sẽ lộ ô vuông
+    float smoothMap(vec2 uv){ vec2 size=vec2(1024.,512.); vec2 p=uv*size-.5, i=floor(p), f=p-i;
+      vec2 w0=(1.-f)*(1.-f)*(1.-f)/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
+      vec2 g0=w0+w1, g1=w2+w3; vec2 a=(i-.5+w1/g0)/size, b=(i+1.5+w3/g1)/size;
+      return g0.y*(g0.x*textureLod(uHeight,a,0.).r+g1.x*textureLod(uHeight,vec2(b.x,a.y),0.).r)
+        +g1.y*(g0.x*textureLod(uHeight,vec2(a.x,b.y),0.).r+g1.x*textureLod(uHeight,b,0.).r); }
+    float height(vec3 v){ return smoothMap(lonLat(v)); }
+    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.7); return vec4(c*1.55*vec3(1.,.975,.94),0.); }
   #elif defined(EARTH)
     float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*.75; }
     vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
@@ -119,7 +125,7 @@ function cubeTarget(size: number) {
  * Hành tinh có bề mặt được vẽ sẵn vào cube map. Lúc chạy chỉ còn đọc texture nên rất nhẹ.
  * Gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi trả về true. Chỉ gọi khi loaded.
  */
-export function makePlanet(kind: PlanetKind, detail: number, size: number) {
+export function makePlanet(kind: PlanetKind, detail: number, size: number, maps = STYLES[kind].maps) {
   const style = STYLES[kind];
   const bakeMaterial = new THREE.ShaderMaterial({
     defines: { OCT: detail, [kind.toUpperCase()]: 1 },
@@ -145,9 +151,9 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number) {
   if (clouds) targets.push({ pass: 2, target: clouds });
 
   let sources: THREE.Texture[] = [];
-  let loaded = !style.maps;
+  let loaded = !maps;
   /** Xong khi bản đồ đã sẵn sàng; tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
-  const ready = Promise.all((style.maps ?? []).map(loadMap)).then(
+  const ready = Promise.all((maps ?? []).map(loadMap)).then(
     (textures) => {
       sources = textures;
       const slots = ["uMap", "uHeight", "uCloudSource"];

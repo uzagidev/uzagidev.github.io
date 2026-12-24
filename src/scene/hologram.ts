@@ -128,7 +128,7 @@ export class Hologram {
         vertexShader:
           "attribute float along; varying float vA; void main(){ vA=along; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader:
-          "uniform float uPower; varying float vA; void main(){ float a=mix(.85,.1,sqrt(vA))*uPower; gl_FragColor=vec4(vec3(.55,.36,1.)*a,a); }",
+          "uniform float uPower; varying float vA; void main(){ float a=mix(.45,.07,sqrt(vA))*uPower; gl_FragColor=vec4(vec3(.55,.36,1.)*a,a); }",
       }),
     );
     this.beam.frustumCulled = false;
