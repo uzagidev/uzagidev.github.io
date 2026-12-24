@@ -6,6 +6,7 @@ import { Hologram } from "./hologram";
 import { MailShip } from "./mailship";
 import { Meteors } from "./meteors";
 import { breathe, nextFrame } from "./pace";
+import { pickQuality } from "./quality";
 import { makePlanet, makeRing, SUN } from "./planet";
 import { makeProp } from "./props";
 import { Ship } from "./ship";
@@ -130,7 +131,9 @@ function buildEnvironment(renderer: THREE.WebGLRenderer) {
   return target.texture;
 }
 
-const MAX_PIXELS = 3_700_000;
+const MIN_DPR = 0.6;
+/** Logo mở đầu được giữ tới tối đa mốc này (mili giây) để chuẩn bị trước các cảnh sau. */
+const CURTAIN = 2600;
 /** Vào cảnh: tàu bay từ sau lưng người xem ra chỗ đậu. */
 const ENTRANCE = 2.6;
 /** Năm lần bấm liên tiếp, mỗi lần cách nhau không quá ngần này mili giây, thì có mưa sao băng. */
@@ -146,16 +149,21 @@ export interface SceneEvents {
 export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: SceneEvents) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const small = matchMedia("(max-width: 800px), (pointer: coarse)").matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  const quality = pickQuality(small);
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: quality.antialias,
+    powerPreference: "high-performance",
+  });
+  const meter = new URLSearchParams(location.search).has("fps") ? (await import("./meter")).makeMeter(quality.gpu) : null;
   // Kiểm lỗi shader buộc trình duyệt đứng chờ biên dịch xong, chỉ cần khi phát triển
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
-  // Màn hình rất lớn thì không vẽ quá số điểm ảnh này
-  const fit = Math.sqrt(MAX_PIXELS / (innerWidth * innerHeight));
-  let dpr = Math.min(devicePixelRatio, small ? 1.5 : 2, Math.max(fit, 0.8));
+  let dpr = Math.min(devicePixelRatio, 2, Math.sqrt(quality.pixels / (innerWidth * innerHeight)));
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   await breathe();
   const scene = new THREE.Scene();
@@ -166,14 +174,14 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
 
   const sun = new THREE.DirectionalLight("#fff1e0", 3.1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.shadow.mapSize.setScalar(quality.shadow);
   Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 24 });
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.02;
   const rim = new THREE.DirectionalLight("#7a4dff", 3.4);
   scene.add(sun, sun.target, rim, rim.target);
 
-  const stars = makeStars(small ? 6000 : 13000, dpr);
+  const stars = makeStars(quality.stars, dpr);
   const dust = makeDust(small ? 500 : 1100);
   const meteors = new Meteors();
   const hologram = new Hologram();
@@ -183,16 +191,16 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let stations = buildStations(false);
 
   // ---- Hành tinh ----
-  const detail = small ? 5 : 6;
-  const size = small ? 512 : 768;
+  const lite = small || quality.pixels < 2_000_000;
+  const size = lite ? 512 : 768;
   const planets = [
-    makePlanet("earth", detail, size),
+    makePlanet("earth", size),
     // Nhìn gần và lâu nhất nên cần nét hơn các hành tinh khác
-    makePlanet("moon", detail, small ? 640 : 1024, [small ? "moon-small" : "moon", "moon-height"]),
-    makePlanet("mars", detail, size),
-    makePlanet("enceladus", detail, small ? 512 : 1024),
+    makePlanet("moon", lite ? 640 : 1024, [lite ? "moon-small" : "moon", "moon-height"]),
+    makePlanet("mars", size),
+    makePlanet("enceladus", lite ? 512 : 1024),
     // Không phải điểm dừng: hiện trên bầu trời của Enceladus
-    makePlanet("saturn", detail, small ? 256 : 384),
+    makePlanet("saturn", lite ? 256 : 384),
   ];
   planets.forEach((p, i) => {
     if (i < 4) p.group.position.copy(stations[i + 1].center);
@@ -349,10 +357,12 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let curves: THREE.CatmullRomCurve3[] = [];
 
   function measure() {
+    // Đặt lại kích thước là cấp phát lại cả khung vẽ, chỉ làm khi thật sự đổi
+    if (width !== canvas.clientWidth || height !== canvas.clientHeight)
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     portrait = width / height < 0.95;
-    renderer.setSize(width, height, false);
     camera.aspect = width / height;
     dust.material.uniforms.uView.value.set(width, height);
     stations = buildStations(portrait);
@@ -499,7 +509,25 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let clock = 0;
   let raf = 0;
   let stopped = false;
-  let slow = 0;
+  /** Thời gian các khung hình gần đây, để biết máy có theo kịp không. */
+  const pace: number[] = [];
+  let before = 0;
+  let useless = 0;
+  function adapt(elapsed: number) {
+    // Bỏ qua lúc trang vừa bị ẩn hoặc đang còn chuẩn bị ở nền
+    if (elapsed > 400 || preparing || useless > 1 || dpr <= MIN_DPR) return;
+    if (pace.push(elapsed) < 24) return;
+    const typical = pace.sort((p, q) => p - q)[12];
+    pace.length = 0;
+    if (typical < 21) return void (before = 0);
+    // Giảm mà không nhanh hơn thì lỗi không nằm ở số điểm ảnh, đừng làm mờ thêm
+    if (before && typical > before * 0.93) useless++;
+    before = typical;
+    dpr = Math.max(MIN_DPR, dpr * clamp(Math.sqrt(16 / typical), 0.65, 0.88));
+    renderer.setPixelRatio(dpr);
+    stars.material.uniforms.uDpr.value = dpr;
+  }
+  let preparing = true;
   const target = new THREE.Vector3();
   const previous = new THREE.Vector3();
   const velocity = new THREE.Vector3();
@@ -526,26 +554,17 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const pending = order.filter((n) => planets[n].ready && !planets[n].baked).sort((p, q) => away(p) - away(q))[0];
     if (!gpuBusy()) {
       if (pending !== undefined && (away(pending) < 1.2 || !queue.length)) {
-        for (let n = away(pending) < 1.2 ? 4 : 1; n > 0; n--) planets[pending].bake(renderer);
+        planets[pending].bake(renderer);
         mark();
       } else if (queue.length) {
         preload(queue.shift()!);
         mark();
-      } else {
-        hologram.warm(renderer);
+      } else if (!hologram.warm(renderer) && planets.every((p) => p.baked || p.failed)) {
+        preparing = false;
       }
     }
-    // Máy không theo kịp thì giảm độ phân giải thay vì để giật; càng chậm giảm càng nhanh
-    if (elapsed < 400) {
-      const limit = pending === undefined && !queue.length ? 21 : 34;
-      slow = clamp(slow + (elapsed > 45 ? 4 : elapsed > limit ? 1 : -0.5), 0, 50);
-      if (slow === 50 && dpr > 0.8) {
-        slow = 0;
-        dpr = Math.max(0.8, dpr * 0.8);
-        renderer.setPixelRatio(dpr);
-        stars.material.uniforms.uDpr.value = dpr;
-      }
-    }
+    adapt(elapsed);
+    meter?.(elapsed, `chặng ${t.toFixed(2)}, độ nét ${dpr.toFixed(2)}${preparing ? ", đang chuẩn bị nền" : ""}`);
 
     const goal = journey(scrollY);
     const first = t < 0;
@@ -861,13 +880,29 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       mark();
       await settled();
     }
-    await prepared;
-    for (const n of urgent)
-      while (!stopped && planets[n].ready && !planets[n].baked) {
+    const paint = async (n: number, until = Infinity) => {
+      while (!stopped && planets[n].ready && !planets[n].baked && performance.now() < until) {
         planets[n].bake(renderer);
         mark();
         await settled();
       }
+    };
+    await prepared;
+    for (const n of urgent) await paint(n);
+    // Máy khoẻ thì làm luôn phần còn lại sau logo, vào trang là không còn việc nặng nào
+    for (const part of later) {
+      if (stopped || performance.now() > CURTAIN) break;
+      await renderer.compileAsync(part, camera, scene);
+      preload(part);
+      mark();
+      await settled();
+      later.delete(part);
+    }
+    for (const n of order) {
+      if (stopped || performance.now() > CURTAIN) break;
+      await Promise.race([planets[n].prepare(renderer), new Promise((r) => setTimeout(r, CURTAIN - performance.now()))]);
+      await paint(n, CURTAIN);
+    }
     if (stopped) return;
     last = performance.now();
     raf = requestAnimationFrame((now) => {

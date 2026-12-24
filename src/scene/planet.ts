@@ -9,34 +9,24 @@ interface PlanetStyle {
   glow: number;
   /** Độ gồ ghề; 0 là hành tinh khí, không cần pháp tuyến. */
   bump: number;
-  /** Mỗi mặt chia thành tiles x tiles ô khi vẽ; bề mặt tính toàn bằng công thức thì nặng nên chia nhỏ. */
-  tiles: number;
   /** Ảnh bản đồ trong public/textures: màu, độ cao, mây. */
-  maps?: string[];
+  maps: string[];
 }
 
 const STYLES: Record<PlanetKind, PlanetStyle> = {
-  earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, tiles: 1, maps: ["earth", "earth-height", "earth-clouds"] },
-  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, tiles: 1, maps: ["moon", "moon-height"] },
-  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1, tiles: 4 },
-  enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9, tiles: 4 },
-  saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0, tiles: 2 },
+  earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.45, maps: ["earth", "earth-height", "earth-clouds"] },
+  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, maps: ["moon", "moon-height"] },
+  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 0.46, maps: ["mars", "mars-height"] },
+  enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.27, maps: ["enceladus", "enceladus-height"] },
+  saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0, maps: ["saturn"] },
 };
-
-const NOISE = `
-float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-    mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
-float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*noise(p); p=p*2.03+7.1; a*=.5; } return s; }
-`;
 
 export const SUN = new THREE.Vector3(-0.55, 0.55, 0.62).normalize();
 
 const BAKE_VERTEX = "varying vec2 vUv; void main(){ vUv=uv*2.-1.; gl_Position=vec4(position.xy,0.,1.); }";
 
-/** Tính màu và pháp tuyến bề mặt cho từng điểm; chỉ chạy một lần khi dựng texture. */
-const BAKE_FRAGMENT = `${NOISE}
+/** Chuyển ảnh kinh vĩ thành cube map màu và pháp tuyến; chỉ chạy một lần khi dựng texture. */
+const BAKE_FRAGMENT = `
   uniform int uFace, uPass; uniform float uBump,uTexel; uniform sampler2D uMap,uHeight,uCloudSource;
   varying vec2 vUv;
   vec3 direction(vec2 p){ float s=p.x,t=p.y;
@@ -45,54 +35,22 @@ const BAKE_FRAGMENT = `${NOISE}
     if(uFace==4) return vec3(s,-t,1.); return vec3(-s,-t,-1.); }
   // Hướng trên mặt cầu -> toạ độ bản đồ kinh vĩ
   vec2 lonLat(vec3 v){ return vec2(fract(atan(v.z,-v.x)/6.2831853),.5-asin(clamp(v.y,-1.,1.))/3.14159265); }
-  vec3 rgb(float r,float g,float b){ return pow(vec3(r,g,b)/255.,vec3(2.2)); }
-  #if defined(MARS) || defined(ENCELADUS)
-  float crater(vec3 p){ vec3 i=floor(p), f=fract(p); float h=0.;
-    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 o=vec3(x,y,z);
-      vec3 q=i+o; vec3 r=vec3(hash(q),hash(q+31.7),hash(q+71.3)); float s=.12+.3*hash(q+13.1);
-      float d=length(o+r-f)/s; h+=smoothstep(1.3,1.,d)*smoothstep(.7,1.,d)*.5 - smoothstep(1.,.5,d)*.75; }
-    return h; }
-  vec3 warpAt(vec3 p){ return vec3(fbm(p+3.1),fbm(p+17.4),fbm(p+41.)); }
-  #endif
-
-  #if defined(MOON)
-    // Nội suy bậc ba: bản đồ độ cao thưa hơn bề mặt, nội suy thường sẽ lộ ô vuông
-    float smoothMap(vec2 uv){ vec2 size=vec2(1024.,512.); vec2 p=uv*size-.5, i=floor(p), f=p-i;
-      vec2 w0=(1.-f)*(1.-f)*(1.-f)/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
-      vec2 g0=w0+w1, g1=w2+w3; vec2 a=(i-.5+w1/g0)/size, b=(i+1.5+w3/g1)/size;
-      return g0.y*(g0.x*textureLod(uHeight,a,0.).r+g1.x*textureLod(uHeight,vec2(b.x,a.y),0.).r)
-        +g1.y*(g0.x*textureLod(uHeight,vec2(a.x,b.y),0.).r+g1.x*textureLod(uHeight,b,0.).r); }
-    float height(vec3 v){ return smoothMap(lonLat(v)); }
-    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.5); return vec4(c*1.85*vec3(1.,.975,.94),0.); }
-  #elif defined(EARTH)
-    float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*.75; }
-    vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
+  // Nội suy bậc ba: bản đồ độ cao thưa hơn bề mặt, nội suy thường sẽ lộ ô vuông
+  float height(vec3 v){ vec2 size=vec2(textureSize(uHeight,0)), p=lonLat(v)*size-.5, i=floor(p), f=p-i;
+    vec2 w0=(1.-f)*(1.-f)*(1.-f)/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
+    vec2 g0=w0+w1, g1=w2+w3; vec2 a=(i-.5+w1/g0)/size, b=(i+1.5+w3/g1)/size;
+    return g0.y*(g0.x*textureLod(uHeight,a,0.).r+g1.x*textureLod(uHeight,vec2(b.x,a.y),0.).r)
+      +g1.y*(g0.x*textureLod(uHeight,vec2(a.x,b.y),0.).r+g1.x*textureLod(uHeight,b,0.).r); }
+  vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
+    #if defined(MOON)
+      return vec4(pow(t.r,2.5)*1.85*vec3(1.,.975,.94),0.);
+    #elif defined(EARTH)
       float sea=smoothstep(.03,.075,t.b-t.r)*smoothstep(.55,.4,t.r);
-      vec3 c=pow(t,vec3(2.2)); return vec4(mix(c*1.35,c*1.5+vec3(.004,.022,.075),sea),sea); }
-  #elif defined(SATURN)
-    float height(vec3 v){ return 0.; }
-    vec4 surface(vec3 v){ float y=v.y+(fbm(v*vec3(5.,16.,5.))-.5)*.022;
-      float wide=noise(vec3(y*7.+3.,1.7,4.2)), fine=noise(vec3(y*34.,8.1,2.6)), hair=noise(vec3(y*95.,3.3,9.4));
-      float h=wide*.55+fine*.3+hair*.15;
-      vec3 c=mix(rgb(176.,140.,94.),rgb(214.,182.,130.),smoothstep(.2,.45,h));
-      c=mix(c,rgb(238.,216.,172.),smoothstep(.42,.62,h)); c=mix(c,rgb(248.,236.,206.),smoothstep(.62,.8,h));
-      return vec4(mix(c,rgb(150.,138.,112.),smoothstep(.72,1.,abs(v.y))*.6),0.); }
-  #elif defined(ENCELADUS)
-    // Các vết nứt băng chạy dài, lộ lớp băng xanh bên dưới
-    float crack(vec3 v){ vec3 p=v*2.2+warpAt(v*2.)*.9; float a=abs(fbm(p)-.5), b=abs(fbm(p*2.3+9.)-.5);
-      return max(smoothstep(.022,.0,a),smoothstep(.016,.0,b)*.6); }
-    float height(vec3 v){ return fbm(v*6.)*.22+fbm(v*26.)*.07+crater(v*5.)*.05-crack(v)*.09; }
-    vec4 surface(vec3 v){ vec3 c=mix(rgb(142.,164.,190.),rgb(206.,220.,234.),smoothstep(.3,.7,fbm(v*4.+warpAt(v*3.))));
-      return vec4(mix(c,rgb(58.,126.,178.),crack(v)*.75),0.); }
-  #else
-    float height(vec3 v){ vec3 p=v*2.1; return fbm(p*1.6+warpAt(p)*1.6)*.55+fbm(v*13.)*.16+crater(v*4.)*.07+crater(v*10.+5.)*.045; }
-    vec4 surface(vec3 v){ vec3 p=v*1.5, w=warpAt(p); float dust=fbm(v*7.+w*2.);
-      // Vùng bụi sáng, cao nguyên cam và các mảng bazan sẫm
-      vec3 c=mix(rgb(158.,84.,56.),rgb(204.,142.,104.),smoothstep(.35,.65,dust));
-      float dark=smoothstep(.5,.62,fbm(p*1.3+w*1.9+8.)); c=mix(c,rgb(82.,50.,42.),dark*.78);
-      c*=.82+.36*fbm(v*22.);
-      float cap=smoothstep(.945,.965,abs(v.y)+(fbm(v*9.)-.5)*.09); return vec4(mix(c,rgb(244.,238.,232.),cap),0.); }
-  #endif
+      vec3 c=pow(t,vec3(2.2)); return vec4(mix(c*1.35,c*1.5+vec3(.004,.022,.075),sea),sea);
+    #else
+      return vec4(t*t,0.);
+    #endif
+  }
 
   void main(){ vec3 v=normalize(direction(vUv));
     if(uPass==2){ float c=textureLod(uCloudSource,lonLat(v),0.).r; gl_FragColor=vec4(c,c,c,1.); return; }
@@ -129,12 +87,12 @@ function cubeTarget(size: number) {
 
 /**
  * Hành tinh có bề mặt được vẽ sẵn vào cube map. Lúc chạy chỉ còn đọc texture nên rất nhẹ.
- * Gọi prepare() một lần, rồi gọi bake() lặp lại, mỗi lần vẽ một ô, cho tới khi baked.
+ * Gọi prepare() một lần, rồi gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi baked.
  */
-export function makePlanet(kind: PlanetKind, detail: number, size: number, maps = STYLES[kind].maps) {
+export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].maps) {
   const style = STYLES[kind];
   const bakeMaterial = new THREE.ShaderMaterial({
-    defines: { OCT: detail, [kind.toUpperCase()]: 1 },
+    defines: { [kind.toUpperCase()]: 1 },
     depthTest: false,
     depthWrite: false,
     uniforms: {
@@ -162,41 +120,36 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
 
   let sources: THREE.Texture[] = [];
   let ready = false;
+  let failed = false;
   let preparing: Promise<void> | undefined;
   /** Tải bản đồ và biên dịch shader ở nền. Tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
   function prepare(renderer: THREE.WebGLRenderer) {
-    return (preparing ??= Promise.all([Promise.all((maps ?? []).map(loadMap)), renderer.compileAsync(quad, bakeCamera)]).then(
+    return (preparing ??= Promise.all([Promise.all(maps.map(loadMap)), renderer.compileAsync(quad, bakeCamera)]).then(
       ([textures]) => {
         sources = textures;
         const slots = ["uMap", "uHeight", "uCloudSource"];
         textures.forEach((t, i) => (bakeMaterial.uniforms[slots[i]].value = t));
         ready = true;
       },
-      (error) => console.warn(error),
+      (error) => {
+        console.warn(error);
+        failed = true;
+      },
     ));
   }
 
-  const { tiles } = style;
-  const perFace = tiles * tiles;
-  const total = targets.length * 6 * perFace;
+  const total = targets.length * 6;
   let step = 0;
   function bake(renderer: THREE.WebGLRenderer) {
     if (step >= total) return;
-    const { pass, target } = targets[Math.floor(step / (6 * perFace))];
-    const face = Math.floor(step / perFace) % 6;
-    const tile = step % perFace;
-    const side = Math.ceil(size / tiles);
+    const { pass, target } = targets[Math.floor(step / 6)];
+    const face = step % 6;
     bakeMaterial.uniforms.uPass.value = pass;
     bakeMaterial.uniforms.uFace.value = face;
-    target.scissorTest = true;
-    target.scissor.set((tile % tiles) * side, Math.floor(tile / tiles) * side, side, side);
-    target.texture.generateMipmaps = face === 5 && tile === perFace - 1;
-    const { autoClear } = renderer;
-    renderer.autoClear = false;
+    target.texture.generateMipmaps = face === 5;
     renderer.setRenderTarget(target, face);
     renderer.render(quad, bakeCamera);
     renderer.setRenderTarget(null);
-    renderer.autoClear = autoClear;
     if (++step < total) return;
     bakeMaterial.dispose();
     sources.forEach((t) => t.dispose());
@@ -291,6 +244,9 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
     /** Đã đủ dữ liệu để gọi bake(). */
     get ready() {
       return ready;
+    },
+    get failed() {
+      return failed;
     },
     get baked() {
       return step >= total;
