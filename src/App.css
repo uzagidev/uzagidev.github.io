@@ -141,15 +141,15 @@ main {
 }
 
 #about {
-  --planet: #b9a2ff;
+  --planet: #8cc4ff;
 }
 
 #projects {
-  --planet: #5fe0e6;
+  --planet: #b9c6ff;
 }
 
 #tools {
-  --planet: #ffb469;
+  --planet: #ff9f78;
 }
 
 .stop h2 {

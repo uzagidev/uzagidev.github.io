@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export type PlanetKind = "moon" | "earth" | "saturn" | "mars";
+export type PlanetKind = "earth" | "moon" | "mars" | "enceladus" | "saturn";
 
 interface PlanetStyle {
   radius: number;
@@ -14,10 +14,11 @@ interface PlanetStyle {
 }
 
 const STYLES: Record<PlanetKind, PlanetStyle> = {
-  moon: { radius: 9, atmosphere: "#8f98a8", glow: 0.12, bump: 1.5, maps: ["moon", "moon-height"] },
-  earth: { radius: 12, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, maps: ["earth", "earth-height", "earth-clouds"] },
+  earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, maps: ["earth", "earth-height", "earth-clouds"] },
+  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 1.5, maps: ["moon", "moon-height"] },
+  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
+  enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9 },
   saturn: { radius: 6.5, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
-  mars: { radius: 8, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
 };
 
 const NOISE = `
@@ -66,6 +67,13 @@ const BAKE_FRAGMENT = `${NOISE}
       vec3 c=mix(rgb(176.,140.,94.),rgb(214.,182.,130.),smoothstep(.2,.45,h));
       c=mix(c,rgb(238.,216.,172.),smoothstep(.42,.62,h)); c=mix(c,rgb(248.,236.,206.),smoothstep(.62,.8,h));
       return vec4(mix(c,rgb(150.,138.,112.),smoothstep(.72,1.,abs(v.y))*.6),0.); }
+  #elif defined(ENCELADUS)
+    // Các vết nứt băng chạy dài, lộ lớp băng xanh bên dưới
+    float crack(vec3 v){ vec3 p=v*2.2+warpAt(v*2.)*.9; float a=abs(fbm(p)-.5), b=abs(fbm(p*2.3+9.)-.5);
+      return max(smoothstep(.022,.0,a),smoothstep(.016,.0,b)*.6); }
+    float height(vec3 v){ return fbm(v*6.)*.22+fbm(v*26.)*.07+crater(v*5.)*.05-crack(v)*.09; }
+    vec4 surface(vec3 v){ vec3 c=mix(rgb(142.,164.,190.),rgb(206.,220.,234.),smoothstep(.3,.7,fbm(v*4.+warpAt(v*3.))));
+      return vec4(mix(c,rgb(58.,126.,178.),crack(v)*.75),0.); }
   #else
     float height(vec3 v){ vec3 p=v*2.1; return fbm(p*1.6+warpAt(p)*1.6)*.55+fbm(v*13.)*.16+crater(v*4.)*.07+crater(v*10.+5.)*.045; }
     vec4 surface(vec3 v){ vec3 p=v*1.5, w=warpAt(p); float dust=fbm(v*7.+w*2.);
@@ -73,7 +81,7 @@ const BAKE_FRAGMENT = `${NOISE}
       vec3 c=mix(rgb(158.,84.,56.),rgb(204.,142.,104.),smoothstep(.35,.65,dust));
       float dark=smoothstep(.5,.62,fbm(p*1.3+w*1.9+8.)); c=mix(c,rgb(82.,50.,42.),dark*.78);
       c*=.82+.36*fbm(v*22.);
-      float cap=smoothstep(.9,.925,abs(v.y)+(fbm(v*9.)-.5)*.09); return vec4(mix(c,rgb(244.,238.,232.),cap),0.); }
+      float cap=smoothstep(.945,.965,abs(v.y)+(fbm(v*9.)-.5)*.09); return vec4(mix(c,rgb(244.,238.,232.),cap),0.); }
   #endif
 
   void main(){ vec3 v=normalize(direction(vUv));

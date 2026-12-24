@@ -1,6 +1,6 @@
 # uzagidev.github.io
 
-Trang cá nhân 3D: cuộn trang để lái tàu vũ trụ qua từng hành tinh. React, Vite và Three.js, mọi mô hình đều dựng bằng code.
+Trang cá nhân 3D: cuộn trang để lái tàu vũ trụ từ Trái Đất qua Mặt Trăng, Sao Hoả rồi đáp xuống Enceladus cạnh Sao Thổ. React, Vite và Three.js, mọi mô hình đều dựng bằng code.
 
 ```bash
 yarn          # cài thư viện
