@@ -892,3 +892,15 @@ main {
 html {
   touch-action: manipulation;
 }
+
+/* Bấm menu trên màn hình dọc: đáp ở chỗ bảng nằm gọn dưới cảnh 3D, tiêu đề không che trái cây và đồ nghề */
+@media (max-aspect-ratio: 95/100) {
+  #about {
+    scroll-margin-top: -10vh;
+  }
+
+  #projects,
+  #tools {
+    scroll-margin-top: -27vh;
+  }
+}
