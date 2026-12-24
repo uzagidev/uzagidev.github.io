@@ -5,7 +5,7 @@ import { mergeRigid } from "./merge";
 import { add, canvasTexture, mat, tube } from "./props";
 
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
-const TINTS = ["#8b5cff", "#38d6bd", "#ffae4a"];
+const TINTS = ["#9a6bff", "#ff6fa8", "#ffb454"];
 
 function extrude(shape: THREE.Shape, depth: number) {
   const g = new THREE.ExtrudeGeometry(shape, {
@@ -22,10 +22,11 @@ function extrude(shape: THREE.Shape, depth: number) {
 const suit = () => mat("#f1ebe2", 0.5);
 const dark = () => mat("#2a2540", 0.45, 0.2);
 const metal = () => mat("#c9c4dc", 0.3, 0.6);
-const violet = () => mat("#8b5cff", 0.45);
-const teal = () => mat("#38d6bd", 0.45);
-const gold = () => mat("#ffae4a", 0.4, 0.1);
-const coral = () => mat("#ff7f66", 0.5);
+const violet = () => mat("#9a6bff", 0.45);
+const pink = () => mat("#ff6fa8", 0.45);
+const shell = () => mat("#46368f", 0.42, 0.15);
+const gold = () => mat("#ffb454", 0.4, 0.1);
+const coral = () => mat("#ff8a6b", 0.5);
 
 /** Mỗi món gói trong khối khoảng 1,2 đơn vị, mặt trước hướng về +Z. */
 const models: Record<ToolName, (g: THREE.Group) => void> = {
@@ -34,7 +35,7 @@ const models: Record<ToolName, (g: THREE.Group) => void> = {
     const face = canvasTexture(256, 176, (ctx) => {
       ctx.fillStyle = "#160d33";
       ctx.fillRect(0, 0, 256, 176);
-      ["#ff7f66", "#ffb454", "#38d6bd"].forEach((c, i) => {
+      ["#ff6fa8", "#ffb454", "#9a6bff"].forEach((c, i) => {
         ctx.fillStyle = c;
         ctx.beginPath();
         ctx.arc(22 + i * 22, 20, 7, 0, 7);
@@ -75,7 +76,7 @@ const models: Record<ToolName, (g: THREE.Group) => void> = {
   },
   pencil(g) {
     const pencil = new THREE.Group();
-    add(pencil, new THREE.CylinderGeometry(0.16, 0.16, 0.95, 6), teal(), 0, 0.08, 0);
+    add(pencil, new THREE.CylinderGeometry(0.16, 0.16, 0.95, 6), pink(), 0, 0.08, 0);
     add(pencil, new THREE.CylinderGeometry(0.165, 0.165, 0.12, 18), metal(), 0, 0.6, 0);
     add(pencil, new THREE.CylinderGeometry(0.15, 0.16, 0.16, 18), coral(), 0, 0.73, 0);
     add(pencil, new THREE.CylinderGeometry(0.16, 0.05, 0.26, 6), mat("#f0cf9f", 0.7), 0, -0.52, 0);
@@ -87,7 +88,7 @@ const models: Record<ToolName, (g: THREE.Group) => void> = {
     const disc = new THREE.Shape().absellipse(0, 0, 0.68, 0.54, 0, Math.PI * 2);
     disc.holes.push(new THREE.Path().absellipse(0.3, -0.22, 0.13, 0.11, 0, Math.PI * 2, true));
     add(g, extrude(disc, 0.08), suit());
-    [violet(), teal(), gold(), coral()].forEach((m, i) => {
+    [violet(), pink(), gold(), coral()].forEach((m, i) => {
       const a = 0.75 + i * 0.78;
       const dab = add(g, new THREE.SphereGeometry(0.12, 16, 12), m, Math.cos(a) * 0.44, Math.sin(a) * 0.32, 0.08);
       dab.scale.z = 0.5;
@@ -105,7 +106,7 @@ const models: Record<ToolName, (g: THREE.Group) => void> = {
         [0.42, -0.14],
       ].map(([x, y]) => new THREE.Vector2(x, y)),
     );
-    add(g, extrude(arrow, 0.14), teal());
+    add(g, extrude(arrow, 0.14), pink());
   },
   gear(g) {
     const teeth = 9;
@@ -140,7 +141,7 @@ const models: Record<ToolName, (g: THREE.Group) => void> = {
     for (const y of [-0.38, 0, 0.38]) {
       add(g, new THREE.CylinderGeometry(0.5, 0.5, 0.28, 32), suit(), 0, y, 0);
       add(g, new THREE.CylinderGeometry(0.505, 0.505, 0.07, 32), gold(), 0, y + 0.08, 0);
-      add(g, new THREE.SphereGeometry(0.045, 10, 8), teal(), 0.2, y - 0.06, 0.47);
+      add(g, new THREE.SphereGeometry(0.045, 10, 8), pink(), 0.2, y - 0.06, 0.47);
     }
   },
 };
@@ -189,8 +190,8 @@ export class Crate {
     // Bốn vách và đáy để khi mở nắp thấy được bên trong
     add(box, new RoundedBoxGeometry(1.9, 0.12, 1.3, 2, 0.05), dark(), 0, 0.08, 0);
     for (const s of [-1, 1]) {
-      add(box, new RoundedBoxGeometry(1.9, 0.86, 0.12, 2, 0.05), suit(), 0, 0.46, s * 0.59);
-      add(box, new RoundedBoxGeometry(0.12, 0.86, 1.3, 2, 0.05), suit(), s * 0.89, 0.46, 0);
+      add(box, new RoundedBoxGeometry(1.9, 0.86, 0.12, 2, 0.05), shell(), 0, 0.46, s * 0.59);
+      add(box, new RoundedBoxGeometry(0.12, 0.86, 1.3, 2, 0.05), shell(), s * 0.89, 0.46, 0);
       for (const z of [-1, 1]) add(box, new RoundedBoxGeometry(0.22, 0.94, 0.22, 2, 0.06), trim, s * 0.88, 0.47, z * 0.58);
     }
     this.group.add(mergeRigid(box));
@@ -198,7 +199,7 @@ export class Crate {
 
     const { lid } = this;
     lid.position.set(0, 0.92, -0.62);
-    add(lid, new RoundedBoxGeometry(1.98, 0.18, 1.36, 3, 0.07), suit(), 0, 0.08, 0.62);
+    add(lid, new RoundedBoxGeometry(1.98, 0.18, 1.36, 3, 0.07), shell(), 0, 0.08, 0.62);
     add(lid, new RoundedBoxGeometry(0.36, 0.22, 1.4, 3, 0.07), trim, -0.6, 0.08, 0.62);
     add(lid, new RoundedBoxGeometry(0.36, 0.22, 1.4, 3, 0.07), trim, 0.6, 0.08, 0.62);
     this.group.add(mergeRigid(lid));

@@ -94,7 +94,7 @@ function buildStations(portrait: boolean): Station[] {
       // Nhìn cao hơn tâm để chừa chỗ cho xe và đồ nghề ở đường chân trời
       look: MARS.clone().add(V(0, portrait ? 6.2 : 6.6, 0)),
       shift: -0.25,
-      ship: portrait ? V(2.1, -1.9, -16.5) : V(-4.5, -3.5, -16.5),
+      ship: portrait ? V(2.1, -1.9, -16.5) : V(-3.7, -3.5, -16.5),
       shipTurn: turn(0.3, 0.8, -0.12),
     },
     {

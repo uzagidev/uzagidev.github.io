@@ -16,7 +16,7 @@ interface PlanetStyle {
 const STYLES: Record<PlanetKind, PlanetStyle> = {
   earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.45, maps: ["earth", "earth-height", "earth-clouds"] },
   moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, maps: ["moon", "moon-height"] },
-  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 0.46, maps: ["mars", "mars-height"] },
+  mars: { radius: 9, atmosphere: "#ff9c86", glow: 0.6, bump: 0.46, maps: ["mars", "mars-height"] },
   enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.27, maps: ["enceladus", "enceladus-height"] },
   saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0, maps: ["saturn"] },
 };
@@ -47,6 +47,11 @@ const BAKE_FRAGMENT = `
     #elif defined(EARTH)
       float sea=smoothstep(.03,.075,t.b-t.r)*smoothstep(.55,.4,t.r);
       vec3 c=pow(t,vec3(2.2)); return vec4(mix(c*1.35,c*1.5+vec3(.004,.022,.075),sea),sea);
+    #elif defined(MARS)
+      // Dịu màu cam và kéo các mảng lại gần nhau cho giống lớp bụi phủ
+      vec3 c=t*t; float l=dot(c,vec3(.3,.6,.1)); c=mix(vec3(l),c,.74);
+      c=mix(c,vec3(.36,.17,.115),.4*(1.-smoothstep(.45,.75,l)));
+      return vec4(c*vec3(.88,.66,.6),0.);
     #else
       return vec4(t*t,0.);
     #endif
@@ -169,6 +174,7 @@ export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].m
       ...(normal && { BUMP: 1 }),
       ...(clouds && { CLOUDS: 1 }),
       ...(kind === "moon" && { DUST: 1 }),
+      ...(kind === "mars" && { WARM: 1 }),
       ...(kind === "saturn" && { RINGS: 1, RADIUS: style.radius.toFixed(3) }),
     },
     uniforms,
@@ -200,6 +206,10 @@ export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].m
         #ifdef DUST
           // Bụi Mặt Trăng hắt sáng gần như đều, không tối dần về rìa như bề mặt thường
           sun=pow(sun,.7); ambient=vec3(.05,.052,.075);
+        #endif
+        #ifdef WARM
+          // Phần khuất nắng ngả tím theo nền trời của trang
+          ambient=vec3(.07,.045,.15);
         #endif
         vec3 lit=col*(sun*day*1.5+ambient);
         lit+=sea*(1.-cl)*pow(max(dot(reflect(-uSun,N),V),0.),40.)*.55*vec3(1.,.9,.8);

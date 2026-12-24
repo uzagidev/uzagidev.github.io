@@ -249,15 +249,15 @@ main {
 
 /* Mỗi nhóm đồ nghề một màu, trùng với màu thùng trên Sao Hoả */
 .tools article:nth-of-type(1) {
-  --kit: #a985ff;
+  --kit: #b08bff;
 }
 
 .tools article:nth-of-type(2) {
-  --kit: #38d6bd;
+  --kit: #ff86b6;
 }
 
 .tools article:nth-of-type(3) {
-  --kit: #ffae4a;
+  --kit: #ffbe69;
 }
 
 .tools h3 {
@@ -275,6 +275,7 @@ main {
 .kit li {
   position: relative;
   padding: 0.6rem 1rem 0.6rem 2.3rem;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--kit) 24%, transparent), rgb(127 61 255 / 0.16));
   color: var(--suit);
   font-size: 1rem;
   transition: background 0.2s;
@@ -293,7 +294,28 @@ main {
 
 .kit li:hover,
 .kit li.is-lit {
-  background: color-mix(in srgb, var(--kit) 45%, transparent);
+  background: linear-gradient(100deg, var(--kit), color-mix(in srgb, var(--kit) 70%, #7f3dff));
+  color: #1a0b33;
+}
+
+.kit li:hover::before,
+.kit li.is-lit::before {
+  background: #1a0b33;
+}
+
+/* Viền, ngàm và đèn của khung theo màu nhóm */
+.tools .console {
+  --lamp: var(--kit);
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--kit) 45%, transparent));
+}
+
+.tools .console::before,
+.tools .console::after {
+  border-color: var(--kit);
+}
+
+.tools .panel {
+  background: linear-gradient(115deg, var(--kit), #6a35d8 40%, #6a35d8 62%, var(--kit));
 }
 
 .landing {
