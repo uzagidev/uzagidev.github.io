@@ -13,7 +13,7 @@ export interface Project {
 }
 
 /**
- * Khoá của Web3Forms để form liên hệ gửi thông báo về email của bạn.
+ * Khoá của Web3Forms để form liên hệ gửi email và nội dung người xem nhập về hộp thư của bạn.
  * Lấy miễn phí tại https://web3forms.com (nhập email, khoá được gửi vào hộp thư).
  * Khoá này được thiết kế để công khai, không làm lộ địa chỉ email.
  */
@@ -55,15 +55,17 @@ const vi = {
   },
   contact: {
     title: "Hạ cánh rồi, giữ liên lạc nhé",
-    text: "Để lại email, mình sẽ nhận được thông báo và viết cho bạn.",
+    text: "Để lại email và vài dòng, mình sẽ viết lại cho bạn.",
     label: "Email của bạn",
     placeholder: "ban@example.com",
+    messageLabel: "Nội dung",
+    messagePlaceholder: "Ví dụ: Liên hệ công việc",
     send: "Gửi",
     sending: "Đang gửi…",
     sent: "Đã gửi. Mình sẽ viết cho bạn sớm.",
     invalid: "Email chưa đúng dạng. Ví dụ: ban@example.com",
     failed: "Chưa gửi được. Kiểm tra kết nối mạng rồi bấm Gửi lại.",
-    unavailable: "Form chưa được kết nối nên email chưa gửi đi. Bạn quay lại sau nhé.",
+    unavailable: "Form chưa được kết nối nên nội dung chưa gửi đi. Bạn quay lại sau nhé.",
   },
 };
 
@@ -100,15 +102,17 @@ const en: Content = {
   },
   contact: {
     title: "We’ve landed. Stay in touch",
-    text: "Leave your email. I’ll get a notification and write to you.",
+    text: "Leave your email and a short note. I’ll write back.",
     label: "Your email",
     placeholder: "you@example.com",
+    messageLabel: "Message",
+    messagePlaceholder: "For example: Contact for work",
     send: "Send",
     sending: "Sending…",
     sent: "Sent. I’ll write to you soon.",
     invalid: "That email doesn’t look right. Example: you@example.com",
     failed: "It didn’t send. Check your connection, then press Send again.",
-    unavailable: "This form isn’t connected yet, so your email wasn’t sent. Please come back later.",
+    unavailable: "This form isn’t connected yet, so nothing was sent. Please come back later.",
   },
 };
 
