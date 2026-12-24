@@ -19,6 +19,41 @@ main {
   opacity: 1;
 }
 
+/* Nhãn tên hiện khi bấm vào các tàu thật */
+.name-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  max-width: calc(100vw - 20px);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.3rem;
+  background: rgb(18 9 44 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(169 115 255 / 0.75),
+    0 0 1.4rem rgb(127 61 255 / 0.45);
+  color: var(--suit);
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.name-tag.is-shown {
+  opacity: 1;
+}
+
+.name-tag strong {
+  display: block;
+  font-size: 0.98rem;
+}
+
+.name-tag span {
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
 .bar {
   position: fixed;
   inset: 0 0 auto;
@@ -804,6 +839,10 @@ main {
 }
 
 @media (max-width: 350px) {
+  .stop h2 {
+    font-size: 1.6rem;
+  }
+
   .field button {
     min-width: 0;
     padding-inline: 1rem;
