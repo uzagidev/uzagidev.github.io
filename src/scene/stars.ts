@@ -30,16 +30,23 @@ export function makeStars(count: number, pixelRatio: number) {
     blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 0 }, uDpr: { value: pixelRatio } },
     vertexShader: `attribute vec3 color; attribute vec2 seed; uniform float uTime,uDpr; varying vec3 vC; varying float vA, vBig;
-      void main(){ vC=color; vBig=smoothstep(.25,.7,seed.y);
-        float tw=.5+.5*sin(uTime*(.6+seed.x*2.4)+seed.x*60.);
-        vA=mix(.35,1.,tw)*mix(.75,1.,sqrt(seed.y));
-        gl_PointSize=uDpr*(1.9+sqrt(seed.y)*2.6+vBig*20.*(.6+.4*tw));
+      void main(){ vC=color; vBig=smoothstep(.3,.75,seed.y);
+        // Mỗi ngôi có nhịp riêng: nền nhấp nháy êm, thỉnh thoảng loé sáng
+        float beat=uTime*(.7+seed.x*2.2)+seed.x*60.;
+        float tw=.5+.5*sin(beat);
+        float flash=pow(.5+.5*sin(beat*.37+seed.x*19.),14.);
+        vA=mix(.3,1.,tw)*mix(.7,1.,sqrt(seed.y))+flash*.7;
+        gl_PointSize=uDpr*(1.8+sqrt(seed.y)*2.8+vBig*24.*(.55+.3*tw+.45*flash));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `varying vec3 vC; varying float vA, vBig;
-      void main(){ vec2 p=gl_PointCoord*2.-1.; float r=length(p);
-        float dot_=smoothstep(1.,.2,r);
-        float cross_=max(0.,1.-r)*(.02/(abs(p.x)+.02)+.02/(abs(p.y)+.02))*.8+smoothstep(.28,.0,r);
-        float a=vA*mix(dot_,min(cross_,1.),vBig); gl_FragColor=vec4(vC*a,a); }`,
+      void main(){ vec2 p=gl_PointCoord*2.-1.; float r=length(p); float edge=max(0.,1.-r);
+        float dust=smoothstep(1.,.2,r);
+        // Sao lớn: lõi trắng, quầng sáng mềm và bốn tia
+        float core=smoothstep(.2,.04,r);
+        float glow=edge*edge*edge*.35;
+        float rays=edge*edge*(.018/(abs(p.x)+.018)+.018/(abs(p.y)+.018));
+        float a=min(vA,1.3)*mix(dust,min(core+glow+rays,1.),vBig);
+        gl_FragColor=vec4(mix(vC,vec3(1.),core*vBig*.7)*a,min(a,1.)); }`,
   });
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
