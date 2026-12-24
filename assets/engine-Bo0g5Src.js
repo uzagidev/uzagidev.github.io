@@ -1,4 +1,4 @@
-var lu=Object.defineProperty;var uu=(i,t,e)=>t in i?lu(i,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):i[t]=e;var Jt=(i,t,e)=>(uu(i,typeof t!="symbol"?t+"":t,e),e);import{L as hu,a as fu,c as Na,l as Rs,i as Fa}from"./index-DfdKem2Z.js";const Oa="courier";function du(i){const t=e=>i(e.detail);return window.addEventListener(Oa,t),()=>window.removeEventListener(Oa,t)}/**
+var lu=Object.defineProperty;var uu=(i,t,e)=>t in i?lu(i,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):i[t]=e;var Jt=(i,t,e)=>(uu(i,typeof t!="symbol"?t+"":t,e),e);import{L as hu,a as fu,c as Na,l as Rs,i as Fa}from"./index-CJ-sNI0r.js";const Oa="courier";function du(i){const t=e=>i(e.detail);return window.addEventListener(Oa,t),()=>window.removeEventListener(Oa,t)}/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -3904,7 +3904,7 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*noise(p); p=p*2
       return g0.y*(g0.x*textureLod(uHeight,a,0.).r+g1.x*textureLod(uHeight,vec2(b.x,a.y),0.).r)
         +g1.y*(g0.x*textureLod(uHeight,vec2(a.x,b.y),0.).r+g1.x*textureLod(uHeight,b,0.).r); }
     float height(vec3 v){ return smoothMap(lonLat(v)); }
-    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.7); return vec4(c*1.55*vec3(1.,.975,.94),0.); }
+    vec4 surface(vec3 v){ float c=pow(textureLod(uMap,lonLat(v),0.).r,2.5); return vec4(c*1.85*vec3(1.,.975,.94),0.); }
   #elif defined(EARTH)
     float height(vec3 v){ return textureLod(uHeight,lonLat(v),0.).r*.75; }
     vec4 surface(vec3 v){ vec3 t=textureLod(uMap,lonLat(v),0.).rgb;
@@ -3942,7 +3942,7 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*noise(p); p=p*2
       gl_FragColor=vec4(normalize(v-g*uBump*.12)*.5+.5,1.); return; }
     vec4 s=surface(v);
     // Lưu căn bậc hai để vùng tối không bị phân dải ở 8 bit
-    gl_FragColor=vec4(sqrt(clamp(s.rgb,0.,1.)),s.a); }`;async function Pg(i){const t=await fetch(`/textures/${i}.webp`);if(!t.ok)throw new Error(`Không tải được ${i}`);const e=new Le(await createImageBitmap(await t.blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"}));return e.flipY=!1,e.generateMipmaps=!1,e.minFilter=cn,e.wrapS=vs,e.needsUpdate=!0,e}function ao(i){return new Il(i,{generateMipmaps:!1,minFilter:Zn,magFilter:cn,depthBuffer:!1})}function vr(i,t,e,n=rl[i].maps){const r=rl[i],s=new ge({defines:{OCT:t,[i.toUpperCase()]:1},depthTest:!1,depthWrite:!1,uniforms:{uFace:{value:0},uPass:{value:0},uTexel:{value:2/e},uBump:{value:r.bump},uMap:{value:null},uHeight:{value:null},uCloudSource:{value:null}},vertexShader:Rg,fragmentShader:Cg}),o=ao(e),a=[{pass:0,target:o}],c=r.bump?ao(e):null;c&&a.push({pass:1,target:c});const l=i==="earth"?ao(e):null;l&&a.push({pass:2,target:l});const u=new re(new gn(2,2),s);u.frustumCulled=!1;const h=new ga;let f=[],p=!1,g;function v(L){return g??(g=Promise.all([Promise.all((n??[]).map(Pg)),L.compileAsync(u,h)]).then(([W])=>{f=W;const V=["uMap","uHeight","uCloudSource"];W.forEach((H,J)=>s.uniforms[V[J]].value=H),p=!0},W=>console.warn(W)))}const{tiles:m}=r,d=m*m,T=a.length*6*d;let y=0;function x(L){if(y>=T)return;const{pass:W,target:V}=a[Math.floor(y/(6*d))],H=Math.floor(y/d)%6,J=y%d,G=Math.ceil(e/m);s.uniforms.uPass.value=W,s.uniforms.uFace.value=H,V.scissorTest=!0,V.scissor.set(J%m*G,Math.floor(J/m)*G,G,G),V.texture.generateMipmaps=H===5&&J===d-1;const{autoClear:ot}=L;L.autoClear=!1,L.setRenderTarget(V,H),L.render(u,h),L.setRenderTarget(null),L.autoClear=ot,!(++y<T)&&(s.dispose(),f.forEach(X=>X.dispose()),u.geometry.dispose())}const O={uColor:{value:o.texture},uNormal:{value:(c==null?void 0:c.texture)??null},uCloudMap:{value:(l==null?void 0:l.texture)??null},uAtm:{value:new $t(r.atmosphere).multiplyScalar(r.glow)},uSun:{value:ba},uTime:{value:0}},w=new ge({defines:{...c&&{BUMP:1},...l&&{CLOUDS:1},...i==="saturn"&&{RINGS:1,RADIUS:r.radius.toFixed(3)}},uniforms:O,vertexShader:`varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
+    gl_FragColor=vec4(sqrt(clamp(s.rgb,0.,1.)),s.a); }`;async function Pg(i){const t=await fetch(`/textures/${i}.webp`);if(!t.ok)throw new Error(`Không tải được ${i}`);const e=new Le(await createImageBitmap(await t.blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"}));return e.flipY=!1,e.generateMipmaps=!1,e.minFilter=cn,e.wrapS=vs,e.needsUpdate=!0,e}function ao(i){return new Il(i,{generateMipmaps:!1,minFilter:Zn,magFilter:cn,depthBuffer:!1})}function vr(i,t,e,n=rl[i].maps){const r=rl[i],s=new ge({defines:{OCT:t,[i.toUpperCase()]:1},depthTest:!1,depthWrite:!1,uniforms:{uFace:{value:0},uPass:{value:0},uTexel:{value:2/e},uBump:{value:r.bump},uMap:{value:null},uHeight:{value:null},uCloudSource:{value:null}},vertexShader:Rg,fragmentShader:Cg}),o=ao(e),a=[{pass:0,target:o}],c=r.bump?ao(e):null;c&&a.push({pass:1,target:c});const l=i==="earth"?ao(e):null;l&&a.push({pass:2,target:l});const u=new re(new gn(2,2),s);u.frustumCulled=!1;const h=new ga;let f=[],p=!1,g;function v(L){return g??(g=Promise.all([Promise.all((n??[]).map(Pg)),L.compileAsync(u,h)]).then(([W])=>{f=W;const V=["uMap","uHeight","uCloudSource"];W.forEach((H,J)=>s.uniforms[V[J]].value=H),p=!0},W=>console.warn(W)))}const{tiles:m}=r,d=m*m,T=a.length*6*d;let y=0;function x(L){if(y>=T)return;const{pass:W,target:V}=a[Math.floor(y/(6*d))],H=Math.floor(y/d)%6,J=y%d,G=Math.ceil(e/m);s.uniforms.uPass.value=W,s.uniforms.uFace.value=H,V.scissorTest=!0,V.scissor.set(J%m*G,Math.floor(J/m)*G,G,G),V.texture.generateMipmaps=H===5&&J===d-1;const{autoClear:ot}=L;L.autoClear=!1,L.setRenderTarget(V,H),L.render(u,h),L.setRenderTarget(null),L.autoClear=ot,!(++y<T)&&(s.dispose(),f.forEach(X=>X.dispose()),u.geometry.dispose())}const O={uColor:{value:o.texture},uNormal:{value:(c==null?void 0:c.texture)??null},uCloudMap:{value:(l==null?void 0:l.texture)??null},uAtm:{value:new $t(r.atmosphere).multiplyScalar(r.glow)},uSun:{value:ba},uTime:{value:0}},w=new ge({defines:{...c&&{BUMP:1},...l&&{CLOUDS:1},...i==="moon"&&{DUST:1},...i==="saturn"&&{RINGS:1,RADIUS:r.radius.toFixed(3)}},uniforms:O,vertexShader:`varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
       void main(){ vC=modelMatrix[3].xyz; vPole=normalize(modelMatrix[1].xyz); vP=position; vM=mat3(modelMatrix); vN=vM*normal;
         vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,fragmentShader:`uniform samplerCube uColor,uNormal,uCloudMap; uniform vec3 uAtm,uSun; uniform float uTime;
       varying vec3 vP, vN, vW, vC, vPole; varying mat3 vM;
@@ -3965,7 +3965,12 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*noise(p); p=p*2
           float cover=band(r,1.24,1.53)*.2+band(r,1.53,1.95)*.85+band(r,2.03,2.27)*.55;
           day*=1.-cover*step(0.,s);
         #endif
-        vec3 lit=col*(max(dot(B,uSun),0.)*day*1.5+vec3(.018,.018,.035));
+        float sun=max(dot(B,uSun),0.); vec3 ambient=vec3(.018,.018,.035);
+        #ifdef DUST
+          // Bụi Mặt Trăng hắt sáng gần như đều, không tối dần về rìa như bề mặt thường
+          sun=pow(sun,.7); ambient=vec3(.05,.052,.075);
+        #endif
+        vec3 lit=col*(sun*day*1.5+ambient);
         lit+=sea*(1.-cl)*pow(max(dot(reflect(-uSun,N),V),0.),40.)*.55*vec3(1.,.9,.8);
         lit+=uAtm*pow(1.-max(dot(N,V),0.),3.)*(day*.95+.06);
         gl_FragColor=vec4(lit,1.);
