@@ -129,8 +129,8 @@ export class Crate {
    * @param wanted 1 khi xe đã dừng bên cạnh
    * @param focus món đang được trỏ tới, -1 nếu không có
    */
-  update(wanted: number, focus: number, dt: number, clock: number, still: boolean) {
-    this.open = still ? wanted : damp(this.open, wanted, 3.2, dt);
+  update(wanted: number, focus: number, dt: number, clock: number, still: boolean, instant: boolean) {
+    this.open = instant ? wanted : damp(this.open, wanted, 3.2, dt);
     if (Math.abs(this.open - wanted) < 0.001) this.open = wanted;
     const { open } = this;
     // Nắp bật quá đà một chút rồi mới đứng yên

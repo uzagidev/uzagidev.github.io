@@ -688,6 +688,11 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const onOver = (e: PointerEvent) => {
     overControl = e.target instanceof Element && !!e.target.closest(INTERACTIVE);
   };
+  /** Bấm menu thì cảnh nhảy thẳng tới nơi: trong ngần này khung hình tới, mọi chuyển động về đích ngay. */
+  let cutFrames = 0;
+  const onLink = (e: Event) => {
+    if (e.type === "popstate" || (e.target instanceof Element && e.target.closest('a[href^="#"]'))) cutFrames = 4;
+  };
   const onClick = (e: MouseEvent) => {
     // Bấm bằng bàn phím hoặc do code gọi không có toạ độ thật
     if (!e.isTrusted || e.detail === 0) return;
@@ -814,8 +819,10 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
 
     const goal = journey(scrollY);
     const first = t < 0;
+    const cut = first || !motion || cutFrames > 0;
+    if (cutFrames) cutFrames--;
     // Giảm chuyển động: nhảy thẳng tới điểm dừng gần nhất, không bay
-    t = !motion ? Math.round(goal) : first ? goal : damp(t, goal, 5.5, dt);
+    t = !motion ? Math.round(goal) : cut ? goal : damp(t, goal, 5.5, dt);
     if (Math.abs(t - goal) < 0.0004) t = goal;
     if (t !== reported) onTravel((reported = t));
     // Chỉ diễn màn vào cảnh khi người xem đang ở đầu trang
@@ -855,7 +862,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     camera.updateMatrixWorld();
 
     velocity.subVectors(camera.position, previous);
-    if (first || velocity.length() > 60) velocity.set(0, 0, 0);
+    if (cut || velocity.length() > 60) velocity.set(0, 0, 0);
     previous.copy(camera.position);
     // Cuộn càng nhanh, sao kéo vệt càng dài và lửa đẩy càng mạnh
     rush = damp(rush, fly * smoothstep(velocity.length() / Math.max(dt, 0.008), 35, 190), 5, dt);
@@ -1017,7 +1024,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     planets[0].ball.rotation.y = VIETNAM + clock * 0.012;
     saturn.ball.rotation.y = clock * 0.05;
     const wanted = activeOf(marks, scrollY);
-    landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
+    landmark = cut ? wanted : damp(landmark, wanted, 5, dt);
     spin.rotation.y = -(landmark / landmarks.length) * Math.PI * 2;
 
     // Trái cây trôi lơ lửng, mỗi trái một nhịp
@@ -1035,8 +1042,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     atMars = Math.abs(t - 3) < 0.05;
     if (mars.group.visible) {
       const next = activeOf(toolMarks, scrollY);
-      const old = trip;
-      trip = motion && !first ? damp(trip, next, 3.6, dt) : next;
+      const old = cut ? next : trip;
+      trip = cut ? next : damp(trip, next, 3.6, dt);
       if (Math.abs(trip - next) < 0.0005) trip = next;
       roll.rotation.z = trip * CRATE_STEP;
       const road = CRATE_STEP * 9;
@@ -1045,7 +1052,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       const parked = near * (1 - smoothstep(Math.abs(trip - here), 0.06, 0.22));
       const focus = hovered ?? [toolFocus.group, toolFocus.item];
       crates.forEach((crate, n) =>
-        crate.update(n === here && parked > 0.5 ? 1 : 0, n === focus[0] ? focus[1] : -1, dt, clock, !motion),
+        crate.update(n === here && parked > 0.5 ? 1 : 0, n === focus[0] ? focus[1] : -1, dt, clock, !motion, cut),
       );
       rover.pixels = height * dpr;
       rover.update((trip * road) / ROVER, ((trip - old) * road) / ROVER, crates[here].open, dt, clock);
@@ -1072,7 +1079,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       qa,
       portrait ? 1.15 : 1.28,
       clock,
-      dt * motion,
+      cut ? 0 : dt,
     );
     if (Math.abs(pointer.x) <= 1) {
       const link = !overControl && linkAt(pointer);
@@ -1117,6 +1124,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   addEventListener("pointermove", onPointer, { passive: true });
   addEventListener("pointerover", onOver, { passive: true });
   addEventListener("click", onClick);
+  addEventListener("click", onLink);
+  addEventListener("popstate", onLink);
   function dispose() {
     stopped = true;
     mailShip.dispose();
@@ -1127,6 +1136,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     removeEventListener("pointermove", onPointer);
     removeEventListener("pointerover", onOver);
     removeEventListener("click", onClick);
+    removeEventListener("click", onLink);
+    removeEventListener("popstate", onLink);
     document.body.style.cursor = "";
     hologram.dispose();
     scene.traverse((o) => {
