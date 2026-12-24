@@ -257,7 +257,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
 
   await breathe();
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
-  const LATITUDE = 0.74;
+  const LATITUDE = 0.66;
+  /** Trái cây lơ lửng cách mặt đất ngần này. */
+  const HOVER = 1;
   const spin = new THREE.Group();
   planets[1].group.rotation.x = 0.06;
   planets[1].group.add(spin);
@@ -281,6 +283,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     return rest;
   };
   const beacons: THREE.Object3D[] = [];
+  const fruits: { pivot: THREE.Object3D; home: THREE.Vector3; phase: number }[] = [];
   for (const [i, name] of landmarks.entries()) {
     await breathe();
     const angle = (i / landmarks.length) * Math.PI * 2;
@@ -289,13 +292,22 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const mark = makeLandmark[name]();
     // Ngả nhẹ ra sau cho dễ nhìn
     mark.rotation.x = Math.PI / 2 - { dragonfruit: 0.1, watermelon: 0.05, mangosteen: 0.1, pineapple: 0.1 }[name];
-    mark.scale.setScalar({ dragonfruit: 2.3, watermelon: 2.4, mangosteen: 2.6, pineapple: 2.3 }[name]);
-    mark.position.z = restingHeight(mark, 12);
+    mark.scale.setScalar({ dragonfruit: 1.95, watermelon: 2, mangosteen: 2.15, pineapple: 1.95 }[name]);
+    mark.position.z = restingHeight(mark, 12) + HOVER;
+    // Tách các trái ra xa nhau một chút cho có cảm giác không trọng lực
+    mark.children.forEach((fruit, n) => {
+      fruit.position.x *= 1.4;
+      fruit.position.z *= 1.3;
+      fruit.position.y += n * 0.16;
+      fruits.push({ pivot: fruit, home: fruit.position.clone(), phase: i * 1.7 + n * 2.4 });
+    });
     const shade = makeGroundShadow(holder, 1);
-    shade.position.z = 12.03;
+    // Bóng đổ lệch về phía người xem nên thấy được khoảng hở bên dưới trái cây
+    shade.rotation.x = 0.2;
+    shade.position.set(0, -12.03 * Math.sin(0.2), 12.03 * Math.cos(0.2));
     const [wide, deep] = { dragonfruit: [3.1, 2.6], watermelon: [3.3, 2.8], mangosteen: [3.7, 3.1], pineapple: [2.9, 2.3] }[name];
-    shade.scale.set(wide, deep, 1);
-    shade.material.uniforms.uA.value = 1.3;
+    shade.scale.set(wide * 0.85, deep * 0.5, 1);
+    shade.material.uniforms.uA.value = 1.15;
     holder.add(mark);
     spin.add(holder);
     beacons.push(mark);
@@ -1007,6 +1019,17 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const wanted = activeOf(marks, scrollY);
     landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
     spin.rotation.y = -(landmark / landmarks.length) * Math.PI * 2;
+
+    // Trái cây trôi lơ lửng, mỗi trái một nhịp
+    if (planets[1].group.visible)
+      for (const { pivot, home, phase } of fruits) {
+        pivot.position.set(
+          home.x + Math.sin(clock * 0.5 + phase) * 0.05,
+          home.y + Math.sin(clock * 0.9 + phase) * 0.13,
+          home.z + Math.cos(clock * 0.4 + phase) * 0.05,
+        );
+        pivot.rotation.set(Math.sin(clock * 0.6 + phase) * 0.16, clock * 0.25 + phase, Math.sin(clock * 0.5 + phase * 2) * 0.16);
+      }
 
     // Xe tự hành và các thùng đồ nghề
     atMars = Math.abs(t - 3) < 0.05;

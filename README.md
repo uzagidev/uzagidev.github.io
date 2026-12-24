@@ -31,7 +31,7 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 | File | Vai trò |
 | --- | --- |
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
-| `src/scene/moonprops.ts` | Trái cây trên Mặt Trăng |
+| `src/scene/moonprops.ts` | Trái cây lơ lửng quanh Mặt Trăng |
 | `src/scene/nametag.ts` | Nhãn tên hiện khi bấm vào các tàu thật (chữ ở `names` trong `content.ts`) |
 | `src/scene/spacecraft.ts` | ISS, Hubble, Sputnik, James Webb, Juno, Voyager |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |

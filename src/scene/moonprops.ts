@@ -147,16 +147,33 @@ function pineapple() {
     [0.6, -0.04, 0.37],
     [0.36, 0.58, 0.33],
   ]) {
-    add(g, new THREE.SphereGeometry(r, 32, 24), peel, x, r * 0.95, z).scale.y = 0.95;
-    add(g, new THREE.ConeGeometry(0.07, 0.26, 6), leaf(), x + 0.09, r * 2 + 0.01, z).rotation.z = -1.1;
+    const orange = new THREE.Group();
+    add(orange, new THREE.SphereGeometry(r, 32, 24), peel).scale.y = 0.95;
+    add(orange, new THREE.ConeGeometry(0.07, 0.26, 6), leaf(), 0.09, r + 0.03, 0).rotation.z = -1.1;
+    orange.position.set(x, r * 0.95, z);
+    g.add(orange);
   }
   return g;
 }
 
-/** Trái cây trên Mặt Trăng: đáy ở y = 0, cao khoảng 1,5 tới 2 đơn vị, mặt trước hướng về +Z. */
+/** Cho từng trái một khớp riêng ở giữa thân, để mỗi trái trôi và xoay độc lập. */
+function loosen(cluster: THREE.Group) {
+  const fruits = [...cluster.children] as THREE.Group[];
+  for (const fruit of fruits) {
+    mergeRigid(fruit);
+    const pivot = new THREE.Group();
+    new THREE.Box3().setFromObject(fruit).getCenter(pivot.position);
+    fruit.position.sub(pivot.position);
+    pivot.add(fruit);
+    cluster.add(pivot);
+  }
+  return cluster;
+}
+
+/** Trái cây trên Mặt Trăng: mỗi con trực tiếp của nhóm là một trái, cả cụm cao khoảng 1,5 tới 2 đơn vị. */
 export const makeLandmark: Record<LandmarkName, () => THREE.Group> = {
-  dragonfruit: () => mergeRigid(dragonfruit()),
-  watermelon: () => mergeRigid(watermelon()),
-  mangosteen: () => mergeRigid(mangosteen()),
-  pineapple: () => mergeRigid(pineapple()),
+  dragonfruit: () => loosen(dragonfruit()),
+  watermelon: () => loosen(watermelon()),
+  mangosteen: () => loosen(mangosteen()),
+  pineapple: () => loosen(pineapple()),
 };
