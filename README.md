@@ -31,6 +31,8 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 | File | Vai trò |
 | --- | --- |
 | `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
+| `src/scene/moonprops.ts` | Bánh và trái cây trên Mặt Trăng |
+| `src/scene/spacecraft.ts` | ISS, Hubble, Sputnik, James Webb, Juno, Voyager |
 | `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
 | `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
 | `src/scene/rover.ts`, `crates.ts` | Xe tự hành và các thùng đồ nghề trên Sao Hoả |

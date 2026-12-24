@@ -5,7 +5,7 @@
 import type { TechIcon } from "./techIcons";
 
 export type Lang = "vi" | "en";
-export type LandmarkName = "lander" | "flag" | "telescope" | "mortar";
+export type LandmarkName = "mooncakes" | "watermelon" | "cake" | "pineapple";
 
 export interface Project {
   name: string;
@@ -27,7 +27,7 @@ export const FORM_KEY: string = "";
 export const siteName = "uzagidev";
 
 /** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
-export const landmarks: LandmarkName[] = ["lander", "flag", "telescope", "mortar"];
+export const landmarks: LandmarkName[] = ["mooncakes", "watermelon", "cake", "pineapple"];
 
 export interface Tool {
   name: string;
