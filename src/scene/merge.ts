@@ -15,7 +15,9 @@ function mergeInto(parent: THREE.Object3D, meshes: Mergeable[], toParent: (m: Me
   for (const [material, group] of byMaterial) {
     if (group.length < 2) continue;
     const parts = group.map((m) => {
-      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      // Giữ chỉ mục để card đồ hoạ không phải tính lại đỉnh dùng chung
+      const g = m.geometry.clone();
+      if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
       for (const name of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(name)) g.deleteAttribute(name);
       g.clearGroups();
       return g.applyMatrix4(toParent(m));

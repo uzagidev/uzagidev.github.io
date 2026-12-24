@@ -14,15 +14,17 @@ export default function Scene() {
     let stop: (() => void) | undefined;
     let cancelled = false;
     engine
-      .then(({ startScene }) => {
+      .then(async ({ startScene }) => {
         if (cancelled || !ref.current) return;
-        stop = startScene(ref.current, {
+        const dispose = await startScene(ref.current, {
           onReady: () => {
             setReady(true);
             finishIntro();
           },
           onTravel: reportTravel,
         });
+        if (cancelled) dispose();
+        else stop = dispose;
       })
       .catch((error) => {
         console.warn("Không dựng được cảnh 3D:", error);

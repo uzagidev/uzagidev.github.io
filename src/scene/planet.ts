@@ -9,16 +9,18 @@ interface PlanetStyle {
   glow: number;
   /** Độ gồ ghề; 0 là hành tinh khí, không cần pháp tuyến. */
   bump: number;
+  /** Mỗi mặt chia thành tiles x tiles ô khi vẽ; bề mặt tính toàn bằng công thức thì nặng nên chia nhỏ. */
+  tiles: number;
   /** Ảnh bản đồ trong public/textures: màu, độ cao, mây. */
   maps?: string[];
 }
 
 const STYLES: Record<PlanetKind, PlanetStyle> = {
-  earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, maps: ["earth", "earth-height", "earth-clouds"] },
-  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, maps: ["moon", "moon-height"] },
-  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1 },
-  enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9 },
-  saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0 },
+  earth: { radius: 9, atmosphere: "#5aa9ff", glow: 1, bump: 0.6, tiles: 1, maps: ["earth", "earth-height", "earth-clouds"] },
+  moon: { radius: 12, atmosphere: "#8f98a8", glow: 0.12, bump: 0.46, tiles: 1, maps: ["moon", "moon-height"] },
+  mars: { radius: 9, atmosphere: "#e0a07c", glow: 0.45, bump: 1, tiles: 4 },
+  enceladus: { radius: 8, atmosphere: "#a9d4ff", glow: 0.25, bump: 0.9, tiles: 4 },
+  saturn: { radius: 5.86, atmosphere: "#f0d9a8", glow: 0.35, bump: 0, tiles: 2 },
 };
 
 const NOISE = `
@@ -44,12 +46,14 @@ const BAKE_FRAGMENT = `${NOISE}
   // Hướng trên mặt cầu -> toạ độ bản đồ kinh vĩ
   vec2 lonLat(vec3 v){ return vec2(fract(atan(v.z,-v.x)/6.2831853),.5-asin(clamp(v.y,-1.,1.))/3.14159265); }
   vec3 rgb(float r,float g,float b){ return pow(vec3(r,g,b)/255.,vec3(2.2)); }
+  #if defined(MARS) || defined(ENCELADUS)
   float crater(vec3 p){ vec3 i=floor(p), f=fract(p); float h=0.;
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 o=vec3(x,y,z);
       vec3 q=i+o; vec3 r=vec3(hash(q),hash(q+31.7),hash(q+71.3)); float s=.12+.3*hash(q+13.1);
       float d=length(o+r-f)/s; h+=smoothstep(1.3,1.,d)*smoothstep(.7,1.,d)*.5 - smoothstep(1.,.5,d)*.75; }
     return h; }
   vec3 warpAt(vec3 p){ return vec3(fbm(p+3.1),fbm(p+17.4),fbm(p+41.)); }
+  #endif
 
   #if defined(MOON)
     // Nội suy bậc ba: bản đồ độ cao thưa hơn bề mặt, nội suy thường sẽ lộ ô vuông
@@ -103,7 +107,9 @@ const BAKE_FRAGMENT = `${NOISE}
 async function loadMap(name: string) {
   const response = await fetch(`${import.meta.env.BASE_URL}textures/${name}.webp`);
   if (!response.ok) throw new Error(`Không tải được ${name}`);
-  const texture = new THREE.Texture(await createImageBitmap(await response.blob()));
+  const texture = new THREE.Texture(
+    await createImageBitmap(await response.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }),
+  );
   texture.flipY = false;
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearFilter;
@@ -123,7 +129,7 @@ function cubeTarget(size: number) {
 
 /**
  * Hành tinh có bề mặt được vẽ sẵn vào cube map. Lúc chạy chỉ còn đọc texture nên rất nhẹ.
- * Gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi trả về true. Chỉ gọi khi loaded.
+ * Gọi prepare() một lần, rồi gọi bake() lặp lại, mỗi lần vẽ một ô, cho tới khi baked.
  */
 export function makePlanet(kind: PlanetKind, detail: number, size: number, maps = STYLES[kind].maps) {
   const style = STYLES[kind];
@@ -150,39 +156,51 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
   const clouds = kind === "earth" ? cubeTarget(size) : null;
   if (clouds) targets.push({ pass: 2, target: clouds });
 
-  let sources: THREE.Texture[] = [];
-  let loaded = !maps;
-  /** Xong khi bản đồ đã sẵn sàng; tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
-  const ready = Promise.all((maps ?? []).map(loadMap)).then(
-    (textures) => {
-      sources = textures;
-      const slots = ["uMap", "uHeight", "uCloudSource"];
-      textures.forEach((t, i) => (bakeMaterial.uniforms[slots[i]].value = t));
-      loaded = true;
-    },
-    (error) => console.warn(error),
-  );
-
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bakeMaterial);
   quad.frustumCulled = false;
   const bakeCamera = new THREE.Camera();
+
+  let sources: THREE.Texture[] = [];
+  let ready = false;
+  let preparing: Promise<void> | undefined;
+  /** Tải bản đồ và biên dịch shader ở nền. Tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
+  function prepare(renderer: THREE.WebGLRenderer) {
+    return (preparing ??= Promise.all([Promise.all((maps ?? []).map(loadMap)), renderer.compileAsync(quad, bakeCamera)]).then(
+      ([textures]) => {
+        sources = textures;
+        const slots = ["uMap", "uHeight", "uCloudSource"];
+        textures.forEach((t, i) => (bakeMaterial.uniforms[slots[i]].value = t));
+        ready = true;
+      },
+      (error) => console.warn(error),
+    ));
+  }
+
+  const { tiles } = style;
+  const perFace = tiles * tiles;
+  const total = targets.length * 6 * perFace;
   let step = 0;
   function bake(renderer: THREE.WebGLRenderer) {
-    const total = targets.length * 6;
-    if (step >= total) return true;
-    const { pass, target } = targets[Math.floor(step / 6)];
-    const face = step % 6;
+    if (step >= total) return;
+    const { pass, target } = targets[Math.floor(step / (6 * perFace))];
+    const face = Math.floor(step / perFace) % 6;
+    const tile = step % perFace;
+    const side = Math.ceil(size / tiles);
     bakeMaterial.uniforms.uPass.value = pass;
     bakeMaterial.uniforms.uFace.value = face;
-    target.texture.generateMipmaps = face === 5;
+    target.scissorTest = true;
+    target.scissor.set((tile % tiles) * side, Math.floor(tile / tiles) * side, side, side);
+    target.texture.generateMipmaps = face === 5 && tile === perFace - 1;
+    const { autoClear } = renderer;
+    renderer.autoClear = false;
     renderer.setRenderTarget(target, face);
     renderer.render(quad, bakeCamera);
     renderer.setRenderTarget(null);
-    if (++step < total) return false;
+    renderer.autoClear = autoClear;
+    if (++step < total) return;
     bakeMaterial.dispose();
     sources.forEach((t) => t.dispose());
     quad.geometry.dispose();
-    return true;
   }
 
   const uniforms = {
@@ -262,13 +280,14 @@ export function makePlanet(kind: PlanetKind, detail: number, size: number, maps 
     halo,
     uniforms,
     bake,
+    prepare,
     dispose,
-    ready,
-    get loaded() {
-      return loaded;
+    /** Đã đủ dữ liệu để gọi bake(). */
+    get ready() {
+      return ready;
     },
     get baked() {
-      return step >= targets.length * 6;
+      return step >= total;
     },
   };
 }

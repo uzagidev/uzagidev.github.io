@@ -48,6 +48,10 @@ export class MailShip {
     this.unsubscribe = onCourierOrder((order) => this.receive(order));
   }
 
+  get object() {
+    return this.ship.group;
+  }
+
   private receive(order: CourierOrder) {
     if (order.type === "hold") {
       this.button = order.from;

@@ -54,6 +54,19 @@ function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   ctx.drawImage(image, (W - w) / 2, (H - h) / 2, w, h);
 }
 
+function makeScreen(image: string, index: number) {
+  const texture = canvasTexture(W, H, (ctx) => drawPlaceholder(ctx, index));
+  if (image) {
+    const file = new Image();
+    file.onload = () => {
+      drawCover((texture.image as HTMLCanvasElement).getContext("2d")!, file);
+      texture.needsUpdate = true;
+    };
+    file.src = image;
+  }
+  return texture;
+}
+
 const WIDTH = 9.2;
 const HEIGHT = (WIDTH * H) / W;
 
@@ -62,32 +75,20 @@ export class Hologram {
   readonly group = new THREE.Group();
   /** Dự án đang hiện, -1 khi tắt. */
   active = -1;
-  private readonly textures: THREE.Texture[];
+  private readonly textures: (THREE.Texture | undefined)[] = content.vi.projects.map(() => undefined);
   private readonly screen: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private readonly beam: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly corner = new THREE.Vector3();
   private power = 0;
 
   constructor() {
-    this.textures = content.vi.projects.map(({ image }, i) => {
-      const texture = canvasTexture(W, H, (ctx) => drawPlaceholder(ctx, i));
-      if (image) {
-        const file = new Image();
-        file.onload = () => {
-          drawCover((texture.image as HTMLCanvasElement).getContext("2d")!, file);
-          texture.needsUpdate = true;
-        };
-        file.src = image;
-      }
-      return texture;
-    });
     this.screen = new THREE.Mesh(
       new THREE.PlaneGeometry(WIDTH, HEIGHT),
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        uniforms: { uMap: { value: this.textures[0] }, uPower: { value: 0 }, uTime: { value: 0 } },
+        uniforms: { uMap: { value: null }, uPower: { value: 0 }, uTime: { value: 0 } },
         vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader: `uniform sampler2D uMap; uniform float uPower,uTime; varying vec2 vUv;
           const vec2 S=vec2(16.,10.);
@@ -157,7 +158,7 @@ export class Hologram {
     this.active = this.power > 0.6 ? index : -1;
     if (!this.group.visible) return;
     const { uniforms } = this.screen.material;
-    uniforms.uMap.value = this.textures[index];
+    uniforms.uMap.value = this.texture(index);
     uniforms.uPower.value = this.power;
     uniforms.uTime.value = clock;
     this.beam.material.uniforms.uPower.value = this.power * (0.92 + 0.08 * Math.sin(clock * 23));
@@ -170,6 +171,18 @@ export class Hologram {
     const open = Math.min(1, this.power / 0.7);
     this.corners(open).forEach((c, i) => points.setXYZ(i + 1, c.x, c.y, c.z));
     points.needsUpdate = true;
+  }
+
+  private texture(index: number) {
+    return (this.textures[index] ??= makeScreen(content.vi.projects[index].image, index));
+  }
+
+  /** Chuẩn bị trước một ảnh còn thiếu và đưa lên card đồ hoạ; trả về false khi đã đủ. */
+  warm(renderer: THREE.WebGLRenderer) {
+    const index = this.textures.findIndex((t) => !t);
+    if (index < 0) return false;
+    renderer.initTexture(this.texture(index));
+    return true;
   }
 
   private corners(open = 1) {
@@ -198,6 +211,6 @@ export class Hologram {
   }
 
   dispose() {
-    this.textures.forEach((t) => t.dispose());
+    this.textures.forEach((t) => t?.dispose());
   }
 }
