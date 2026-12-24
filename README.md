@@ -36,3 +36,7 @@ Mỗi dự án có hai ô để trống sẵn:
 | `src/logo.ts`, `public/images/logo.svg` | Logo |
 
 Đẩy lên `main` thì GitHub Actions tự build và deploy.
+
+## Đo độ mượt
+
+Mở trang với `?fps` ở cuối địa chỉ để xem số khung hình mỗi giây, card đồ hoạ và các lần khựng gần nhất.
