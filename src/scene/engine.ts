@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { crates as crateTools, landmarks } from "../content";
+import { content, landmarks } from "../content";
 import { introDone } from "../intro";
 import { toolFocus } from "../toolFocus";
 import { Astronaut } from "./astronaut";
@@ -325,9 +325,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     mars.group.add(roll, roverSpot);
   }
   const crates: Crate[] = [];
-  for (const [i, names] of crateTools.entries()) {
+  for (const [i, { items }] of content.vi.tools.groups.entries()) {
     await breathe();
-    const crate = new Crate(i, names);
+    const crate = new Crate(i, items);
     const holder = new THREE.Group();
     holder.rotation.z = -i * CRATE_STEP - 0.2;
     crate.group.position.y = 8.95;
@@ -514,7 +514,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     for (const [g, crate] of crates.entries())
       if (atMars && crate.open > 0.9)
         for (const [i, tool] of crate.tools.entries())
-          if (touches(p, tool.pivot.getWorldPosition(probe), 0.75, 0.75)) return [g, i];
+          if (touches(p, tool.pivot.getWorldPosition(probe), 0.68, 0.68)) return [g, i];
     return null;
   };
   const roverAt = (p: THREE.Vector2) =>

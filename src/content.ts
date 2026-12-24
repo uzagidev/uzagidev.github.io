@@ -1,9 +1,10 @@
 // Toàn bộ chữ trên trang nằm ở đây, mỗi ngôn ngữ một bản.
 // Phần "giữ chỗ" / "placeholder" là để thay bằng nội dung thật.
 
+import type { TechIcon } from "./techIcons";
+
 export type Lang = "vi" | "en";
 export type PropName = "headphones" | "bike" | "keyboard" | "laptop";
-export type ToolName = "terminal" | "code" | "branch" | "pencil" | "palette" | "cursor" | "gear" | "wrench" | "database";
 
 export interface Project {
   name: string;
@@ -27,11 +28,46 @@ export const siteName = "uzagidev";
 /** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
 export const landmarks: PropName[] = ["headphones", "bike", "keyboard", "laptop"];
 
-/** Món đồ 3D bay ra từ mỗi thùng ở phần Đồ nghề, theo thứ tự nhóm rồi tới thứ tự công cụ. */
-export const crates: ToolName[][] = [
-  ["terminal", "code", "branch"],
-  ["pencil", "palette", "cursor"],
-  ["gear", "wrench", "database"],
+export interface Tool {
+  name: string;
+  /** Logo hiện trong bảng và trên huy hiệu 3D; danh sách có sẵn nằm trong techIcons.ts. */
+  icon: TechIcon;
+}
+
+/** Đồ nghề, dùng chung cho cả hai ngôn ngữ. Mỗi nhóm là một thùng đồ trên Sao Hoả, chứa vừa đẹp 1 tới 5 món. */
+const toolGroups: { name: string; items: Tool[] }[] = [
+  {
+    name: "Front-end",
+    items: [
+      { name: "HTML", icon: "html" },
+      { name: "CSS", icon: "css" },
+      { name: "JavaScript", icon: "javascript" },
+      { name: "TypeScript", icon: "typescript" },
+      { name: "React", icon: "react" },
+    ],
+  },
+  {
+    name: "Back-end",
+    items: [
+      { name: "Python", icon: "python" },
+      { name: "C#", icon: "csharp" },
+      { name: "Node.js", icon: "nodejs" },
+    ],
+  },
+  {
+    name: "Database",
+    items: [
+      { name: "SQL Server", icon: "sqlserver" },
+      { name: "PostgreSQL", icon: "postgresql" },
+    ],
+  },
+  {
+    name: "DevOps",
+    items: [
+      { name: "Docker", icon: "docker" },
+      { name: "Kubernetes", icon: "kubernetes" },
+    ],
+  },
 ];
 
 const vi = {
@@ -61,10 +97,7 @@ const vi = {
   projectLink: "Xem dự án",
   tools: {
     title: "Đồ nghề mang theo",
-    groups: ["một", "hai", "ba"].map((n) => ({
-      name: `Nhóm ${n}`,
-      items: ["Công cụ A", "Công cụ B", "Công cụ C"],
-    })),
+    groups: toolGroups,
   },
   contact: {
     title: "Hạ cánh rồi, giữ liên lạc nhé",
@@ -110,10 +143,7 @@ const en: Content = {
   projectLink: "View project",
   tools: {
     title: "Tools on board",
-    groups: ["one", "two", "three"].map((n) => ({
-      name: `Group ${n}`,
-      items: ["Tool A", "Tool B", "Tool C"],
-    })),
+    groups: toolGroups,
   },
   contact: {
     title: "We’ve landed. Stay in touch",

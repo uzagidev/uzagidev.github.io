@@ -7,6 +7,7 @@ import Scene from "./Scene";
 import ContactForm from "./ContactForm";
 import { siteName } from "./content";
 import { openAtHash } from "./openAtHash";
+import { techIcons } from "./techIcons";
 import { focusTool } from "./toolFocus";
 import { useLanguage } from "./useLanguage";
 
@@ -108,8 +109,11 @@ function App() {
                   <div className="card">
                     <h3>{g.name}</h3>
                     <ul className="tech kit">
-                      {g.items.map((name, k) => (
+                      {g.items.map(({ name, icon }, k) => (
                         <li key={name} onPointerEnter={() => focusTool(i, k)} onPointerLeave={() => focusTool(-1, -1)}>
+                          <svg viewBox="0 0 24 24" fill={techIcons[icon].color} aria-hidden="true">
+                            <path d={techIcons[icon].path} />
+                          </svg>
                           {name}
                         </li>
                       ))}

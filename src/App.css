@@ -260,11 +260,16 @@ main {
   --kit: #ffbe69;
 }
 
+.tools article:nth-of-type(4) {
+  --kit: #82c4ff;
+}
+
 .tools h3 {
   color: var(--kit);
 }
 
 .tools h2 {
+  top: 5.6rem;
   font-size: clamp(1.7rem, 2.6vw, 2.5rem);
 }
 
@@ -273,23 +278,20 @@ main {
 }
 
 .kit li {
-  position: relative;
-  padding: 0.6rem 1rem 0.6rem 2.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 1rem;
   background: linear-gradient(100deg, color-mix(in srgb, var(--kit) 24%, transparent), rgb(127 61 255 / 0.16));
   color: var(--suit);
   font-size: 1rem;
   transition: background 0.2s;
 }
 
-.kit li::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 1rem;
-  width: 8px;
-  height: 8px;
-  background: var(--kit);
-  transform: translateY(-50%) rotate(45deg);
+.kit svg {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .kit li:hover,
@@ -298,9 +300,9 @@ main {
   color: #1a0b33;
 }
 
-.kit li:hover::before,
-.kit li.is-lit::before {
-  background: #1a0b33;
+.kit li:hover svg,
+.kit li.is-lit svg {
+  fill: #1a0b33;
 }
 
 /* Viền, ngàm và đèn của khung theo màu nhóm */
@@ -713,7 +715,7 @@ main {
   }
 
   .kit li {
-    padding-block: 0.3rem;
+    padding-block: 0.2rem;
   }
 }
 
