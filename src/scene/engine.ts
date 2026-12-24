@@ -159,34 +159,39 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   const detail = small ? 5 : 6;
   const size = small ? 512 : 768;
   const planets = [
-    makePlanet("moon", detail, size),
     makePlanet("earth", detail, size),
-    makePlanet("saturn", detail, small ? 384 : 512),
-    makePlanet("mars", detail, small ? 512 : 1024),
+    makePlanet("moon", detail, size),
+    makePlanet("mars", detail, size),
+    makePlanet("enceladus", detail, small ? 512 : 1024),
+    // Không phải điểm dừng: hiện trên bầu trời của Enceladus
+    makePlanet("saturn", detail, small ? 256 : 384),
   ];
   planets.forEach((p, i) => {
-    p.group.position.copy(stations[i + 1].center);
+    if (i < 4) p.group.position.copy(stations[i + 1].center);
     scene.add(p.group);
   });
 
+  const saturn = planets[4];
   const ring = makeRing(8.1, 13.3, 6.5);
   ring.rotation.set(-Math.PI / 2 + 0.12, 0.34, 0);
-  ring.material.uniforms.uC.value = planets[2].group.position;
-  planets[2].group.add(ring);
+  ring.material.uniforms.uC.value = saturn.group.position;
+  saturn.group.add(ring);
   // Sao Thổ hơi dẹt và nghiêng cùng mặt phẳng vành đai
-  planets[2].group.children[0].scale.y = 0.93;
-  // Xoay chỏm băng của Sao Hoả khỏi chỗ hạ cánh
-  planets[3].ball.rotation.set(0.5, 0, 1.3);
+  saturn.group.children[0].scale.y = 0.93;
+  // Việt Nam hướng về người xem khi vừa rời Trái Đất
+  const VIETNAM = -THREE.MathUtils.degToRad(105 + 90);
+  planets[0].group.rotation.set(0.22, 0, -0.12);
+  // Trục Sao Hoả nghiêng 25 độ như thật, thấy được chỏm băng
+  planets[2].group.rotation.set(0.3, 0, 0.44);
 
   // Mỗi dự án là một cột mốc cắm trên hành tinh Dự án
   const LATITUDE = 0.74;
-  const VIETNAM = 105;
   const spin = new THREE.Group();
   planets[1].group.rotation.x = 0.06;
   planets[1].group.add(spin);
   spin.add(planets[1].ball);
-  // Dự án đầu tiên nằm phía châu Á, các dự án sau lần lượt đi về phía đông
-  planets[1].ball.rotation.y = -THREE.MathUtils.degToRad(VIETNAM + 90);
+  // Nửa quen thuộc của Mặt Trăng ứng với dự án đầu tiên
+  planets[1].ball.rotation.y = -Math.PI / 2;
   landmarks.forEach((name, i) => {
     const angle = (i / landmarks.length) * Math.PI * 2;
     const holder = new THREE.Group();
@@ -232,7 +237,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
         vertexShader:
           "varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader:
-          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.09,.03,.015,smoothstep(1.,.1,length(v))*.65*uA); }",
+          "uniform float uA; varying vec2 v; void main(){ gl_FragColor=vec4(.02,.04,.09,smoothstep(1.,.1,length(v))*.65*uA); }",
       }),
     );
     planets[3].group.add(mesh);
@@ -278,6 +283,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     stations = buildStations(portrait);
+    saturn.group.position.copy(stations[4].center).add(portrait ? V(18, 4, -115) : V(-29, 9.5, -60));
     curves = stations.slice(0, -1).map((s, i) => {
       const next = stations[i + 1];
       const side = Math.sign(next.center.x - s.center.x);
@@ -402,8 +408,10 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
     const half = Math.tan(THREE.MathUtils.degToRad(20 + fly * 7));
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(portrait ? half / Math.min(1, camera.aspect * 1.25) : half));
     const across = portrait ? 0 : lerp(a.shift, b.shift, ease) * (1 - fly);
-    const lift = (n: number) => (n === 0 ? 0.03 : n === stations.length - 1 ? 0 : 0.185);
-    const upward = portrait ? lerp(lift(i), lift(i + 1), ease) : 0;
+    // Màn hình thấp: hạ cảnh đáp xuống để phi hành gia không nằm sau ô nhập email
+    const drop = Math.max(0, (portrait ? 395 : 345) / height - 0.5);
+    const lift = (n: number) => (n === stations.length - 1 ? -drop : !portrait ? 0 : n === 0 ? 0.03 : 0.185);
+    const upward = lerp(lift(i), lift(i + 1), ease);
     camera.setViewOffset(width, height, -across * width, upward * height, width, height);
     camera.updateMatrixWorld();
 
@@ -522,12 +530,12 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
 
     // Hành tinh
     planets.forEach((p, n) => {
-      p.group.visible = p.baked && Math.abs(n + 1 - t) < 1.6;
+      p.group.visible = p.baked && Math.abs(Math.min(n + 1, 4) - t) < 1.6;
       p.uniforms.uTime.value = clock;
     });
-    // Mặt Trăng luôn hướng nửa quen thuộc về người xem, chỉ lắc nhẹ
-    planets[0].ball.rotation.y = -Math.PI / 2 + Math.sin(clock * 0.12) * 0.16;
-    planets[2].ball.rotation.y = clock * 0.05;
+    planets[0].ball.rotation.y = VIETNAM + clock * 0.012;
+    planets[2].ball.rotation.y = clock * 0.03;
+    saturn.ball.rotation.y = clock * 0.05;
     const wanted = activeProject(scrollY);
     landmark = motion && !first ? damp(landmark, wanted, 5, dt) : wanted;
     spin.rotation.y = -(landmark / landmarks.length) * Math.PI * 2;
@@ -552,7 +560,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   addEventListener("pointermove", onPointer, { passive: true });
   // Hành tinh gần chỗ người xem đang đứng phải xong trước khi hiện cảnh
   const nearest = Math.round(journey(scrollY));
-  const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2];
+  const urgent = nearest < 2 ? [0] : [nearest - 1, nearest - 2, ...(nearest === 4 ? [4] : [])];
   // Biên dịch hết shader từ đầu để không khựng khi vật thể mới xuất hiện
   Promise.all([renderer.compileAsync(scene, camera), ...urgent.map((n) => planets[n].ready)]).then(() => {
     if (stopped) return;
