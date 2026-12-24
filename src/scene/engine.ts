@@ -149,7 +149,7 @@ export function startScene(canvas: HTMLCanvasElement, onReady: () => void) {
   const rim = new THREE.DirectionalLight("#7a4dff", 3.4);
   scene.add(sun, sun.target, rim, rim.target);
 
-  const stars = makeStars(small ? 2600 : 5200, dpr);
+  const stars = makeStars(small ? 6000 : 13000, dpr);
   const dust = makeDust(small ? 500 : 1100);
   scene.add(stars, dust);
 
