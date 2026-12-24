@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { orderCourier } from "./courier";
 import { FORM_KEY, siteName, type Content } from "./content";
 
 type Status = "idle" | "sending" | "sent" | "invalid" | "failed" | "unavailable";
@@ -19,11 +20,18 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
       input.focus();
       return;
     }
+    const button = form.querySelector("button")!;
     if (!FORM_KEY) {
+      // Khi chạy thử trên máy vẫn cho xem hiệu ứng dù chưa có khoá
+      if (import.meta.env.DEV) {
+        orderCourier({ type: "hold", from: button.getBoundingClientRect() });
+        orderCourier({ type: "launch" });
+      }
       setStatus("unavailable");
       return;
     }
     setStatus("sending");
+    orderCourier({ type: "hold", from: button.getBoundingClientRect() });
     try {
       const data = new FormData(form);
       data.append("access_key", FORM_KEY);
@@ -32,8 +40,10 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message);
       form.reset();
+      orderCourier({ type: "launch" });
       setStatus("sent");
     } catch {
+      orderCourier({ type: "cancel" });
       setStatus("failed");
     }
   }
@@ -56,7 +66,14 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
       </div>
       <div className="field">
         <label htmlFor="message">{t.messageLabel}</label>
-        <textarea id="message" name="message" rows={2} maxLength={2000} placeholder={t.messagePlaceholder} onChange={clearStatus} />
+        <textarea
+          id="message"
+          name="message"
+          rows={2}
+          maxLength={2000}
+          placeholder={t.messagePlaceholder}
+          onChange={clearStatus}
+        />
         <button type="submit" disabled={status === "sending"}>
           {status === "sending" ? t.sending : t.send}
         </button>
