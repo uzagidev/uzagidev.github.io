@@ -43,6 +43,7 @@ const { lerp, clamp, smoothstep, smootherstep, damp } = THREE.MathUtils;
 const CURTAIN = 2600;
 const ENTRANCE = 2.6;
 const CLICK_GAP = 450;
+const ADMIRE = 0.8;
 
 interface SceneEvents {
   onReady: () => void;
@@ -298,6 +299,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const gpu = new GpuFence(renderer);
   let reported = -1;
   let rush = 0;
+  let landed = 0;
   let homeward = false;
   let t = -1;
   let landmark = 0;
@@ -573,6 +575,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
             (motion > 0 && (astronautAt(pointer) || roverAt(pointer) || (t < 0.3 && !!floaterAt(pointer))))));
       document.body.style.cursor = hot ? "pointer" : "";
     }
+    landed = outside && !boarding && entering && !preparing && motion ? landed + dt : 0;
+    if (landed > ADMIRE && !meteors.seen) meteors.start();
     meteors.update(dt, camera.aspect);
 
     stars.position.copy(camera.position);

@@ -66,7 +66,7 @@ Số liệu xem trong trang Web Analytics của Cloudflare. Chưa dán token th�
 | `src/scene/palette.ts`                                       | Màu tím dùng chung cho cảnh 3D                                                               |
 | `src/scene/planet.ts`                                        | Hành tinh, bề mặt được vẽ sẵn vào texture                                                    |
 | `src/scene/rover.ts`, `crates.ts`                            | Xe tự hành và các thùng đồ nghề trên Sao Hoả                                                 |
-| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục)                       |
+| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm nhanh 5 lần, hoặc tới cuối trang)     |
 | `src/scene/slides.ts`                                        | Ảnh dự án trên màn chiếu, tự đổi khi có nhiều ảnh                                            |
 | `index.html`, `src/intro.ts`                                 | Màn mở đầu logo tự vẽ                                                                        |
 | `public/textures/`                                           | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
