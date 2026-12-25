@@ -4,8 +4,8 @@
     <path id="head" d="M23.5 7C21.6 14.5 22 21.5 25 28.7A15 15 0 1 0 39 28.7C42 21.5 42.4 14.5 40.5 7"/>
     <path id="visor" d="M26.5 42.5H37.5"/>
   </defs>
-  <rect width="64" height="64" rx="15" fill="#0b0620"/>
-  <g filter="url(#glow)" stroke-width="8"><use href="#head" stroke="#7f3dff"/><use href="#visor" stroke="#ff9a2e"/></g>
-  <g stroke-width="5"><use href="#head" stroke="#a066ff"/><use href="#visor" stroke="#ffb454"/></g>
-  <g stroke-width="2"><use href="#head" stroke="#f6efff"/><use href="#visor" stroke="#fff6e4"/></g>
+  <rect width="64" height="64" rx="15" fill="#14102a"/>
+  <g filter="url(#glow)" stroke-width="8"><use href="#head" stroke="#9a84f0"/><use href="#visor" stroke="#ff9a2e"/></g>
+  <g stroke-width="5"><use href="#head" stroke="#b8a4ff"/><use href="#visor" stroke="#ffb454"/></g>
+  <g stroke-width="2"><use href="#head" stroke="#fdfbff"/><use href="#visor" stroke="#fff6e4"/></g>
 </svg>
