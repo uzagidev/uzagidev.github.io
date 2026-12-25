@@ -1,4 +1,26 @@
+@property --vh {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --svh {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --vmax {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
+  --vh: 1vh;
+  --svh: 1vh;
+  --vmax: 1vmax;
+
   --void: #060412;
   --suit: #f3eee6;
   --lilac: #c3bbdb;
@@ -16,6 +38,12 @@
   background: var(--void);
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
 }
 
 *,
@@ -36,10 +64,12 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -2;
+  height: calc(var(--vh) * 100);
   background:
-    radial-gradient(60vmax 32vmax at 78% 22%, rgb(124 106 190 / 0.27), transparent 70%),
-    radial-gradient(52vmax 30vmax at 12% 78%, rgb(24 66 140 / 0.32), transparent 70%),
-    radial-gradient(30vmax 14vmax at 55% 55%, rgb(190 70 120 / 0.12), transparent 70%), var(--void);
+    radial-gradient(calc(var(--vmax) * 60) calc(var(--vmax) * 32) at 78% 22%, rgb(124 106 190 / 0.27), transparent 70%),
+    radial-gradient(calc(var(--vmax) * 52) calc(var(--vmax) * 30) at 12% 78%, rgb(24 66 140 / 0.32), transparent 70%),
+    radial-gradient(calc(var(--vmax) * 30) calc(var(--vmax) * 14) at 55% 55%, rgb(190 70 120 / 0.12), transparent 70%),
+    var(--void);
 }
 
 h1,
@@ -71,7 +101,7 @@ textarea {
   -webkit-user-select: text;
   user-select: text;
 }
-@media (max-aspect-ratio: 95/100) {
+:where(.tall) {
   .phrase {
     display: inline-block;
     text-wrap: balance;

@@ -7,8 +7,7 @@ main {
   inset: 0;
   z-index: 1;
   width: 100%;
-  height: 100vh;
-  height: 100lvh;
+  height: calc(var(--vh) * 100);
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.2s ease-out;
@@ -127,9 +126,8 @@ main {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, 5vh, 3.5rem);
+  min-height: calc(var(--svh) * 100);
+  padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, var(--vh) * 5, 3.5rem);
 }
 
 .hero h1 {
@@ -153,8 +151,8 @@ main {
   z-index: 2;
   display: flex;
   align-items: center;
-  min-height: 100vh;
-  margin-top: 150vh;
+  min-height: calc(var(--vh) * 100);
+  margin-top: calc(var(--vh) * 150);
   padding: 6rem clamp(1.25rem, 6vw, 7rem);
 }
 
@@ -212,7 +210,7 @@ main {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: 100vh;
+  min-height: calc(var(--vh) * 100);
 }
 
 .deck h3 {
@@ -344,7 +342,7 @@ main {
 .landing {
   align-items: flex-start;
   justify-content: center;
-  padding-top: clamp(6rem, 14vh, 9rem);
+  padding-top: clamp(6rem, var(--vh) * 14, 9rem);
   text-align: center;
 }
 
@@ -373,7 +371,7 @@ main {
 }
 #about,
 #contact {
-  margin-top: 230vh;
+  margin-top: calc(var(--vh) * 230);
 }
 
 .contact-form {
@@ -714,23 +712,25 @@ main {
   opacity: 1;
   transform: translate(0, -50%);
 }
-@media (max-height: 680px) and (min-aspect-ratio: 95/100) {
-  .tools h2 {
-    top: 4.5rem;
-    font-size: 1.35rem;
-  }
+@media (max-height: 680px) {
+  :where(:root:not(.tall)) {
+    .tools h2 {
+      top: 4.5rem;
+      font-size: 1.35rem;
+    }
 
-  .tools .card {
-    padding-block: 1rem 1.1rem;
-  }
+    .tools .card {
+      padding-block: 1rem 1.1rem;
+    }
 
-  .kit {
-    gap: 0.35rem;
-    margin-top: 0.7rem;
-  }
+    .kit {
+      gap: 0.35rem;
+      margin-top: 0.7rem;
+    }
 
-  .kit li {
-    padding-block: 0.2rem;
+    .kit li {
+      padding-block: 0.2rem;
+    }
   }
 }
 @media (max-width: 1099px), (max-height: 480px), (max-aspect-ratio: 95/100) {
@@ -738,7 +738,7 @@ main {
     display: none;
   }
 }
-@media (max-aspect-ratio: 95/100) {
+:where(.tall) {
   .bar {
     padding-block: 0.8rem;
   }
@@ -779,7 +779,7 @@ main {
 
   .stop:not(.landing, .deck) .copy,
   .deck article {
-    padding: 5rem 0 7vh;
+    padding: 5rem 0 calc(var(--vh) * 7);
   }
 
   .stop:not(.landing, .deck) .copy,
@@ -799,11 +799,11 @@ main {
   .deck article {
     justify-content: flex-end;
     min-height: 0;
-    margin-top: 55vh;
+    margin-top: calc(var(--vh) * 55);
   }
 
   .deck article:first-of-type {
-    margin-top: 48vh;
+    margin-top: calc(var(--vh) * 48);
   }
 
   .deck h2 {
@@ -864,13 +864,13 @@ main {
 html {
   touch-action: manipulation;
 }
-@media (max-aspect-ratio: 95/100) {
+:where(.tall) {
   #about {
-    scroll-margin-top: -10vh;
+    scroll-margin-top: calc(var(--vh) * -10);
   }
 
   #projects,
   #tools {
-    scroll-margin-top: -27vh;
+    scroll-margin-top: calc(var(--vh) * -27);
   }
 }

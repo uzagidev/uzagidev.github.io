@@ -12,6 +12,7 @@ interface Project {
 }
 
 export const FORM_KEY: string = "";
+export const ANALYTICS_TOKEN: string = "";
 
 export const siteName = "uzagidev";
 
