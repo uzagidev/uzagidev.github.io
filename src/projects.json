@@ -1,0 +1,50 @@
+[
+  {
+    "name": { "vi": "Dự án một", "en": "Project one" },
+    "subtitle": { "vi": "Loại dự án, năm làm", "en": "Project type, year" },
+    "description": {
+      "vi": "Mô tả ngắn về dự án: nó giải~quyết việc~gì, dành~cho~ai và~bạn đã~làm phần~nào.",
+      "en": "A short placeholder description: what it solves, who it is for and which part you~built."
+    },
+    "tech": ["Tech A", "Tech B", "Tech C"],
+    "url": "https://example.com",
+    "images": [],
+    "color": "#b8a4ff"
+  },
+  {
+    "name": { "vi": "Dự án hai", "en": "Project two" },
+    "subtitle": { "vi": "Loại dự án, năm làm", "en": "Project type, year" },
+    "description": {
+      "vi": "Mô tả ngắn về dự án: nó giải~quyết việc~gì, dành~cho~ai và~bạn đã~làm phần~nào.",
+      "en": "A short placeholder description: what it solves, who it is for and which part you~built."
+    },
+    "tech": ["Tech A", "Tech B", "Tech C"],
+    "url": "https://example.com",
+    "images": [],
+    "color": "#ff9f5c"
+  },
+  {
+    "name": { "vi": "Dự án ba", "en": "Project three" },
+    "subtitle": { "vi": "Loại dự án, năm làm", "en": "Project type, year" },
+    "description": {
+      "vi": "Mô tả ngắn về dự án: nó giải~quyết việc~gì, dành~cho~ai và~bạn đã~làm phần~nào.",
+      "en": "A short placeholder description: what it solves, who it is for and which part you~built."
+    },
+    "tech": ["Tech A", "Tech B", "Tech C"],
+    "url": "https://example.com",
+    "images": [],
+    "color": "#4fd8c4"
+  },
+  {
+    "name": { "vi": "Dự án bốn", "en": "Project four" },
+    "subtitle": { "vi": "Loại dự án, năm làm", "en": "Project type, year" },
+    "description": {
+      "vi": "Mô tả ngắn về dự án: nó giải~quyết việc~gì, dành~cho~ai và~bạn đã~làm phần~nào.",
+      "en": "A short placeholder description: what it solves, who it is for and which part you~built."
+    },
+    "tech": ["Tech A", "Tech B", "Tech C"],
+    "url": "https://example.com",
+    "images": [],
+    "color": "#6fa8ff"
+  }
+]

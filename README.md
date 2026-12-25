@@ -10,12 +10,21 @@ yarn build    # đóng gói vào dist/
 
 ## Sửa nội dung
 
-Toàn bộ chữ (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
+Dự án nằm trong `src/projects.json`, chữ còn lại (tiếng Việt và tiếng Anh) nằm trong `src/content.ts`.
 
-Mỗi dự án có hai ô để trống sẵn:
+Mỗi dự án là một khối trong `projects.json`, thêm bớt bao nhiêu cũng được. Bắt buộc có `name` và `description`, các ô khác có thể bỏ trống hoặc xoá đi:
 
-- `image`: ảnh chiếu lên màn hologram, ví dụ `/images/projects/mot.webp` (đặt file trong `public/images/projects/`, tỉ lệ 16:10, khoảng 1024 x 640).
-- `url`: link dự án. Có link thì hiện nút và bấm được vào màn hologram.
+| Ô             | Ý nghĩa                                                                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | Tên dự án                                                                                                                                                                                    |
+| `subtitle`    | Dòng nhỏ dưới tên, ví dụ `Website bán hàng, 2025`                                                                                                                                            |
+| `description` | Mô tả                                                                                                                                                                                        |
+| `tech`        | Danh sách công nghệ                                                                                                                                                                          |
+| `url`         | Link dự án. Nút **Tham quan** và màn hologram đều mở link này trong tab mới, bỏ trống thì không có nút                                                                                       |
+| `images`      | Ảnh chiếu lên màn hologram, ví dụ `["/images/projects/mot.webp"]`. Đặt file trong `public/images/projects/`, tỉ lệ 16:10, cỡ 1280 x 800. Nhiều ảnh thì tự đổi, không có ảnh thì hiện màn mẫu |
+| `color`       | Màu của thẻ và màn hologram, bỏ trống thì dùng màu tím                                                                                                                                       |
+
+`name`, `subtitle`, `description` viết `{ "vi": "...", "en": "..." }`, hoặc một chuỗi nếu hai ngôn ngữ giống nhau. File gõ sai thì bước build báo lỗi, trang đang chạy vẫn giữ nguyên.
 
 Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào không muốn bị tách thì viết `~` thay khoảng trắng, ví dụ `quan~tâm`.
 
@@ -57,7 +66,8 @@ Số liệu xem trong trang Web Analytics của Cloudflare. Chưa dán token th�
 | `src/scene/palette.ts`                                       | Màu tím dùng chung cho cảnh 3D                                                               |
 | `src/scene/planet.ts`                                        | Hành tinh, bề mặt được vẽ sẵn vào texture                                                    |
 | `src/scene/rover.ts`, `crates.ts`                            | Xe tự hành và các thùng đồ nghề trên Sao Hoả                                                 |
-| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục)                       |
+| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm nhanh 5 lần, hoặc tới cuối trang)     |
+| `src/scene/slides.ts`                                        | Ảnh dự án trên màn chiếu, tự đổi khi có nhiều ảnh                                            |
 | `index.html`, `src/intro.ts`                                 | Màn mở đầu logo tự vẽ                                                                        |
 | `public/textures/`                                           | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
 | `src/techIcons.ts`                                           | Logo công nghệ, lấy từ Simple Icons (CC0)                                                    |

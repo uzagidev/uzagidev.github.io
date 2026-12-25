@@ -5,6 +5,7 @@ const DURATION = 5.5;
 
 export class Meteors {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  seen = false;
   private age = DURATION;
 
   constructor() {
@@ -36,7 +37,7 @@ export class Meteors {
           void main(){ vC=corner; vTint=seed.w;
             float life=.7+seed.z*.7; float t=(uAge-seed.x*${(DURATION - 1.5).toFixed(1)})/life;
             float size=.35+seed.w*seed.w*.9;
-            vec2 dir=normalize(vec2(-1.,-.52-seed.y*.16)); vec2 side=vec2(-dir.y,dir.x);
+            vec2 dir=normalize(vec2(-1.,(-.52-seed.y*.16)*max(1.,1.1/uAspect))); vec2 side=vec2(-dir.y,dir.x);
             vec2 start=vec2(mix(-.7,1.9,seed.y)*uAspect,1.15+seed.z*.35);
             vec2 head=start+dir*t*(1.6+size*1.6);
             float len=(.35+size*.5)*smoothstep(0.,.25,t);
@@ -55,6 +56,7 @@ export class Meteors {
   }
 
   start() {
+    this.seen = true;
     if (this.age >= DURATION) this.age = 0;
   }
 
