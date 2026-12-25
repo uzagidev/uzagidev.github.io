@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import "./App.css";
 import Logo from "./Logo";
 import Panel from "./Panel";
@@ -85,21 +85,36 @@ function App() {
           <div className="copy">
             <h2>{t.nav.projects}</h2>
             {t.projects.map((p, i) => (
-              <article key={p.name} data-project>
+              <article key={i} data-project style={{ "--tone": p.color } as CSSProperties}>
                 <Panel lamps={t.projects.length} lit={i}>
                   <div className="card">
                     <h3>{p.name}</h3>
+                    {p.subtitle && (
+                      <p className="subtitle">
+                        <Phrases>{p.subtitle}</Phrases>
+                      </p>
+                    )}
                     <p>
                       <Phrases>{p.description}</Phrases>
                     </p>
-                    <ul className="tech" aria-label={t.techLabel}>
-                      {p.tech.map((name) => (
-                        <li key={name}>{name}</li>
-                      ))}
-                    </ul>
+                    {p.tech.length > 0 && (
+                      <ul className="tech" aria-label={t.techLabel}>
+                        {p.tech.map((name) => (
+                          <li key={name}>{name}</li>
+                        ))}
+                      </ul>
+                    )}
                     {p.url && (
-                      <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
-                        {t.projectLink}
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.visit}: ${p.name} (${t.newTab})`}
+                      >
+                        {t.visit}
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" />
+                        </svg>
                       </a>
                     )}
                   </div>

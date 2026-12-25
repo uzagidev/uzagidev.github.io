@@ -207,8 +207,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     if (e.pointerType === "mouse") pointer.set((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
   };
 
-  const INTERACTIVE = "a, button, input, textarea, label";
-  let overControl = false;
+  const SOLID = "a, button, input, textarea, label, .console";
+  let covered = false;
+  let overProject = false;
   let clicks = 0;
   let lastClick = 0;
   let greeted = -10;
@@ -230,7 +231,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     floaters.items.find((f) => f.pivot.visible && touches(p, f.pivot.position, 1.15 * f.scale, 0.95 * f.scale));
   const linkAt = (p: THREE.Vector2) =>
     hologram.contains(p, camera)
-      ? document.querySelectorAll("[data-project]")[hologram.active]?.querySelector<HTMLAnchorElement>("a[href]")
+      ? document.querySelectorAll("[data-project]")[hologram.active].querySelector<HTMLAnchorElement>("a[href]")
       : null;
   const toolAt = (p: THREE.Vector2): [number, number] | null => {
     for (const [g, crate] of yard.crates.entries())
@@ -252,7 +253,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const astronautAt = (p: THREE.Vector2) => outside && touches(p, astronaut.group.position, 0.8, 1.6);
 
   const onOver = (e: PointerEvent) => {
-    overControl = e.target instanceof Element && !!e.target.closest(INTERACTIVE);
+    const over = e.target instanceof Element ? e.target : null;
+    covered = !!over?.closest(SOLID);
+    overProject = e.pointerType === "mouse" && !!over?.closest("[data-project] a");
   };
   let cutFrames = 0;
   const onLink = (e: Event) => {
@@ -267,7 +270,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       if (!reduced.matches) meteors.start();
       getSelection()?.removeAllRanges();
     }
-    if (e.target instanceof Element && e.target.closest(INTERACTIVE)) return;
+    if (e.target instanceof Element && e.target.closest(SOLID)) return;
     click.set((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
     const link = linkAt(click);
     if (link) return link.click();
@@ -299,6 +302,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   let t = -1;
   let landmark = 0;
   let hovered: [number, number] | null = null;
+  let pointed: HTMLAnchorElement | null = null;
   let last = performance.now();
   let clock = 0;
   let raf = 0;
@@ -523,9 +527,8 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
         pixels: height * dpr,
       });
 
-    const at = clamp(Math.round(landmark), 0, orchard.beacons.length - 1);
     orchard.spin.updateMatrixWorld();
-    orchard.beacons[at].getWorldPosition(target);
+    orchard.beacons[Math.max(Math.round(landmark), 0) % orchard.beacons.length].getWorldPosition(target);
     local.set(portrait ? 1.1 : 1.5, (portrait ? -0.5 : -0.7) + Math.sin(clock * 0.7) * 0.12, 15.5);
     screen.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(local.x);
     seat.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(local.y);
@@ -535,19 +538,25 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     qa.copy(camera.quaternion).multiply(
       qb.setFromEuler(euler.set(-0.08 - parallax.y * 0.12, (portrait ? -0.14 : -0.24) + parallax.x * 0.2, 0)),
     );
-    hologram.update(
-      landmark,
-      1 - smoothstep(Math.abs(t - 2), 0.01, 0.1),
-      target,
-      screen,
-      qa,
-      portrait ? 1.15 : 1.28,
+    hologram.update({
+      project: landmark,
+      near: 1 - smoothstep(Math.abs(t - 2), 0.01, 0.1),
+      lit: overProject || !!pointed,
+      source: target,
+      at: screen,
+      facing: qa,
+      size: portrait ? 1.15 : 1.28,
       clock,
-      cut ? 0 : dt,
-    );
+      dt: cut ? 0 : dt,
+    });
     if (Math.abs(pointer.x) <= 1) {
-      const link = !overControl && linkAt(pointer);
-      const over = overControl ? null : toolAt(pointer);
+      const link = covered ? null : linkAt(pointer);
+      if (link !== pointed) {
+        pointed?.classList.remove("is-lit");
+        link?.classList.add("is-lit");
+        pointed = link;
+      }
+      const over = covered ? null : toolAt(pointer);
       if (over?.join() !== hovered?.join()) {
         hovered = over;
         document
@@ -559,7 +568,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
       const hot =
         !!link ||
         !!over ||
-        (!overControl &&
+        (!covered &&
           (!!craftAt(pointer) ||
             (motion > 0 && (astronautAt(pointer) || roverAt(pointer) || (t < 0.3 && !!floaterAt(pointer))))));
       document.body.style.cursor = hot ? "pointer" : "";

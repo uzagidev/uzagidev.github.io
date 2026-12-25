@@ -197,20 +197,26 @@ main {
 }
 
 .deck {
+  --top: 7rem;
+  --title: clamp(2rem, 3.7vw, 3.4rem);
   padding-top: 0;
   padding-bottom: 0;
 }
 .deck h2 {
   position: absolute;
-  top: 7rem;
+  top: var(--top);
+  font-size: var(--title);
 }
 
 .deck article {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  --clear: 0px;
+  display: grid;
+  grid-template-rows: minmax(var(--clear), 1fr) auto 1fr;
   min-height: calc(var(--vh) * 100);
+}
+
+.deck article:first-of-type {
+  --clear: calc(var(--top) + var(--title) * 1.15 + 1.2rem);
 }
 
 .deck h3 {
@@ -221,8 +227,18 @@ main {
 }
 
 .deck .console {
-  width: 100%;
-  text-align: left;
+  --lamp: var(--tone);
+  grid-row: 2;
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--tone) 45%, transparent));
+}
+
+.deck .console::before,
+.deck .console::after {
+  border-color: var(--tone);
+}
+
+.deck .panel {
+  background: linear-gradient(115deg, var(--tone), var(--violet-dim) 40%, var(--violet-dim) 62%, var(--tone));
 }
 
 .card {
@@ -231,6 +247,12 @@ main {
 
 .deck article p {
   margin-top: 0.8rem;
+}
+
+.deck .subtitle {
+  margin-top: 0.15rem;
+  color: var(--tone);
+  font-size: 0.95rem;
 }
 
 .tech {
@@ -251,7 +273,9 @@ main {
 }
 .card a {
   --cut: 12px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
   margin-top: 1.4rem;
   padding: 0.6rem 1.4rem;
   background: linear-gradient(100deg, #ffc777, var(--gold) 55%, #ff9a4d);
@@ -262,32 +286,44 @@ main {
   text-decoration: none;
 }
 
-.card a:hover {
+.card a svg {
+  width: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform 0.2s;
+}
+
+.card a:is(:hover, .is-lit) {
   background: #ffd08c;
 }
+
+.card a:is(:hover, .is-lit, :focus-visible) svg {
+  transform: translate(2px, -2px);
+}
 .tools article:nth-of-type(1) {
-  --kit: var(--violet);
+  --tone: var(--violet);
 }
 
 .tools article:nth-of-type(2) {
-  --kit: #ff86b6;
+  --tone: #ff86b6;
 }
 
 .tools article:nth-of-type(3) {
-  --kit: #ffbe69;
+  --tone: #ffbe69;
 }
 
 .tools article:nth-of-type(4) {
-  --kit: #82c4ff;
+  --tone: #82c4ff;
 }
 
 .tools h3 {
-  color: var(--kit);
+  color: var(--tone);
 }
 
-.tools h2 {
-  top: 5.6rem;
-  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+.tools {
+  --top: 5.6rem;
+  --title: clamp(1.7rem, 2.6vw, 2.5rem);
 }
 
 .kit {
@@ -301,7 +337,7 @@ main {
   padding: 0.5rem 1rem;
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--kit) 24%, transparent),
+    color-mix(in srgb, var(--tone) 24%, transparent),
     color-mix(in srgb, var(--violet) 13%, transparent)
   );
   color: var(--suit);
@@ -317,26 +353,13 @@ main {
 
 .kit li:hover,
 .kit li.is-lit {
-  background: linear-gradient(100deg, var(--kit), color-mix(in srgb, var(--kit) 70%, var(--violet)));
+  background: linear-gradient(100deg, var(--tone), color-mix(in srgb, var(--tone) 70%, var(--violet)));
   color: #1a0b33;
 }
 
 .kit li:hover svg,
 .kit li.is-lit svg {
   fill: #1a0b33;
-}
-.tools .console {
-  --lamp: var(--kit);
-  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--kit) 45%, transparent));
-}
-
-.tools .console::before,
-.tools .console::after {
-  border-color: var(--kit);
-}
-
-.tools .panel {
-  background: linear-gradient(115deg, var(--kit), var(--violet-dim) 40%, var(--violet-dim) 62%, var(--kit));
 }
 
 .landing {
@@ -719,23 +742,36 @@ main {
 }
 @media (max-height: 680px) {
   :where(:root:not(.tall)) {
-    .tools h2 {
-      top: 4.5rem;
-      font-size: 1.35rem;
+    .deck {
+      --top: 4.5rem;
+      --title: 1.35rem;
     }
 
-    .tools .card {
+    .deck .card {
       padding-block: 1rem 1.1rem;
+    }
+
+    .deck article p:not(.subtitle),
+    .tech {
+      margin-top: 0.7rem;
+    }
+
+    .card a {
+      margin-top: 1rem;
     }
 
     .kit {
       gap: 0.35rem;
-      margin-top: 0.7rem;
     }
 
     .kit li {
       padding-block: 0.2rem;
     }
+  }
+}
+@media (max-height: 480px) {
+  :where(:root:not(.tall)) .deck {
+    --top: 3.7rem;
   }
 }
 @media (max-width: 1099px), (max-height: 480px), (max-aspect-ratio: 95/100) {
@@ -802,7 +838,7 @@ main {
   }
 
   .deck article {
-    justify-content: flex-end;
+    display: block;
     min-height: 0;
     margin-top: calc(var(--vh) * 55);
   }
@@ -874,7 +910,10 @@ html {
     scroll-margin-top: calc(var(--vh) * -10);
   }
 
-  #projects,
+  #projects {
+    scroll-margin-top: calc(var(--vh) * -2 - 12.2rem);
+  }
+
   #tools {
     scroll-margin-top: calc(var(--vh) * -27);
   }
