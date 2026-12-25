@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { content, type Lang } from "./content";
+import { readSetting, saveSetting } from "./safeStorage";
 
 const KEY = "lang";
 
-/**
- * Đoán người xem có ở Việt Nam không qua múi giờ của máy, không cần gọi dịch vụ định vị IP.
- * Windows gộp Hà Nội chung múi giờ với Bangkok, nên trường hợp đó xét thêm ngôn ngữ trình duyệt.
- */
 function isInVietnam() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (zone === "Asia/Ho_Chi_Minh" || zone === "Asia/Saigon") return true;
@@ -14,12 +11,8 @@ function isInVietnam() {
 }
 
 function initialLanguage(): Lang {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === "vi" || saved === "en") return saved;
-  } catch {
-    // Trình duyệt chặn localStorage: cứ tự phát hiện
-  }
+  const saved = readSetting(KEY);
+  if (saved === "vi" || saved === "en") return saved;
   return isInVietnam() ? "vi" : "en";
 }
 
@@ -34,11 +27,7 @@ export function useLanguage() {
   const toggle = () => {
     const next = lang === "vi" ? "en" : "vi";
     setLang(next);
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {
-      // Không lưu được thì lần sau tự phát hiện lại
-    }
+    saveSetting(KEY, next);
   };
 
   return { t: content[lang], toggle };

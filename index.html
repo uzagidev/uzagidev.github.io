@@ -1,124 +1,118 @@
 <!doctype html>
 <html lang="vi">
-
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Trang cá nhân của uzagidev." />
-  <meta name="theme-color" content="#060412" />
-  <meta property="og:title" content="uzagidev" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://uzagidev.github.io/" />
-  <meta property="og:image" content="https://uzagidev.github.io/images/preview.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <title>uzagidev</title>
-  <script>
-    // Tải lại trang thì về đầu; bấm Back từ trang khác thì vẫn ở chỗ cũ
-    (function () {
-      var entry = performance.getEntriesByType("navigation")[0];
-      var reloaded = !!entry && entry.type === "reload";
-      history.scrollRestoration = reloaded ? "manual" : "auto";
-      if (reloaded && location.hash) history.replaceState(history.state, "", location.pathname + location.search);
-    })();
-  </script>
-  <!-- Trái Đất hiện đầu tiên nên tải song song với code -->
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth.webp" />
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth-height.webp" />
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth-clouds.webp" />
-  <style>
-    #intro {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: grid;
-      place-items: center;
-      background: #060412;
-      /* Phòng khi JavaScript hỏng: tự biến mất */
-      animation: intro-out 0.6s 9s forwards;
-    }
-    #intro.is-done {
-      animation: intro-out 0.7s forwards;
-      pointer-events: none;
-    }
-    #intro svg {
-      width: min(38vw, 190px);
-      overflow: visible;
-    }
-    #intro.is-done svg {
-      transform: scale(1.25);
-      transition: transform 0.7s ease-in;
-    }
-    #intro path {
-      stroke-dasharray: 1;
-      stroke-width: 4.6;
-      animation: intro-draw 1s 0.1s cubic-bezier(0.6, 0, 0.3, 1) backwards;
-    }
-    #intro g path + path {
-      stroke: #fbf6ff;
-      stroke-width: 1.8;
-    }
-    #intro .visor path {
-      animation: intro-draw 0.3s 1.05s ease-out backwards;
-    }
-    #intro .head {
-      stroke: #a066ff;
-      filter: drop-shadow(0 0 1px #8b46ff) drop-shadow(0 0 4px #7f3dff);
-    }
-    #intro .visor {
-      stroke: #ffb454;
-      filter: drop-shadow(0 0 1px #ff9a2e) drop-shadow(0 0 4px #ff8a1e);
-    }
-    @keyframes intro-draw {
-      from {
-        stroke-dashoffset: 1;
-        opacity: 0;
-      }
-      5% {
-        opacity: 1;
-      }
-    }
-    @keyframes intro-out {
-      to {
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #intro path,
-      #intro .visor path {
-        animation: none;
-      }
-      #intro.is-done svg {
-        transform: none;
-      }
-    }
-  </style>
-  <noscript>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Trang cá nhân của uzagidev." />
+    <meta name="theme-color" content="#060412" />
+    <meta property="og:title" content="uzagidev" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://uzagidev.github.io/" />
+    <meta property="og:image" content="https://uzagidev.github.io/images/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>uzagidev</title>
+    <script>
+      (function () {
+        const entry = performance.getEntriesByType("navigation")[0];
+        const reloaded = !!entry && entry.type === "reload";
+        history.scrollRestoration = reloaded ? "manual" : "auto";
+        if (reloaded && location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      })();
+    </script>
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth.webp" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth-height.webp" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="/textures/earth-clouds.webp" />
     <style>
       #intro {
-        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        background: #060412;
+        animation: intro-out 0.6s 9s forwards;
+      }
+      #intro.is-done {
+        animation: intro-out 0.7s forwards;
+        pointer-events: none;
+      }
+      #intro svg {
+        width: min(38vw, 190px);
+        overflow: visible;
+      }
+      #intro.is-done svg {
+        transform: scale(1.25);
+        transition: transform 0.7s ease-in;
+      }
+      #intro path {
+        stroke-dasharray: 1;
+        stroke-width: 4.6;
+        animation: intro-draw 1s 0.1s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+      }
+      #intro g path + path {
+        stroke: #fbf6ff;
+        stroke-width: 1.8;
+      }
+      #intro .visor path {
+        animation: intro-draw 0.3s 1.05s ease-out backwards;
+      }
+      #intro .head {
+        stroke: #a066ff;
+        filter: drop-shadow(0 0 1px #8b46ff) drop-shadow(0 0 4px #7f3dff);
+      }
+      #intro .visor {
+        stroke: #ffb454;
+        filter: drop-shadow(0 0 1px #ff9a2e) drop-shadow(0 0 4px #ff8a1e);
+      }
+      @keyframes intro-draw {
+        from {
+          stroke-dashoffset: 1;
+          opacity: 0;
+        }
+        5% {
+          opacity: 1;
+        }
+      }
+      @keyframes intro-out {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro path,
+        #intro .visor path {
+          animation: none;
+        }
+        #intro.is-done svg {
+          transform: none;
+        }
       }
     </style>
-  </noscript>
-</head>
+    <noscript>
+      <style>
+        #intro {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
 
-<body>
-  <!-- Logo tự vẽ trong lúc tải; nét vẽ khớp với src/logo.ts -->
-  <div id="intro" aria-hidden="true">
-    <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g class="head">
-        <path pathLength="1" d="M23.5 7C21.6 14.5 22 21.5 25 28.7A15 15 0 1 0 39 28.7C42 21.5 42.4 14.5 40.5 7" />
-        <path pathLength="1" d="M23.5 7C21.6 14.5 22 21.5 25 28.7A15 15 0 1 0 39 28.7C42 21.5 42.4 14.5 40.5 7" />
-      </g>
-      <g class="visor">
-        <path pathLength="1" d="M26.5 42.5H37.5" />
-        <path pathLength="1" d="M26.5 42.5H37.5" />
-      </g>
-    </svg>
-  </div>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  <body>
+    <div id="intro" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g class="head">
+          <path pathLength="1" d="M23.5 7C21.6 14.5 22 21.5 25 28.7A15 15 0 1 0 39 28.7C42 21.5 42.4 14.5 40.5 7" />
+          <path pathLength="1" d="M23.5 7C21.6 14.5 22 21.5 25 28.7A15 15 0 1 0 39 28.7C42 21.5 42.4 14.5 40.5 7" />
+        </g>
+        <g class="visor">
+          <path pathLength="1" d="M26.5 42.5H37.5" />
+          <path pathLength="1" d="M26.5 42.5H37.5" />
+        </g>
+      </svg>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

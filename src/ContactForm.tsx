@@ -4,6 +4,8 @@ import { orderCourier } from "./courier";
 import Panel from "./Panel";
 import { FORM_KEY, siteName, type Content } from "./content";
 
+const ENDPOINT = "https://api.web3forms.com/submit";
+
 type Status = "idle" | "sending" | "sent" | "invalid" | "failed" | "unavailable";
 
 export default function ContactForm({ t }: { t: Content["contact"] }) {
@@ -24,7 +26,6 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
     }
     const button = form.querySelector("button")!;
     if (!FORM_KEY) {
-      // Khi chạy thử trên máy vẫn cho xem hiệu ứng dù chưa có khoá
       if (import.meta.env.DEV) {
         orderCourier({ type: "hold", from: button.getBoundingClientRect() });
         orderCourier({ type: "launch" });
@@ -38,7 +39,12 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
       const data = new FormData(form);
       data.append("access_key", FORM_KEY);
       data.append("subject", `${siteName}: ${input.value} muốn liên hệ`);
-      const response = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
+      const response = await fetch(ENDPOINT, {
+        method: "POST",
+        body: data,
+        referrerPolicy: "strict-origin",
+        credentials: "omit",
+      });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message);
       form.reset();
@@ -59,6 +65,7 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
             id="email"
             name="email"
             type="email"
+            maxLength={254}
             autoComplete="email"
             required
             placeholder={t.placeholder}
@@ -82,7 +89,6 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
           </button>
         </div>
       </Panel>
-      {/* Bẫy bot: người thật không thấy ô này */}
       <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" hidden />
       <p id="form-status" role="status" data-status={status}>
         {status !== "idle" && status !== "sending" && <Phrases>{t[status]}</Phrases>}

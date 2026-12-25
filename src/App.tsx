@@ -98,7 +98,7 @@ function App() {
                       ))}
                     </ul>
                     {p.url && (
-                      <a href={p.url} target="_blank" rel="noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.projectLink}: ${p.name}`}>
                         {t.projectLink}
                       </a>
                     )}

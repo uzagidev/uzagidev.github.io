@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-/** Bầu trời sao lấp lánh, luôn ở vô cực quanh camera. */
 export function makeStars(count: number, pixelRatio: number) {
   const pos = new Float32Array(count * 3);
   const color = new Float32Array(count * 3);
@@ -10,7 +9,6 @@ export function makeStars(count: number, pixelRatio: number) {
   const tints = ["#ffffff", "#cfd6ff", "#ffe2bd", "#d9c4ff"].map((c) => new THREE.Color(c));
   for (let i = 0; i < count; i++) {
     v.randomDirection();
-    // Hơn một nửa số sao dồn về dải Ngân Hà
     if (Math.random() < 0.55) {
       v.y *= 0.04 + Math.random() * 0.2;
       v.normalize().applyQuaternion(tilt);
@@ -18,7 +16,7 @@ export function makeStars(count: number, pixelRatio: number) {
     v.multiplyScalar(900).toArray(pos, i * 3);
     tints[Math.floor(Math.random() ** 1.5 * tints.length)].toArray(color, i * 3);
     seed[i * 2] = Math.random();
-    seed[i * 2 + 1] = Math.random() ** 7; // vài ngôi sáng hẳn, còn lại li ti
+    seed[i * 2 + 1] = Math.random() ** 7;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -31,7 +29,6 @@ export function makeStars(count: number, pixelRatio: number) {
     uniforms: { uTime: { value: 0 }, uDpr: { value: pixelRatio } },
     vertexShader: `attribute vec3 color; attribute vec2 seed; uniform float uTime,uDpr; varying vec3 vC; varying float vA, vBig;
       void main(){ vC=color; vBig=smoothstep(.3,.75,seed.y);
-        // Mỗi ngôi có nhịp riêng: nền nhấp nháy êm, thỉnh thoảng loé sáng
         float beat=uTime*(.7+seed.x*2.2)+seed.x*60.;
         float tw=.5+.5*sin(beat);
         float flash=pow(.5+.5*sin(beat*.37+seed.x*19.),14.);
@@ -41,7 +38,6 @@ export function makeStars(count: number, pixelRatio: number) {
     fragmentShader: `varying vec3 vC; varying float vA, vBig;
       void main(){ vec2 p=gl_PointCoord*2.-1.; float r=length(p); float edge=max(0.,1.-r);
         float dust=smoothstep(1.,.2,r);
-        // Sao lớn: lõi trắng, quầng sáng mềm và bốn tia
         float core=smoothstep(.2,.04,r);
         float glow=edge*edge*edge*.35;
         float rays=edge*edge*(.018/(abs(p.x)+.018)+.018/(abs(p.y)+.018));
@@ -54,7 +50,6 @@ export function makeStars(count: number, pixelRatio: number) {
   return points;
 }
 
-/** Bụi sao gần: đứng yên thì là chấm nhỏ, bay nhanh thì kéo thành vệt dài. */
 export function makeDust(count: number) {
   const pos = new Float32Array(count * 12);
   const corner = new Float32Array(count * 8);
@@ -80,7 +75,6 @@ export function makeDust(count: number) {
       uCam: { value: new THREE.Vector3() },
       uStretch: { value: new THREE.Vector3() },
       uPower: { value: 0 },
-      /** Kích thước khung vẽ, tính bằng điểm ảnh CSS. */
       uView: { value: new THREE.Vector2(1, 1) },
     },
     vertexShader: `attribute vec2 corner; uniform vec3 uCam,uStretch; uniform vec2 uView; varying float vA, vSide;
@@ -89,7 +83,6 @@ export function makeDust(count: number) {
         vA=smoothstep(S*.5,S*.3,d)*smoothstep(3.,9.,d)*(1.-corner.x*.92);
         vec4 a=projectionMatrix*viewMatrix*vec4(uCam+rel,1.), b=projectionMatrix*viewMatrix*vec4(uCam+rel+uStretch,1.);
         gl_Position=mix(a,b,corner.x);
-        // Vệt có bề dày cố định trên màn hình, gần thì đậm hơn
         vec2 along=(b.xy/b.w-a.xy/a.w)*uView.xy; along=length(along)>.001?normalize(along):vec2(1.,0.);
         float thick=max(1.6,3.4-d*.045);
         gl_Position.xy+=vec2(-along.y,along.x)*corner.y*thick/uView.xy*gl_Position.w;

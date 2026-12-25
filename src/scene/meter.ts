@@ -1,4 +1,3 @@
-/** Bảng đo độ mượt, chỉ hiện khi mở trang với ?fps. Dùng để tìm chỗ khựng trên máy thật. */
 export function makeMeter(gpu: string) {
   const box = document.createElement("pre");
   box.style.cssText =

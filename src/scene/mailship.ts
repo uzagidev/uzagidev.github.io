@@ -10,10 +10,6 @@ const RISE = 0.75;
 const FLIGHT = 1.9;
 const RETURN = 0.55;
 
-/**
- * Phi thuyền nhỏ chở thư. Chạy theo thời gian chứ không theo vị trí cuộn;
- * mọi toạ độ nằm trong hệ camera nên không phụ thuộc cảnh phía sau.
- */
 export class MailShip {
   private readonly ship = new Ship();
   private phase: "idle" | "rise" | "launch" | "return" = "idle";
@@ -34,7 +30,6 @@ export class MailShip {
     private readonly camera: THREE.PerspectiveCamera,
     private readonly canvas: HTMLCanvasElement,
   ) {
-    // Lá thư ngồi ở ghế lái
     const letter = new THREE.Group();
     add(letter, new THREE.BoxGeometry(0.86, 0.58, 0.05), mat("#fffaf0", 0.7));
     for (const s of [-1, 1]) {
@@ -63,7 +58,6 @@ export class MailShip {
     }
   }
 
-  /** Điểm trong hệ camera nằm đúng dưới một điểm trên màn hình. */
   private fromScreen(x: number, y: number, depth: number, out: THREE.Vector3) {
     out.set((x / this.canvas.clientWidth) * 2 - 1, 1 - (y / this.canvas.clientHeight) * 2, 0.5);
     out.applyMatrix4(this.camera.projectionMatrixInverse);
@@ -86,7 +80,6 @@ export class MailShip {
       this.fromScreen(x, y, DEPTH, this.start);
       this.fromScreen(x, y - 105, DEPTH, this.hover);
       group.visible = true;
-      // Đưa cảnh lên trước form để phi thuyền bay ngang qua chữ
       this.canvas.style.zIndex = "3";
     }
     this.age += dt;
@@ -103,7 +96,6 @@ export class MailShip {
         this.phase = this.next === "launch" ? "launch" : "return";
         this.age = 0;
         this.path.v0.copy(this.at);
-        // Lùi lấy đà rồi lao vào khoảng trời phía xa
         this.path.v1.copy(this.at).add(this.ahead.set(1.1, -0.9, 1.6));
         this.path.v2.copy(this.at).add(this.ahead.set(0.4, 1.2, -9));
         this.fromScreen(this.canvas.clientWidth * 0.36, this.canvas.clientHeight * 0.1, 110, this.path.v3);
@@ -115,7 +107,6 @@ export class MailShip {
       this.path.getPoint(k, this.at);
       this.path.getPoint(Math.min(k + 0.02, 1), this.ahead);
       if (raw < 0.97) {
-        // Mũi tàu (+z) hướng theo đường bay
         this.matrix.lookAt(this.ahead, this.at, THREE.Object3D.DEFAULT_UP);
         const heading = new THREE.Quaternion().setFromRotationMatrix(this.matrix);
         heading.multiply(new THREE.Quaternion().setFromAxisAngle(this.ahead.set(0, 0, 1), Math.sin(raw * Math.PI) * 0.9));

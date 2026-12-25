@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-/** Lửa đẩy; hình nón cụt có đầu rộng (uv.y = 1) nằm ở miệng ống xả. */
 export function makeFlameMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true,

@@ -1,4 +1,3 @@
-/** Vị trí hành trình do cảnh 3D tính (0..4), cho các phần giao diện cần bám theo. */
 type Listener = (t: number) => void;
 const listeners = new Set<Listener>();
 let current = 0;

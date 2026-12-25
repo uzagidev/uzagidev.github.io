@@ -16,10 +16,6 @@ const PATH = STOPS.slice(1).reduce(
   `M${STOPS[0].x} ${y(0)}`,
 );
 
-/**
- * Bản đồ đường bay ở mép phải, chỉ có trên màn hình rộng.
- * Lặp lại menu chính nên ẩn với trình đọc màn hình và phím Tab.
- */
 export default function RouteMap({ names }: { names: string[] }) {
   const path = useRef<SVGPathElement>(null);
   const done = useRef<SVGPathElement>(null);
@@ -29,7 +25,6 @@ export default function RouteMap({ names }: { names: string[] }) {
   useEffect(() => {
     const line = path.current!;
     const total = line.getTotalLength();
-    // Đường luôn đi xuống nên tra được độ dài theo chiều cao
     const lengthAt = (height: number) => {
       let low = 0;
       let high = total;
@@ -41,7 +36,6 @@ export default function RouteMap({ names }: { names: string[] }) {
       return low;
     };
     return onTravel((t) => {
-      // Ở màn mở đầu chỗ này là đồ vật trôi, tàu cất cánh rồi bản đồ mới hiện
       root.current!.classList.toggle("is-shown", t > 0.25);
       const at = lengthAt(y(t));
       const p = line.getPointAtLength(at);

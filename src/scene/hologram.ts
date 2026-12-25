@@ -6,7 +6,6 @@ const W = 1024;
 const H = 640;
 const HUES = ["#8b5cff", "#ff9f5c", "#4fd8c4", "#6fa8ff"];
 
-/** Ảnh giữ chỗ: khung một trang web, dùng khi dự án chưa có ảnh. */
 function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   const hue = HUES[index % HUES.length];
   const back = ctx.createLinearGradient(0, 0, W, H);
@@ -22,7 +21,6 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   };
   box(0, 0, W, 64, "#ffffff", 0.1);
   for (let i = 0; i < 3; i++) box(36 + i * 34, 24, 18, 18, i ? "#ffffff" : hue, i ? 0.35 : 1);
-  // Mỗi dự án một bố cục để nhìn là biết đã đổi
   if (index % 4 === 0) {
     box(64, 128, 420, 44, "#ffffff", 0.9);
     [360, 400, 300].forEach((w, i) => box(64, 204 + i * 36, w, 16, "#ffffff", 0.35));
@@ -46,7 +44,6 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   }
 }
 
-/** Phủ kín khung như object-fit: cover. */
 function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   const scale = Math.max(W / image.width, H / image.height);
   const w = image.width * scale;
@@ -70,10 +67,8 @@ function makeScreen(image: string, index: number) {
 const WIDTH = 9.2;
 const HEIGHT = (WIDTH * H) / W;
 
-/** Màn chiếu ảnh dự án, hắt ra từ cột mốc đang được chọn trên Mặt Trăng. */
 export class Hologram {
   readonly group = new THREE.Group();
-  /** Dự án đang hiện, -1 khi tắt. */
   active = -1;
   private readonly textures: (THREE.Texture | undefined)[] = content.vi.projects.map(() => undefined);
   private readonly screen: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
@@ -93,10 +88,8 @@ export class Hologram {
         fragmentShader: `uniform sampler2D uMap; uniform float uPower,uTime; varying vec2 vUv;
           const vec2 S=vec2(16.,10.);
           void main(){ vec2 p=vUv*S;
-            // Góc vát cùng kiểu với khung liên hệ
             float cut=.9; float d=min(min(min(p.x,S.x-p.x),min(p.y,S.y-p.y)),min((p.x+S.y-p.y-cut)*.7071,(S.x-p.x+p.y-cut)*.7071));
             if(d<0.) discard;
-            // Mở màn: quét từ giữa ra, kèm lệch ngang như tín hiệu chập chờn
             float open=smoothstep(0.,.7,uPower); if(abs(vUv.y-.5)>.5*open+.004) discard;
             float unstable=1.-smoothstep(.5,1.,uPower);
             float row=floor(vUv.y*40.); float jitter=(fract(sin(row*91.3+floor(uTime*18.))*4375.5)-.5)*unstable*.12;
@@ -113,7 +106,6 @@ export class Hologram {
     );
     this.screen.renderOrder = 3;
 
-    // Chùm sáng: hình chóp từ cột mốc tới bốn góc màn chiếu
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(15), 3));
     geometry.setAttribute("along", new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1]), 1));
@@ -137,10 +129,6 @@ export class Hologram {
     this.group.add(this.screen, this.beam);
   }
 
-  /**
-   * @param project vị trí giữa các dự án (phần lẻ là đang chuyển)
-   * @param near 0..1, 1 khi đang dừng ở Mặt Trăng
-   */
   update(
     project: number,
     near: number,
@@ -177,7 +165,6 @@ export class Hologram {
     return (this.textures[index] ??= makeScreen(content.vi.projects[index].image, index));
   }
 
-  /** Chuẩn bị trước một ảnh còn thiếu và đưa lên card đồ hoạ; trả về false khi đã đủ. */
   warm(renderer: THREE.WebGLRenderer) {
     const index = this.textures.findIndex((t) => !t);
     if (index < 0) return false;
@@ -199,7 +186,6 @@ export class Hologram {
     );
   }
 
-  /** Điểm trên màn hình (toạ độ -1..1) có nằm trong màn chiếu không. */
   contains(point: THREE.Vector2, camera: THREE.Camera) {
     if (this.active < 0) return false;
     const box = new THREE.Box2();

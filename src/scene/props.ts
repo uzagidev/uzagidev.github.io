@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { LOGO_HEAD, LOGO_VISOR } from "../logo";
+import { LOGO_HEAD, LOGO_VISOR } from "../logoPaths";
 import { mergeRigid } from "./merge";
 
 const materials = new Map<string, THREE.MeshStandardMaterial>();
 
-/** Dùng chung vật liệu giống nhau để gộp mesh được. */
 export function mat(color: string, roughness = 0.6, metalness = 0, side: THREE.Side = THREE.FrontSide) {
   const key = [color, roughness, metalness, side].join();
   let m = materials.get(key);
@@ -20,7 +19,6 @@ export function add(parent: THREE.Object3D, geometry: THREE.BufferGeometry, mate
   return mesh;
 }
 
-/** Hình trụ nối hai điểm. */
 export function tube(parent: THREE.Object3D, a: number[], b: number[], r: number, m: THREE.Material) {
   const from = new THREE.Vector3().fromArray(a);
   const to = new THREE.Vector3().fromArray(b);
@@ -41,7 +39,6 @@ export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingC
   return texture;
 }
 
-/** Cờ Việt Nam: tỉ lệ 3:2, bán kính ngôi sao bằng 1/5 chiều dài cờ. */
 export function vietnamFlag() {
   return canvasTexture(384, 256, (ctx) => {
     ctx.fillStyle = "#da251d";
@@ -57,7 +54,6 @@ export function vietnamFlag() {
   });
 }
 
-/** Logo neon, vẽ quanh tâm (x, y) với cạnh khung là size. */
 export function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
@@ -189,7 +185,6 @@ function bike() {
   add(g, new RoundedBoxGeometry(0.36, 0.09, 0.18, 3, 0.04), dark, -0.35, 1.35, 0);
   const ring = add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24), metal, -0.1, 0.45, 0.06);
   ring.rotation.x = Math.PI / 2;
-  // Giỏ xe
   add(g, new RoundedBoxGeometry(0.34, 0.26, 0.4, 2, 0.04), mat("#ffb454", 0.8), 0.72, 1.24, 0);
   return g;
 }
@@ -201,7 +196,6 @@ function headphones() {
   const dark = mat("#231d38", 0.75);
   const metal = mat("#d9d5e6", 0.25, 0.8);
   const glow = new THREE.MeshBasicMaterial({ color: "#5cf0d2" });
-  // Quai đeo: vỏ ngoài và lớp đệm bên trong
   const band = add(g, new THREE.TorusGeometry(0.72, 0.075, 14, 56, Math.PI), violet, 0, 0.92, 0);
   band.scale.z = 1.9;
   const cushion = add(g, new THREE.TorusGeometry(0.64, 0.06, 12, 48, Math.PI * 0.7), dark, 0, 0.92, 0);
@@ -212,7 +206,6 @@ function headphones() {
     const cup = new THREE.Group();
     cup.position.set(s * 0.72, 0.46, 0);
     cup.rotation.set(0, 0, -s * (Math.PI / 2 - 0.1));
-    // Trục y của chụp tai hướng ra ngoài
     add(cup, new THREE.CylinderGeometry(0.36, 0.42, 0.2, 40), shell, 0, 0.08, 0);
     add(cup, new THREE.CylinderGeometry(0.27, 0.36, 0.07, 40), violet, 0, 0.21, 0);
     add(cup, new THREE.TorusGeometry(0.29, 0.022, 10, 40), glow, 0, 0.225, 0).rotation.x = Math.PI / 2;
@@ -220,7 +213,6 @@ function headphones() {
     pad.rotation.x = Math.PI / 2;
     g.add(cup);
   }
-  // Cần micro
   tube(g, [-0.8, 0.3, 0.3], [-0.52, 0.02, 0.72], 0.025, metal);
   add(g, new THREE.CapsuleGeometry(0.06, 0.1, 8, 16), dark, -0.47, -0.02, 0.77).rotation.z = 1.1;
   return g;
@@ -230,7 +222,6 @@ function mouse() {
   const g = new THREE.Group();
   const shell = mat("#efeae3", 0.42, 0.1);
   const dark = mat("#1d1730", 0.55);
-  // Vỏ: nửa trên của khối tròn dẹt, phần đuôi gù hơn phần đầu
   const boxy = (v: number) => Math.sign(v) * Math.abs(v) ** 0.82;
   const shape = (geometry: THREE.BufferGeometry, grow = 1) => {
     const p = geometry.attributes.position;
@@ -247,7 +238,6 @@ function mouse() {
     return geometry;
   };
   add(g, shape(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2)), shell);
-  // Hai nút bấm ốp lên nửa trước
   const violet = mat("#7f3dff", 0.4, 0.1, THREE.DoubleSide);
   for (const s of [-1, 1]) {
     const button = new THREE.PlaneGeometry(1, 1, 14, 14);
@@ -260,7 +250,6 @@ function mouse() {
     add(g, shape(button, 1.03), violet);
   }
   add(g, new THREE.CylinderGeometry(1, 0.94, 0.07, 48), dark, 0, -0.02, 0).scale.set(0.41, 1, 0.67);
-  // Dải sáng quanh chân
   const strip = add(g, new THREE.TorusGeometry(1, 0.03, 8, 56), new THREE.MeshBasicMaterial({ color: "#a066ff" }), 0, 0.03, 0);
   strip.rotation.x = Math.PI / 2;
   strip.scale.set(0.42, 0.68, 1);
@@ -291,7 +280,6 @@ function mug() {
   );
   const handle = add(g, new THREE.TorusGeometry(0.22, 0.055, 10, 24, Math.PI), glaze, 0.39, 0.43, 0);
   handle.rotation.z = -Math.PI / 2;
-  // Không trọng lực nên cà phê trôi ra thành giọt
   const coffee = mat("#5a2e1c", 0.12);
   [
     [0.05, 1.05, 0, 0.21],

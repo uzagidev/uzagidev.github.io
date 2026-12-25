@@ -1,15 +1,12 @@
 import * as THREE from "three";
 
-export type PlanetKind = "earth" | "moon" | "mars" | "enceladus" | "saturn";
+type PlanetKind = "earth" | "moon" | "mars" | "enceladus" | "saturn";
 
 interface PlanetStyle {
   radius: number;
-  /** Màu và độ mạnh của quầng khí quyển. */
   atmosphere: string;
   glow: number;
-  /** Độ gồ ghề; 0 là hành tinh khí, không cần pháp tuyến. */
   bump: number;
-  /** Ảnh bản đồ trong public/textures: màu, độ cao, mây. */
   maps: string[];
 }
 
@@ -25,7 +22,6 @@ export const SUN = new THREE.Vector3(-0.55, 0.55, 0.62).normalize();
 
 const BAKE_VERTEX = "varying vec2 vUv; void main(){ vUv=uv*2.-1.; gl_Position=vec4(position.xy,0.,1.); }";
 
-/** Chuyển ảnh kinh vĩ thành cube map màu và pháp tuyến; chỉ chạy một lần khi dựng texture. */
 const BAKE_FRAGMENT = `
   uniform int uFace, uPass; uniform float uBump,uTexel; uniform sampler2D uMap,uHeight,uCloudSource;
   varying vec2 vUv;
@@ -33,9 +29,7 @@ const BAKE_FRAGMENT = `
     if(uFace==0) return vec3(1.,-t,-s); if(uFace==1) return vec3(-1.,-t,s);
     if(uFace==2) return vec3(s,1.,t); if(uFace==3) return vec3(s,-1.,-t);
     if(uFace==4) return vec3(s,-t,1.); return vec3(-s,-t,-1.); }
-  // Hướng trên mặt cầu -> toạ độ bản đồ kinh vĩ
   vec2 lonLat(vec3 v){ return vec2(fract(atan(v.z,-v.x)/6.2831853),.5-asin(clamp(v.y,-1.,1.))/3.14159265); }
-  // Nội suy bậc ba: bản đồ độ cao thưa hơn bề mặt, nội suy thường sẽ lộ ô vuông
   float height(vec3 v){ vec2 size=vec2(textureSize(uHeight,0)), p=lonLat(v)*size-.5, i=floor(p), f=p-i;
     vec2 w0=(1.-f)*(1.-f)*(1.-f)/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
     vec2 g0=w0+w1, g1=w2+w3; vec2 a=(i-.5+w1/g0)/size, b=(i+1.5+w3/g1)/size;
@@ -48,7 +42,6 @@ const BAKE_FRAGMENT = `
       float sea=smoothstep(.03,.075,t.b-t.r)*smoothstep(.55,.4,t.r);
       vec3 c=pow(t,vec3(2.2)); return vec4(mix(c*1.35,c*1.5+vec3(.004,.022,.075),sea),sea);
     #elif defined(MARS)
-      // Dịu màu cam và kéo các mảng lại gần nhau cho giống lớp bụi phủ
       vec3 c=t*t; float l=dot(c,vec3(.3,.6,.1)); c=mix(vec3(l),c,.74);
       c=mix(c,vec3(.36,.17,.115),.4*(1.-smoothstep(.45,.75,l)));
       return vec4(c*vec3(.88,.66,.6),0.);
@@ -63,10 +56,8 @@ const BAKE_FRAGMENT = `
       float h=height(v); vec3 g=((height(normalize(v+t*e))-h)*t+(height(normalize(v+b*e))-h)*b)/e;
       gl_FragColor=vec4(normalize(v-g*uBump*.12)*.5+.5,1.); return; }
     vec4 s=surface(v);
-    // Lưu căn bậc hai để vùng tối không bị phân dải ở 8 bit
     gl_FragColor=vec4(sqrt(clamp(s.rgb,0.,1.)),s.a); }`;
 
-/** Tải và giải mã ảnh ngoài luồng chính để không khựng hình. */
 async function loadMap(name: string) {
   const response = await fetch(`${import.meta.env.BASE_URL}textures/${name}.webp`);
   if (!response.ok) throw new Error(`Không tải được ${name}`);
@@ -90,10 +81,8 @@ function cubeTarget(size: number) {
   });
 }
 
-/**
- * Hành tinh có bề mặt được vẽ sẵn vào cube map. Lúc chạy chỉ còn đọc texture nên rất nhẹ.
- * Gọi prepare() một lần, rồi gọi bake() lặp lại, mỗi lần vẽ một mặt, cho tới khi baked.
- */
+export type Planet = ReturnType<typeof makePlanet>;
+
 export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].maps) {
   const style = STYLES[kind];
   const bakeMaterial = new THREE.ShaderMaterial({
@@ -127,7 +116,6 @@ export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].m
   let ready = false;
   let failed = false;
   let preparing: Promise<void> | undefined;
-  /** Tải bản đồ và biên dịch shader ở nền. Tải lỗi thì hành tinh không hiện nhưng trang vẫn chạy. */
   function prepare(renderer: THREE.WebGLRenderer) {
     return (preparing ??= Promise.all([Promise.all(maps.map(loadMap)), renderer.compileAsync(quad, bakeCamera)]).then(
       ([textures]) => {
@@ -197,18 +185,15 @@ export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].m
         #endif
         float day=smoothstep(-.15,.35,dot(N,uSun));
         #ifdef RINGS
-          // Bóng vành đai đổ lên hành tinh: dò theo tia nắng tới mặt phẳng vành
           vec3 p=vW-vC; float s=-dot(p,vPole)/dot(uSun,vPole); float r=length(p+uSun*s)/RADIUS;
           float cover=band(r,1.24,1.53)*.2+band(r,1.53,1.95)*.85+band(r,2.03,2.27)*.55;
           day*=1.-cover*step(0.,s);
         #endif
         float sun=max(dot(B,uSun),0.); vec3 ambient=vec3(.018,.018,.035);
         #ifdef DUST
-          // Bụi Mặt Trăng hắt sáng gần như đều, không tối dần về rìa như bề mặt thường
           sun=pow(sun,.7); ambient=vec3(.05,.052,.075);
         #endif
         #ifdef WARM
-          // Phần khuất nắng ngả tím theo nền trời của trang
           ambient=vec3(.07,.045,.15);
         #endif
         vec3 lit=col*(sun*day*1.5+ambient);
@@ -251,7 +236,6 @@ export function makePlanet(kind: PlanetKind, size: number, maps = STYLES[kind].m
     bake,
     prepare,
     dispose,
-    /** Đã đủ dữ liệu để gọi bake(). */
     get ready() {
       return ready;
     },
@@ -283,11 +267,9 @@ export function makeRing(inner: number, outer: number, planetRadius: number) {
       float n1(float x){ float i=floor(x); return mix(h(i),h(i+1.),smoothstep(0.,1.,fract(x))); }
       float band(float t,float a,float b){ return smoothstep(a-.006,a+.006,t)*smoothstep(b+.006,b-.006,t); }
       void main(){ float t=(length(vP)-uA)/(uB-uA);
-        // Vành C mờ, vành B sáng, khe Cassini, vành A có khe Encke
         float grain=.72+.28*n1(t*70.)*(.6+.4*n1(t*240.));
         float a=band(t,0.,.28)*.2+band(t,.28,.69)*(.72+.26*n1(t*32.))+band(t,.69,.765)*.05+band(t,.765,1.)*.62*(1.-.8*band(t,.94,.952));
         a*=grain;
-        // Bóng hành tinh đổ lên vành đai
         vec3 q=vW-uC; float along=dot(q,uSun); float away=length(q-uSun*along);
         float shade=along<0. ? smoothstep(uR*.94,uR*1.06,away) : 1.;
         vec3 c=mix(vec3(.5,.4,.29),vec3(.86,.74,.56),smoothstep(.15,.45,t)); c=mix(c,vec3(.68,.62,.54),smoothstep(.69,.77,t));
