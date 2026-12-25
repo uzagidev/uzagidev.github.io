@@ -1,19 +1,15 @@
 import * as THREE from "three";
 import { content, type CraftName } from "../content";
 
-/** Nhãn hiện ngần này mili giây rồi tự tắt. */
 const STAY = 4000;
-/** Những chỗ có chữ, nhãn tránh đè lên. */
 const TEXT = ".bar, main h1, main h2, main h3, main p, main li, .panel, form";
 
 type Side = "right" | "left" | "above" | "below";
 
-/** Nhãn tên bay theo tàu vừa được bấm vào. */
 export class NameTag {
   private readonly box = document.createElement("div");
   private object: THREE.Object3D | null = null;
   private radius = 1;
-  /** Mốc thời gian nhãn sẽ tắt. */
   private until = 0;
   private side: Side | null = null;
   private readonly at = new THREE.Vector3();
@@ -61,7 +57,6 @@ export class NameTag {
       above: [x - w / 2, y - reach - h - 8],
       below: [x - w / 2, y + reach + 8],
     };
-    // Chọn phía trống một lần lúc hiện ra, để nhãn không nhảy qua lại
     this.side ??= this.pickSide(spots, w, h, width, height);
     const left = THREE.MathUtils.clamp(spots[this.side][0], 10, Math.max(10, width - w - 10));
     const top = THREE.MathUtils.clamp(spots[this.side][1], 70, height - h - 10);
@@ -71,7 +66,6 @@ export class NameTag {
 
   private pickSide(spots: Record<Side, [number, number]>, w: number, h: number, width: number, height: number): Side {
     const texts = [...document.querySelectorAll(TEXT)].map((el) => el.getBoundingClientRect());
-    /** Phần diện tích nhãn đè lên chữ hoặc tràn khỏi màn hình. */
     const cost = ([left, top]: [number, number]) => {
       const inside =
         Math.max(0, Math.min(left + w, width) - Math.max(left, 0)) * Math.max(0, Math.min(top + h, height) - Math.max(top, 0));

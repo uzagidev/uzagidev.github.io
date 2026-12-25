@@ -1,6 +1,3 @@
-// Logo các công nghệ, khung 24 x 24, lấy từ Simple Icons (CC0). Logo thuộc về chủ sở hữu của từng thương hiệu.
-// Màu được làm sáng hơn bản gốc để nổi trên nền tối.
-
 export const techIcons = {
   html: {
     color: "#ff7d4d",

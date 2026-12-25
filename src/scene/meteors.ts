@@ -3,7 +3,6 @@ import * as THREE from "three";
 const COUNT = 70;
 const DURATION = 5.5;
 
-/** Mưa sao băng: vệt sáng vẽ thẳng lên bầu trời, bay sau lưng các hành tinh. */
 export class Meteors {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private age = DURATION;

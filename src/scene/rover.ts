@@ -8,7 +8,6 @@ const WHEEL = 0.36;
 const AXLES = [-1.12, 0, 1.12];
 const DUST = 36;
 
-/** Xe tự hành: mũi quay về +X, bánh chạm mặt phẳng y = 0. */
 export class Rover {
   readonly group = new THREE.Group();
   private readonly body = new THREE.Group();
@@ -20,7 +19,6 @@ export class Rover {
   private speed = 0;
   private hopped = 10;
 
-  /** @param ground bán kính hành tinh, để bánh xe bám theo mặt đất cong */
   constructor(private readonly ground: number) {
     const suit = mat("#f1ebe2", 0.5);
     const violet = mat("#7a3cf0", 0.45, 0.1);
@@ -29,18 +27,15 @@ export class Rover {
     const gold = mat("#ffb454", 0.35, 0.15);
     const { body, head } = this;
 
-    // Thân xe
     add(body, new RoundedBoxGeometry(2.5, 0.62, 1.25, 4, 0.16), suit, 0, 1.02, 0);
     add(body, new RoundedBoxGeometry(2.56, 0.14, 1.3, 3, 0.06), violet, 0, 0.92, 0);
     add(body, new RoundedBoxGeometry(1.5, 0.1, 1.0, 3, 0.04), dark, -0.35, 1.36, 0);
-    // Đèn pha
     for (const z of [-0.4, 0.4]) {
       const rim = add(body, new THREE.CylinderGeometry(0.14, 0.14, 0.1, 20), dark, 1.26, 1.12, z);
       rim.rotation.z = Math.PI / 2;
       const lamp = add(body, new THREE.CylinderGeometry(0.1, 0.1, 0.12, 20), LAMP, 1.27, 1.12, z);
       lamp.rotation.z = Math.PI / 2;
     }
-    // Pin mặt trời trên lưng
     const cells = canvasTexture(256, 160, (ctx) => {
       ctx.fillStyle = "#1b1350";
       ctx.fillRect(0, 0, 256, 160);
@@ -64,7 +59,6 @@ export class Rover {
     panel.rotation.x = -Math.PI / 2;
     tube(body, [-0.55, 1.35, 0], [-0.55, 1.62, 0], 0.07, metal);
     body.add(wing);
-    // Logo bên hông
     const badge = canvasTexture(128, 128, (ctx) => {
       ctx.fillStyle = "#1a1238";
       ctx.beginPath();
@@ -80,18 +74,15 @@ export class Rover {
       1.08,
       0.632,
     );
-    // Càng treo hai bên
     for (const z of [-0.78, 0.78]) {
       tube(body, [AXLES[0], WHEEL + 0.05, z], [-0.5, 0.86, z * 0.86], 0.055, metal);
       tube(body, [-0.5, 0.86, z * 0.86], [AXLES[1], WHEEL + 0.05, z], 0.055, metal);
       tube(body, [-0.5, 0.86, z * 0.86], [0.45, 0.92, z * 0.86], 0.055, metal);
       tube(body, [0.45, 0.92, z * 0.86], [AXLES[2], WHEEL + 0.05, z], 0.055, metal);
     }
-    // Cần ăng-ten
     tube(body, [-1.05, 1.3, -0.45], [-1.2, 2.35, -0.5], 0.025, metal);
     add(body, new THREE.SphereGeometry(0.075, 16, 12), gold, -1.2, 2.38, -0.5);
 
-    // Cổ và đầu máy ảnh có tai thỏ
     tube(body, [0.82, 1.3, 0], [0.82, 1.98, 0], 0.075, metal);
     head.position.set(0.82, 2.12, 0);
     add(head, new RoundedBoxGeometry(0.52, 0.42, 0.78, 4, 0.13), suit);
@@ -108,7 +99,6 @@ export class Rover {
     this.group.add(body);
     mergeJoints(this.group);
 
-    // Sáu bánh dùng chung hai lệnh vẽ
     const tire = new THREE.TorusGeometry(WHEEL - 0.12, 0.13, 10, 28);
     tire.scale(1, 1, 1.25);
     const hub = new THREE.CylinderGeometry(0.2, 0.2, 0.2, 6);
@@ -122,20 +112,14 @@ export class Rover {
     this.group.add(this.dust);
   }
 
-  /** Chiều cao khung vẽ tính bằng điểm ảnh thật, để hạt bụi đúng cỡ. */
   set pixels(value: number) {
     this.dust.material.uniforms.uSize.value = value / 2;
   }
 
-  /** Nhún lên khi được bấm vào. */
   hop() {
     if (this.hopped > 0.9) this.hopped = 0;
   }
 
-  /**
-   * @param distance quãng đường đã đi
-   * @param look 0 nhìn đường, 1 ngẩng lên nhìn đồ nghề
-   */
   update(distance: number, moved: number, look: number, dt: number, clock: number) {
     this.speed = damp(this.speed, dt > 0 ? moved / dt : 0, 8, dt);
     const drive = clamp(Math.abs(this.speed) / 5, 0, 1);
@@ -168,7 +152,6 @@ export class Rover {
 
 const LAMP = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
 
-/** Bụi đỏ cuốn lên sau bánh xe, tính hết trên card đồ hoạ. */
 function makeDustTrail() {
   const seed = new Float32Array(DUST * 3).map(() => Math.random());
   const geometry = new THREE.BufferGeometry();

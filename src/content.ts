@@ -1,41 +1,27 @@
-// Toàn bộ chữ trên trang nằm ở đây, mỗi ngôn ngữ một bản.
-// Dấu ~ thay cho khoảng trắng ở chỗ không được xuống dòng, ví dụ giữa một từ ghép: "quan~tâm".
-// Phần "giữ chỗ" / "placeholder" là để thay bằng nội dung thật.
-
 import type { TechIcon } from "./techIcons";
 
 export type Lang = "vi" | "en";
 export type LandmarkName = "dragonfruit" | "watermelon" | "mangosteen" | "pineapple";
 
-export interface Project {
+interface Project {
   name: string;
   description: string;
   tech: string[];
-  /** Để trống thì không hiện link. */
   url: string;
-  /** Ảnh chụp dự án, đặt trong public (ví dụ "/images/projects/mot.webp", tỉ lệ 16:10). Để trống thì hiện ảnh giữ chỗ. */
   image: string;
 }
 
-/**
- * Khoá của Web3Forms để form liên hệ gửi email và nội dung người xem nhập về hộp thư của bạn.
- * Lấy miễn phí tại https://web3forms.com (nhập email, khoá được gửi vào hộp thư).
- * Khoá này được thiết kế để công khai, không làm lộ địa chỉ email.
- */
 export const FORM_KEY: string = "";
 
 export const siteName = "uzagidev";
 
-/** Vật thể 3D cắm trên hành tinh Dự án, theo thứ tự dự án. */
 export const landmarks: LandmarkName[] = ["dragonfruit", "watermelon", "mangosteen", "pineapple"];
 
 export interface Tool {
   name: string;
-  /** Logo hiện trong bảng và trên huy hiệu 3D; danh sách có sẵn nằm trong techIcons.ts. */
   icon: TechIcon;
 }
 
-/** Đồ nghề, dùng chung cho cả hai ngôn ngữ. Mỗi nhóm là một thùng đồ trên Sao Hoả, chứa vừa đẹp 1 tới 5 món. */
 const toolGroups: { name: string; items: Tool[] }[] = [
   {
     name: "Front-end",
@@ -75,7 +61,6 @@ const vi = {
   description: "Trang cá nhân của uzagidev.",
   home: "Về đầu trang",
   sections: "Các mục",
-  /** Tên hiện khi bấm vào các tàu thật: [tên, ghi chú]. */
   names: {
     station: ["Trạm Vũ trụ Quốc tế ISS", "Từ năm 1998"],
     hubble: ["Kính viễn vọng Hubble", "Phóng năm 1990"],
@@ -85,7 +70,6 @@ const vi = {
     voyager: ["Voyager 1", "Phóng năm 1977"],
   },
   nav: { about: "Giới thiệu", projects: "Dự án", tools: "Đồ nghề", contact: "Liên hệ" },
-  /** Tên các chặng trên bản đồ hành trình. */
   stops: ["Xuất phát", "Trái Đất", "Mặt Trăng", "Sao Hoả", "Sao Thổ"],
   switchTo: { short: "EN", label: "Switch to English" },
   intro: "Một câu giới~thiệu ngắn về~bạn.",
@@ -132,7 +116,6 @@ const en: Content = {
   description: "The personal site of uzagidev.",
   home: "Back to top",
   sections: "Sections",
-  /** Tên hiện khi bấm vào các tàu thật: [tên, ghi chú]. */
   names: {
     station: ["International Space Station", "Since 1998"],
     hubble: ["Hubble Space Telescope", "Launched 1990"],
@@ -181,7 +164,6 @@ const en: Content = {
   },
 };
 
-/** Đổi mọi dấu ~ thành khoảng trắng không ngắt dòng. */
 function tie<T>(value: T): T {
   if (typeof value === "string") return value.replace(/~/g, "\u00a0") as T;
   if (Array.isArray(value)) return value.map(tie) as T;

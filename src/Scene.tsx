@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { finishIntro } from "./intro";
 import { reportTravel } from "./travel";
 
-// Tải song song với React thay vì đợi trang dựng xong
 const engine = import("./scene/engine");
 
-/** Khung cảnh 3D cố định phía sau nội dung. Không có WebGL thì trang vẫn đọc được bình thường. */
 export default function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);

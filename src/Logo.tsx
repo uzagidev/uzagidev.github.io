@@ -1,4 +1,4 @@
-import { LOGO_HEAD, LOGO_VISOR } from "./logo";
+import { LOGO_HEAD, LOGO_VISOR } from "./logoPaths";
 
 export default function Logo() {
   return (

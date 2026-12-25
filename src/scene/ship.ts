@@ -4,12 +4,9 @@ import { makeFlameMaterial } from "./flame";
 import { mergeJoints } from "./merge";
 import { add, canvasTexture, drawLogo, mat } from "./props";
 
-/** Tàu vũ trụ, mũi hướng +z. */
 export class Ship {
   readonly group = new THREE.Group();
-  /** Từ tâm tàu tới đế càng khi đã đáp. */
   static readonly GEAR = 1.42;
-  /** Phi hành gia ngồi trong khoang lái, nhỏ lại cho vừa vòm kính. */
   static readonly SEAT = new THREE.Vector3(0, 0.88, 0.42);
   static readonly SEAT_SCALE = 0.54;
   private readonly canopy = new THREE.Group();
@@ -24,7 +21,6 @@ export class Ship {
     const dark = mat("#1d1730", 0.55);
     const g = this.group;
 
-    // Thân: khối tròn xoay, đuôi cắt phẳng để gắn logo
     const outline = [
       [0, -2.0],
       [0.62, -2.0],
@@ -60,7 +56,6 @@ export class Ship {
     plate.rotation.y = Math.PI;
     plate.scale.set(1.08, 0.92, 1);
 
-    // Cửa sổ tròn hai bên
     for (const s of [-1, 1])
       for (const z of [-0.85, -0.2]) {
         const window = new THREE.Group();
@@ -71,7 +66,6 @@ export class Ship {
         g.add(window);
       }
 
-    // Cánh và hai động cơ
     const wing = new THREE.Shape();
     wing.moveTo(0, 0.75);
     wing.lineTo(1.15, -0.35);
@@ -123,7 +117,6 @@ export class Ship {
     );
     finMesh.rotation.y = -Math.PI / 2;
 
-    // Khoang lái
     const rimShape = add(g, new THREE.TorusGeometry(0.8, 0.075, 14, 64), metal, 0, 0.8, 0.35);
     rimShape.rotation.x = Math.PI / 2;
     rimShape.scale.set(0.95, 1.08, 1);
@@ -132,7 +125,6 @@ export class Ship {
     add(g, new RoundedBoxGeometry(0.62, 0.75, 0.16, 4, 0.07), violet, 0, 1.12, -0.06);
     const dash = add(g, new RoundedBoxGeometry(0.8, 0.2, 0.2, 4, 0.06), metal, 0, 0.9, 0.98);
     dash.rotation.x = 0.4;
-    // Vòm kính lật về phía sau
     this.canopy.position.set(0, 0.82, -0.5);
     const glass = new THREE.ShaderMaterial({
       transparent: true,
@@ -152,7 +144,6 @@ export class Ship {
     dome.renderOrder = 2;
     g.add(this.canopy);
 
-    // Càng đáp
     for (const a of [Math.PI / 2, Math.PI * 1.2, Math.PI * 1.8]) {
       const leg = new THREE.Group();
       leg.position.set(Math.cos(a) * 0.55, -0.72, Math.sin(a) * 0.95 - 0.1);
@@ -170,7 +161,6 @@ export class Ship {
     });
   }
 
-  /** thrust, open, gear đều trong khoảng 0..1. */
   update(thrust: number, open: number, gear: number, time: number) {
     this.canopy.rotation.x = -open * 1.35;
     for (const leg of this.gear) {

@@ -8,7 +8,6 @@ const dark = () => mat("#2a2838", 0.6, 0.2);
 const foil = () => mat("#f0ab45", 0.3, 0.45);
 
 let cells: THREE.MeshStandardMaterial | undefined;
-/** Tấm pin mặt trời, dùng chung một ảnh cho mọi tàu. */
 function solar(color = "#ffffff") {
   cells ??= new THREE.MeshStandardMaterial({
     roughness: 0.35,
@@ -30,7 +29,6 @@ function solar(color = "#ffffff") {
   return tinted;
 }
 
-/** Chảo ăng-ten mở về +Z. */
 function dish(parent: THREE.Object3D, r: number, m: THREE.Material) {
   const profile = Array.from({ length: 13 }, (_, i) => new THREE.Vector2((i / 12) * r, (i / 12) ** 2 * r * 0.36));
   const bowl = add(parent, new THREE.LatheGeometry(profile, 48), m);
@@ -50,7 +48,6 @@ function hubble() {
   barrel(0.38, 0.12, -1.08, dark());
   for (const x of [-0.98, -0.55, -0.12]) barrel(0.485, 0.04, x, foil());
   for (const x of [0.4, 0.8, 1.2]) barrel(0.375, 0.03, x, white());
-  // Nắp ống kính đang mở
   const door = add(g, new THREE.CylinderGeometry(0.37, 0.37, 0.03, 36), silver(), 1.36, 0.63, 0);
   door.rotation.z = -0.75;
   for (const s of [-1, 1]) {
@@ -67,7 +64,6 @@ function hubble() {
   return g;
 }
 
-/** Trạm vũ trụ quốc tế: giàn dài theo trục x, các khoang theo trục z. */
 function station() {
   const g = new THREE.Group();
   add(g, new THREE.BoxGeometry(3.7, 0.12, 0.12), silver());
@@ -88,7 +84,6 @@ function station() {
   add(g, new THREE.CylinderGeometry(0.1, 0.07, 0.12, 20), dark(), 0, -0.36, 0.3);
   for (const s of [-1, 1]) {
     add(g, new THREE.BoxGeometry(0.42, 0.015, 0.16), solar(), s * 0.34, -0.18, -0.95);
-    // Tấm tản nhiệt
     add(g, new THREE.BoxGeometry(0.2, 0.015, 0.72), white(), s * 0.55, -0.02, -0.42);
   }
   return g;
@@ -107,10 +102,8 @@ function sputnik() {
   return g;
 }
 
-/** James Webb: gương vàng 18 mảnh hướng về +Z, tấm chắn nắng năm lớp bên dưới. */
 function webb() {
   const g = new THREE.Group();
-  // Gương tự sáng nhẹ để vẫn ra màu vàng khi quay lưng về phía mặt trời
   const gold = new THREE.MeshStandardMaterial({ color: "#ffc24d", roughness: 0.25, metalness: 0.35, emissive: "#a35c00" });
   const hex = new THREE.CylinderGeometry(0.2, 0.2, 0.05, 6);
   const mirror = new THREE.Group();
@@ -134,7 +127,6 @@ function webb() {
   add(mirror, new THREE.CylinderGeometry(0.1, 0.1, 0.04, 24), gold, 0, 0, 1.15).rotation.x = Math.PI / 2;
   mirror.position.y = 0.98;
   g.add(mirror);
-  // Tấm chắn hình thoi dài, lớp dưới lớn hơn lớp trên
   const layers = ["#e6dcff", "#d9c8ff", "#c9b2ff", "#b79bff", "#ff9fc4"];
   layers.forEach((color, i) => {
     const w = 0.92 + i * 0.05;
@@ -156,7 +148,6 @@ function webb() {
   return g;
 }
 
-/** Juno: thân lục giác, ba cánh pin dài như chong chóng. */
 function juno() {
   const g = new THREE.Group();
   add(g, new THREE.CylinderGeometry(0.42, 0.42, 0.36, 6), foil()).rotation.x = Math.PI / 2;
@@ -194,10 +185,8 @@ function voyager() {
   g.add(bowl);
   add(g, new THREE.CylinderGeometry(0.46, 0.46, 0.3, 10), dark(), 0, 0, -0.02).rotation.x = Math.PI / 2;
   add(g, new THREE.SphereGeometry(0.2, 24, 16), foil(), 0, 0, -0.2);
-  // Đĩa ghi vàng ở hông thân tàu
   const record = add(g, new THREE.CylinderGeometry(0.17, 0.17, 0.03, 36), mat("#ffcf5a", 0.18, 0.7), 0.14, -0.46, 0);
   record.rotation.z = 0.31;
-  // Cần từ kế dạng giàn
   for (const [y, z] of [
     [0.05, 0.05],
     [0.05, -0.05],
@@ -210,23 +199,19 @@ function voyager() {
     add(g, new THREE.OctahedronGeometry(0.055, 0), silver(), at[0], at[1], at[2]);
   }
   add(g, new THREE.BoxGeometry(0.12, 0.12, 0.12), foil(), 3.12, 0.55, -0.3);
-  // Cần mang nguồn điện hạt nhân
   tube(g, [-0.4, -0.1, 0], [-0.9, -0.35, 0], 0.03, silver());
   for (let i = 0; i < 3; i++) {
     const pod = add(g, new THREE.CylinderGeometry(0.11, 0.11, 0.3, 12), dark(), -1.02 - i * 0.29, -0.41 - i * 0.145, 0);
     pod.rotation.z = Math.PI / 2 + 0.464;
   }
-  // Cần mang máy ảnh
   tube(g, [-0.36, 0.2, -0.05], [-1.35, 0.72, -0.15], 0.03, silver());
   add(g, new THREE.BoxGeometry(0.28, 0.22, 0.24), foil(), -1.42, 0.76, -0.15);
   for (const y of [0.68, 0.84])
     add(g, new THREE.CylinderGeometry(0.06, 0.06, 0.4, 18), white(), -1.45, y, 0.08).rotation.x = Math.PI / 2;
-  // Hai râu ăng-ten
   for (const s of [-1, 1]) tube(g, [s * 0.05, -0.42, -0.05], [s * 1.0, -1.7, -0.5], 0.012, silver());
   return g;
 }
 
-/** Tàu thật đã được phóng lên, dài khoảng 3 tới 4 đơn vị. */
 export const makeCraft = {
   station: () => mergeRigid(station()),
   hubble: () => mergeRigid(hubble()),

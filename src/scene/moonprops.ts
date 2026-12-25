@@ -5,13 +5,11 @@ import { add, canvasTexture, mat, tube } from "./props";
 
 const leaf = () => mat("#3f9a4c", 0.6, 0, THREE.DoubleSide);
 
-/** Hai quả thanh long, một lớn một nhỏ. */
 function makeDragonfruit() {
   const pink = mat("#ff3d8b", 0.42);
   const tip = mat("#8fd14f", 0.55, 0, THREE.DoubleSide);
   const fruit = new THREE.Group();
   add(fruit, new THREE.SphereGeometry(0.6, 40, 28), pink, 0, 0.76, 0).scale.y = 1.24;
-  // Tai quả: gốc hồng, chóp xanh, so le theo từng vòng và cong ra ngoài
   for (let row = 0; row < 5; row++) {
     const phi = 0.55 + row * 0.5;
     const r = Math.cos(phi - Math.PI / 2) * 0.58;
@@ -50,7 +48,6 @@ function dragonfruit() {
   return g;
 }
 
-/** Ba quả măng cụt. */
 function mangosteen() {
   const g = new THREE.Group();
   const skin = mat("#7a2a78", 0.38);
@@ -112,7 +109,6 @@ function pineapple() {
   const radius = (y: number) => 0.56 * Math.sqrt(Math.max(0, 1 - ((y - 0.72) / 0.78) ** 2)) ** 0.75;
   const ball = add(body, new THREE.SphereGeometry(1, 40, 28), flesh, 0, 0.72, 0);
   ball.scale.set(0.54, 0.74, 0.54);
-  // Mắt thơm xếp so le
   for (let row = 0; row < 9; row++) {
     const y = 0.14 + row * 0.145;
     const r = radius(y);
@@ -123,7 +119,6 @@ function pineapple() {
       knob.rotation.y = Math.PI / 2 - a;
     }
   }
-  // Chùm lá
   for (let ring = 0; ring < 4; ring++)
     for (let i = 0; i < 7; i++) {
       const a = ((i + ring * 0.5) / 7) * Math.PI * 2;
@@ -141,7 +136,6 @@ function pineapple() {
   body.position.set(-0.28, 0, -0.1);
   body.rotation.z = 0.06;
   g.add(body);
-  // Hai quả cam bên cạnh
   const peel = mat("#ff8a24", 0.5);
   for (const [x, z, r] of [
     [0.6, -0.04, 0.37],
@@ -156,7 +150,6 @@ function pineapple() {
   return g;
 }
 
-/** Cho từng trái một khớp riêng ở giữa thân, để mỗi trái trôi và xoay độc lập. */
 function loosen(cluster: THREE.Group) {
   const fruits = [...cluster.children] as THREE.Group[];
   for (const fruit of fruits) {
@@ -170,7 +163,6 @@ function loosen(cluster: THREE.Group) {
   return cluster;
 }
 
-/** Trái cây trên Mặt Trăng: mỗi con trực tiếp của nhóm là một trái, cả cụm cao khoảng 1,5 tới 2 đơn vị. */
 export const makeLandmark: Record<LandmarkName, () => THREE.Group> = {
   dragonfruit: () => loosen(dragonfruit()),
   watermelon: () => loosen(watermelon()),

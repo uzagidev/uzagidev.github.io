@@ -23,15 +23,12 @@
 }
 
 body {
-  /* Bấm nhanh nhiều lần là để chơi với cảnh, không phải để bôi đen chữ */
   -webkit-user-select: none;
   user-select: none;
   margin: 0;
   min-width: 320px;
   overflow-x: hidden;
 }
-
-/* Tinh vân mờ, nằm dưới cả chữ lẫn cảnh 3D */
 body::before {
   content: "";
   position: fixed;
@@ -72,8 +69,6 @@ textarea {
   -webkit-user-select: text;
   user-select: text;
 }
-
-/* Màn hình hẹp: mỗi vế câu đi liền một khối, dài quá mới ngắt và ngắt cho hai dòng cân nhau */
 @media (max-aspect-ratio: 95/100) {
   .phrase {
     display: inline-block;

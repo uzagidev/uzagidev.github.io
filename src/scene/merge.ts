@@ -15,7 +15,6 @@ function mergeInto(parent: THREE.Object3D, meshes: Mergeable[], toParent: (m: Me
   for (const [material, group] of byMaterial) {
     if (group.length < 2) continue;
     const parts = group.map((m) => {
-      // Giữ chỉ mục để card đồ hoạ không phải tính lại đỉnh dùng chung
       const g = m.geometry.clone();
       if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
       for (const name of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(name)) g.deleteAttribute(name);
@@ -32,7 +31,6 @@ function mergeInto(parent: THREE.Object3D, meshes: Mergeable[], toParent: (m: Me
   }
 }
 
-/** Gộp mọi mesh cùng vật liệu trong một vật cứng, để mỗi vật chỉ tốn vài lệnh vẽ. */
 export function mergeRigid<T extends THREE.Object3D>(root: T): T {
   root.updateMatrixWorld(true);
   const inverse = root.matrixWorld.clone().invert();
@@ -42,7 +40,6 @@ export function mergeRigid<T extends THREE.Object3D>(root: T): T {
   return root;
 }
 
-/** Như trên nhưng giữ nguyên các khớp: chỉ gộp mesh nằm trực tiếp trong cùng một nhóm. */
 export function mergeJoints(root: THREE.Object3D) {
   const groups: THREE.Object3D[] = [];
   root.traverse((o) => o instanceof THREE.Group && groups.push(o));

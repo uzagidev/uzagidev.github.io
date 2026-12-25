@@ -1,4 +1,3 @@
-/** Lệnh cho phi thuyền đưa thư: chờ ở nút gửi, phóng đi khi gửi xong, hoặc quay về khi lỗi. */
 export type CourierOrder = { type: "hold"; from: DOMRect } | { type: "launch" } | { type: "cancel" };
 
 const EVENT = "courier";

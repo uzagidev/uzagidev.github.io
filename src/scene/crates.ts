@@ -11,7 +11,6 @@ const TINTS = ["#9a6bff", "#ff6fa8", "#ffb454", "#5fb4ff"];
 const shell = () => mat("#46368f", 0.42, 0.15);
 const dark = () => mat("#2a2540", 0.45, 0.2);
 
-/** Huy hiệu mang logo công nghệ, đọc được từ cả hai mặt. */
 function makeBadge(icon: TechIcon, trim: THREE.Material) {
   const badge = new THREE.Group();
   add(badge, new RoundedBoxGeometry(1.12, 1.12, 0.2, 4, 0.1), trim);
@@ -39,7 +38,6 @@ function makeBadge(icon: TechIcon, trim: THREE.Material) {
   return mergeRigid(badge);
 }
 
-/** Chỗ lơ lửng của từng món: tối đa ba món một hàng, nhiều hơn thì xếp hai hàng. */
 function arrange(count: number) {
   const top = count > 3 ? Math.floor(count / 2) : 0;
   return Array.from({ length: count }, (_, i) => {
@@ -53,7 +51,6 @@ function arrange(count: number) {
   });
 }
 
-/** Tia sáng hắt lên từ trong thùng. */
 function makeGlow(tint: string) {
   return new THREE.Mesh(
     new THREE.CylinderGeometry(1.5, 0.62, 2.6, 28, 1, true).translate(0, 1.3, 0),
@@ -73,12 +70,10 @@ function makeGlow(tint: string) {
 
 interface Tool {
   pivot: THREE.Group;
-  /** 0..1 khi được trỏ tới. */
   raised: number;
   whirl: number;
 }
 
-/** Thùng đồ nghề: nắp mở về phía sau, đồ bên trong bay lên. Đáy ở y = 0. */
 export class Crate {
   readonly group = new THREE.Group();
   readonly tools: Tool[];
@@ -95,7 +90,6 @@ export class Crate {
     this.strip = new THREE.MeshBasicMaterial({ color: tint });
     const box = new THREE.Group();
     const trim = mat(tint, 0.45);
-    // Bốn vách và đáy để khi mở nắp thấy được bên trong
     add(box, new RoundedBoxGeometry(1.9, 0.12, 1.3, 2, 0.05), dark(), 0, 0.08, 0);
     for (const s of [-1, 1]) {
       add(box, new RoundedBoxGeometry(1.9, 0.86, 0.12, 2, 0.05), shell(), 0, 0.46, s * 0.59);
@@ -125,15 +119,10 @@ export class Crate {
     });
   }
 
-  /**
-   * @param wanted 1 khi xe đã dừng bên cạnh
-   * @param focus món đang được trỏ tới, -1 nếu không có
-   */
   update(wanted: number, focus: number, dt: number, clock: number, still: boolean, instant: boolean) {
     this.open = instant ? wanted : damp(this.open, wanted, 3.2, dt);
     if (Math.abs(this.open - wanted) < 0.001) this.open = wanted;
     const { open } = this;
-    // Nắp bật quá đà một chút rồi mới đứng yên
     const swing = smoothstep(open, 0, 0.55);
     this.lid.rotation.x = -(swing + Math.sin(swing * Math.PI) * 0.12) * 1.95;
     this.glow.visible = open > 0.01;

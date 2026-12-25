@@ -28,21 +28,26 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 
 ## Cấu trúc
 
-| File | Vai trò |
-| --- | --- |
-| `src/scene/engine.ts` | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ |
-| `src/scene/moonprops.ts` | Trái cây lơ lửng quanh Mặt Trăng |
-| `src/scene/nametag.ts` | Nhãn tên hiện khi bấm vào các tàu thật (chữ ở `names` trong `content.ts`) |
-| `src/scene/spacecraft.ts` | ISS, Hubble, Sputnik, James Webb, Juno, Voyager |
-| `src/scene/ship.ts`, `astronaut.ts`, `props.ts` | Mô hình tàu, phi hành gia, đồ vật |
-| `src/scene/planet.ts` | Hành tinh, bề mặt được vẽ sẵn vào texture |
-| `src/scene/rover.ts`, `crates.ts` | Xe tự hành và các thùng đồ nghề trên Sao Hoả |
-| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts` | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục) |
-| `index.html`, `src/intro.ts` | Màn mở đầu logo tự vẽ |
-| `public/textures/` | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
-| `src/techIcons.ts` | Logo công nghệ, lấy từ Simple Icons (CC0) |
-| `src/useLanguage.ts` | Tự chọn ngôn ngữ theo múi giờ |
-| `src/logo.ts`, `public/images/logo.svg` | Logo |
+| File                                                         | Vai trò                                                                                      |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `src/scene/engine.ts`                                        | Camera, hành trình theo vị trí cuộn, vòng lặp vẽ                                             |
+| `src/scene/stations.ts`                                      | Các điểm dừng và đường bay của camera                                                        |
+| `src/scene/orchard.ts`, `yard.ts`, `floaters.ts`, `fleet.ts` | Cụm trái cây, bãi thùng đồ, đồ vật màn đầu, đội tàu thật                                     |
+| `src/scene/sharpness.ts`, `gpuFence.ts`                      | Tự giảm độ nét khi máy chậm, chờ card đồ hoạ rảnh                                            |
+| `src/scene/moonprops.ts`                                     | Trái cây lơ lửng quanh Mặt Trăng                                                             |
+| `src/scene/nametag.ts`                                       | Nhãn tên hiện khi bấm vào các tàu thật (chữ ở `names` trong `content.ts`)                    |
+| `src/scene/spacecraft.ts`                                    | ISS, Hubble, Sputnik, James Webb, Juno, Voyager                                              |
+| `src/scene/ship.ts`, `astronaut.ts`, `props.ts`              | Mô hình tàu, phi hành gia, đồ vật                                                            |
+| `src/scene/planet.ts`                                        | Hành tinh, bề mặt được vẽ sẵn vào texture                                                    |
+| `src/scene/rover.ts`, `crates.ts`                            | Xe tự hành và các thùng đồ nghề trên Sao Hoả                                                 |
+| `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục)                       |
+| `index.html`, `src/intro.ts`                                 | Màn mở đầu logo tự vẽ                                                                        |
+| `public/textures/`                                           | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
+| `src/techIcons.ts`                                           | Logo công nghệ, lấy từ Simple Icons (CC0)                                                    |
+| `src/useLanguage.ts`                                         | Tự chọn ngôn ngữ theo múi giờ                                                                |
+| `src/logoPaths.ts`, `public/images/logo.svg`                 | Logo                                                                                         |
+
+`yarn lint` kiểm lỗi, `yarn format` định dạng code. Trang bản build có chính sách CSP trong `vite.config.ts`: muốn gọi thêm dịch vụ hay ảnh từ tên miền khác thì khai báo ở đó.
 
 Đẩy lên `main` thì GitHub Actions tự build và deploy.
 

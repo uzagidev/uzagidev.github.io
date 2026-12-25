@@ -4,7 +4,6 @@ import { makeFlameMaterial } from "./flame";
 import { mergeJoints } from "./merge";
 import { add, canvasTexture, drawLogo, mat, vietnamFlag } from "./props";
 
-/** Góc khớp: [vai x, vai z, khuỷu x] và [hông x, hông z, gối x], trái rồi phải. */
 interface Pose {
   armL: number[];
   armR: number[];
@@ -44,11 +43,10 @@ const POSES = {
   },
 } satisfies Record<string, Pose>;
 
-export type PoseName = keyof typeof POSES;
+type PoseName = keyof typeof POSES;
 
 export class Astronaut {
   readonly group = new THREE.Group();
-  /** Khoảng cách từ tâm nhân vật tới đế giày khi đứng thẳng. */
   static readonly FOOT = 1.44;
   private readonly limbs: Record<"armL" | "armR" | "legL" | "legR", [THREE.Group, THREE.Group]>;
   private readonly head = new THREE.Group();
@@ -65,19 +63,16 @@ export class Astronaut {
     body.scale.setScalar(0.85);
     this.group.add(body);
 
-    // Thân
     add(body, new RoundedBoxGeometry(0.98, 1.0, 0.66, 6, 0.24), suit, 0, 0.1, 0);
     add(body, new RoundedBoxGeometry(0.86, 0.36, 0.6, 5, 0.17), suit, 0, -0.4, 0);
     const belt = add(body, new THREE.TorusGeometry(0.4, 0.05, 10, 40), violet, 0, -0.27, 0);
     belt.rotation.x = Math.PI / 2;
     belt.scale.set(1.09, 0.78, 1);
-    // Bảng điều khiển trước ngực
     add(body, new RoundedBoxGeometry(0.52, 0.34, 0.14, 4, 0.05), metal, 0, 0, 0.35);
     add(body, new RoundedBoxGeometry(0.22, 0.17, 0.04, 2, 0.015), dark, -0.1, 0.02, 0.42);
     ["#ff7a59", "#ffb454", "#5cf0d2"].forEach((c, i) =>
       add(body, new THREE.SphereGeometry(0.032, 12, 8), new THREE.MeshBasicMaterial({ color: c }), 0.13, 0.1 - i * 0.085, 0.425),
     );
-    // Cờ Việt Nam trên ngực trái
     add(body, new RoundedBoxGeometry(0.3, 0.21, 0.05, 2, 0.02), suit, 0.2, 0.305, 0.32);
     add(
       body,
@@ -88,7 +83,6 @@ export class Astronaut {
       0.347,
     );
 
-    // Balo phản lực, mặt sau in logo
     add(body, new RoundedBoxGeometry(0.84, 1.0, 0.36, 5, 0.12), metal, 0, 0.16, -0.46);
     const badge = canvasTexture(256, 256, (ctx) => {
       ctx.fillStyle = "#170c38";
@@ -116,7 +110,6 @@ export class Astronaut {
       this.flames.push(flame);
     }
 
-    // Mũ
     this.head.position.set(0, 0.68, 0);
     const collar = add(this.head, new THREE.TorusGeometry(0.33, 0.07, 12, 40), metal);
     collar.rotation.x = Math.PI / 2;
@@ -135,7 +128,6 @@ export class Astronaut {
     for (const s of [-1, 1]) {
       const cap = add(this.head, new THREE.CylinderGeometry(0.15, 0.15, 0.1, 24), violet, s * 0.53, 0.42, 0);
       cap.rotation.z = Math.PI / 2;
-      // Cặp ăng-ten "tai thỏ"
       const ear = new THREE.Group();
       ear.position.set(s * 0.2, 0.86, -0.06);
       ear.rotation.z = -s * 0.2;
@@ -147,7 +139,6 @@ export class Astronaut {
     }
     body.add(this.head);
 
-    // Tay chân
     const limb = (x: number, y: number, r: number, upper: number, lower: number, foot: boolean) => {
       const root = new THREE.Group();
       root.position.set(x, y, 0);
@@ -186,7 +177,6 @@ export class Astronaut {
     });
   }
 
-  /** Trộn các tư thế theo trọng số (tổng bằng 1) và thêm nhịp cử động nhẹ; look là góc quay đầu (ngang, dọc). */
   update(weights: Record<PoseName, number>, time: number, motion: number, look: THREE.Vector2) {
     const names = Object.keys(POSES) as PoseName[];
     const mix = (pick: (p: Pose) => number) => names.reduce((sum, n) => sum + pick(POSES[n]) * weights[n], 0);
