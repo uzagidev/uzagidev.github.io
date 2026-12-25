@@ -32,6 +32,13 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
 2. Dán key vào `FORM_KEY` trong `src/content.ts`. Key này được phép công khai.
 
+## Đếm lượt xem
+
+1. Đăng nhập https://dash.cloudflare.com, vào **Web Analytics**, bấm **Add a site** rồi nhập `uzagidev.github.io`.
+2. Trong đoạn mã họ đưa, chép chuỗi nằm sau chữ `token` và dán vào `ANALYTICS_TOKEN` trong `src/content.ts`. Token này được phép công khai.
+
+Số liệu xem trong trang Web Analytics của Cloudflare. Chưa dán token thì trang không tải gì từ Cloudflare.
+
 ## Cấu trúc
 
 | File                                                         | Vai trò                                                                                      |
