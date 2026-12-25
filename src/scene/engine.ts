@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { landmarks } from "../content";
 import { introDone } from "../intro";
 import { toolFocus } from "../toolFocus";
-import { Astronaut } from "./astronaut";
+import { Astronaut } from "./character/astronaut";
 import { makeDish } from "./dish";
 import { buildEnvironment } from "./environment";
 import { launchFleet } from "./fleet";
@@ -16,6 +16,7 @@ import { Meteors } from "./meteors";
 import { NameTag } from "./nametag";
 import { plantOrchard } from "./orchard";
 import { breathe, nextFrame } from "./pace";
+import { RIM_LIGHT } from "./palette";
 import { makePlanet, makeRing, SUN } from "./planet";
 import { pickQuality } from "./quality";
 import { Sharpness } from "./sharpness";
@@ -76,9 +77,10 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(quality.shadow);
   Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 24 });
-  sun.shadow.bias = -0.0008;
-  sun.shadow.normalBias = 0.02;
-  const rim = new THREE.DirectionalLight("#7a4dff", 3.4);
+  sun.shadow.bias = -0.0012;
+  sun.shadow.normalBias = 0.035;
+  sun.shadow.radius = 2;
+  const rim = new THREE.DirectionalLight(RIM_LIGHT, 1.7);
   scene.add(sun, sun.target, rim, rim.target);
 
   const stars = makeStars(quality.stars, dpr);
@@ -130,7 +132,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const fleet = await launchFleet(scene);
 
   await breathe();
-  const astronaut = new Astronaut();
+  const astronaut = await Astronaut.make();
   await breathe();
   const ship = new Ship();
   await breathe();
@@ -173,9 +175,9 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     place(footShadow, portrait ? -0.75 : -0.5, 0);
     place(shipShadow, ...(portrait ? LANDING_PORTRAIT : LANDING_WIDE).toArray());
     shipShadow.scale.setScalar(shipScale(portrait));
-    const form = document.querySelector(".contact-form #form-status");
+    const form = document.querySelector(".contact-form");
     const landing = form?.closest("section");
-    formBottom = form && landing ? form.getBoundingClientRect().top - landing.getBoundingClientRect().top : 0;
+    formBottom = form && landing ? form.getBoundingClientRect().bottom - landing.getBoundingClientRect().top : 0;
     const middles = (selector: string) =>
       [...document.querySelectorAll<HTMLElement>(selector)].map((el) => top(el) + el.offsetHeight / 2);
     marks = middles("[data-project]");
@@ -377,7 +379,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const half = Math.tan(THREE.MathUtils.degToRad(20 + fly * 7 + rush * 6));
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(portrait ? half / Math.min(1, camera.aspect * 1.25) : half));
     const across = portrait ? 0 : lerp(a.shift, b.shift, ease) * (1 - fly);
-    const drop = clamp((formBottom + 2) / height - 0.5, 0, 0.2);
+    const drop = clamp((formBottom + 12) / height - 0.5, 0, 0.2);
     const lift = (n: number) => (n === stations.length - 1 ? -drop : liftAt(n, portrait));
     const upward = lerp(lift(i), lift(i + 1), ease);
     camera.setViewOffset(width, height, -across * width, upward * height, width, height);
@@ -443,9 +445,10 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const jump = boarding ? 0 : Math.sin(clamp(since / 0.9, 0, 1) * Math.PI);
     astronaut.group.position.y += jump * 0.4;
     screen.copy(astronaut.group.position).project(camera);
-    const watching = motion && outside && Math.abs(pointer.x) <= 1 ? 1 : 0;
-    gaze.x = damp(gaze.x, watching * clamp((pointer.x - screen.x) * camera.aspect * 0.75, -0.75, 0.75), 6, dt);
-    gaze.y = damp(gaze.y, watching * clamp((pointer.y - screen.y - 0.2) * 0.6, -0.4, 0.4), 6, dt);
+    const aim = mailShip.leaving ? probe.copy(mailShip.object.position).project(camera) : pointer;
+    gaze.set(0, 0);
+    if (motion && outside && Math.abs(aim.x) <= 1)
+      gaze.set(clamp((aim.x - screen.x) * camera.aspect * 0.75, -0.75, 0.75), clamp((aim.y - screen.y - 0.2) * 0.6, -0.4, 0.4));
     if (boarding)
       qb.setFromEuler(
         euler.set(
@@ -467,9 +470,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
         float: boarding ? (1 - leap - sit) * (1 - greet) : 0,
         wave: (1 - leap - sit) * (boarding ? greet : 1),
       },
-      clock,
-      motion,
-      gaze,
+      { clock, dt, motion, look: gaze, cheer: greet > 0 || mailShip.leaving || (motion > 0 && astronautAt(pointer)) },
     );
     footShadow.material.uniforms.uA.value = landing ? smoothstep(k, 0.92, 0.98) * (1 - jump * 0.7) : 0;
     shipShadow.material.uniforms.uA.value = touchdown;
@@ -590,6 +591,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     document.body.style.cursor = "";
     hologram.dispose();
     scene.traverse((o) => {
+      if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose();
       if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
         o.geometry.dispose();
         for (const m of [o.material].flat() as THREE.Material[]) {

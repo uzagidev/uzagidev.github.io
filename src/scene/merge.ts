@@ -9,6 +9,14 @@ const canMerge = (o: THREE.Object3D): o is Mergeable =>
   !(o.material instanceof THREE.ShaderMaterial) &&
   !o.userData.keep;
 
+function turnFacesOver(index: THREE.BufferAttribute) {
+  for (let i = 0; i < index.count; i += 3) {
+    const corner = index.getX(i);
+    index.setX(i, index.getX(i + 1));
+    index.setX(i + 1, corner);
+  }
+}
+
 function mergeInto(parent: THREE.Object3D, meshes: Mergeable[], toParent: (m: Mergeable) => THREE.Matrix4) {
   const byMaterial = new Map<THREE.Material, Mergeable[]>();
   for (const m of meshes) byMaterial.set(m.material, [...(byMaterial.get(m.material) ?? []), m]);
@@ -19,7 +27,9 @@ function mergeInto(parent: THREE.Object3D, meshes: Mergeable[], toParent: (m: Me
       if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
       for (const name of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(name)) g.deleteAttribute(name);
       g.clearGroups();
-      return g.applyMatrix4(toParent(m));
+      const matrix = toParent(m);
+      if (matrix.determinant() < 0) turnFacesOver(g.index!);
+      return g.applyMatrix4(matrix);
     });
     const merged = new THREE.Mesh(mergeGeometries(parts), material);
     parts.forEach((g) => g.dispose());

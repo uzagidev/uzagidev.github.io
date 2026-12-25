@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { makeFlameMaterial } from "./flame";
 import { mergeJoints } from "./merge";
+import { NIGHT, VIOLET } from "./palette";
 import { add, canvasTexture, drawLogo, mat } from "./props";
 
 export class Ship {
@@ -16,7 +17,7 @@ export class Ship {
 
   constructor() {
     const hull = mat("#efeae3", 0.42, 0.1);
-    const violet = mat("#7f3dff", 0.4, 0.1, THREE.DoubleSide);
+    const violet = mat(VIOLET, 0.4, 0.1);
     const metal = mat("#cfcadb", 0.28, 0.85);
     const dark = mat("#1d1730", 0.55);
     const g = this.group;
@@ -48,7 +49,7 @@ export class Ship {
     stripe(1.52, 0.72, 0.045, violet);
     stripe(-1.95, 0.64, 0.06, metal);
     const badge = canvasTexture(256, 256, (ctx) => {
-      ctx.fillStyle = "#170c38";
+      ctx.fillStyle = NIGHT;
       ctx.fillRect(0, 0, 256, 256);
       drawLogo(ctx, 128, 128, 200);
     });

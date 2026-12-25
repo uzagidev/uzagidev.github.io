@@ -141,9 +141,6 @@ function App() {
             <h2>
               <Phrases>{t.contact.title}</Phrases>
             </h2>
-            <p>
-              <Phrases>{t.contact.text}</Phrases>
-            </p>
             <ContactForm t={t.contact} />
           </div>
         </section>

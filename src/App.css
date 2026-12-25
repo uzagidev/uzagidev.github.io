@@ -25,10 +25,10 @@ main {
   max-width: calc(100vw - 20px);
   padding: 0.5rem 0.9rem;
   border-radius: 0.3rem;
-  background: rgb(18 9 44 / 0.92);
+  background: color-mix(in srgb, var(--night) 94%, transparent);
   box-shadow:
-    inset 0 0 0 1px rgb(169 115 255 / 0.75),
-    0 0 1.4rem rgb(127 61 255 / 0.45);
+    inset 0 0 0 1px color-mix(in srgb, var(--violet) 75%, transparent),
+    0 0 1.4rem color-mix(in srgb, var(--violet) 35%, transparent);
   color: var(--suit);
   line-height: 1.35;
   text-align: center;
@@ -80,8 +80,8 @@ main {
   overflow: visible;
 }
 .tube.violet {
-  stroke: #a066ff;
-  filter: drop-shadow(0 0 2px #8b46ff) drop-shadow(0 0 7px #7f3dff);
+  stroke: var(--violet);
+  filter: drop-shadow(0 0 2px var(--violet)) drop-shadow(0 0 7px var(--violet-dim));
 }
 
 .tube.gold {
@@ -94,7 +94,7 @@ main {
 }
 
 .tube path + path {
-  stroke: #fbf6ff;
+  stroke: #fdfbff;
   stroke-width: 1.8;
 }
 
@@ -185,7 +185,8 @@ main {
   letter-spacing: -0.03em;
 }
 
-.stop h2 + p {
+.stop h2 + p,
+.stop h2 + .notice {
   margin-top: 1.6rem;
 }
 
@@ -246,8 +247,8 @@ main {
 .tech li {
   --cut: 7px;
   padding: 0.2rem 0.85rem;
-  background: rgb(127 61 255 / 0.32);
-  color: #d9ccff;
+  background: color-mix(in srgb, var(--violet) 24%, transparent);
+  color: var(--violet-pale);
   font-size: 0.9rem;
 }
 .card a {
@@ -267,7 +268,7 @@ main {
   background: #ffd08c;
 }
 .tools article:nth-of-type(1) {
-  --kit: #b08bff;
+  --kit: var(--violet);
 }
 
 .tools article:nth-of-type(2) {
@@ -300,7 +301,11 @@ main {
   align-items: center;
   gap: 0.8rem;
   padding: 0.5rem 1rem;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--kit) 24%, transparent), rgb(127 61 255 / 0.16));
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--kit) 24%, transparent),
+    color-mix(in srgb, var(--violet) 13%, transparent)
+  );
   color: var(--suit);
   font-size: 1rem;
   transition: background 0.2s;
@@ -314,7 +319,7 @@ main {
 
 .kit li:hover,
 .kit li.is-lit {
-  background: linear-gradient(100deg, var(--kit), color-mix(in srgb, var(--kit) 70%, #7f3dff));
+  background: linear-gradient(100deg, var(--kit), color-mix(in srgb, var(--kit) 70%, var(--violet)));
   color: #1a0b33;
 }
 
@@ -333,7 +338,7 @@ main {
 }
 
 .tools .panel {
-  background: linear-gradient(115deg, var(--kit), #6a35d8 40%, #6a35d8 62%, var(--kit));
+  background: linear-gradient(115deg, var(--kit), var(--violet-dim) 40%, var(--violet-dim) 62%, var(--kit));
 }
 
 .landing {
@@ -379,9 +384,9 @@ main {
 .console {
   --cut: 20px;
   --line: 1.5px;
-  --lamp: #a678ff;
+  --lamp: var(--violet);
   position: relative;
-  filter: drop-shadow(0 0 9px rgb(127 61 255 / 0.6));
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--violet) 42%, transparent));
 }
 
 .console[data-status="sending"] {
@@ -401,7 +406,7 @@ main {
   position: absolute;
   width: 26px;
   height: 26px;
-  border: solid #b892ff;
+  border: solid var(--violet-pale);
   pointer-events: none;
 }
 
@@ -429,14 +434,14 @@ main {
 
 .panel {
   padding: var(--line);
-  background: linear-gradient(115deg, #b892ff, #6a35d8 38%, #6a35d8 62%, #b892ff);
+  background: linear-gradient(115deg, var(--violet-pale), var(--violet-dim) 38%, var(--violet-dim) 62%, var(--violet-pale));
 }
 
 .screen {
   position: relative;
   background:
-    radial-gradient(circle, rgb(166 120 255 / 0.2) 0.8px, transparent 1.1px) 0 0 / 14px 14px,
-    linear-gradient(160deg, #170d38, #090519 60%);
+    radial-gradient(circle, color-mix(in srgb, var(--violet) 17%, transparent) 0.8px, transparent 1.1px) 0 0 / 14px 14px,
+    linear-gradient(160deg, var(--night), #0c0918 60%);
 }
 
 .signal {
@@ -468,7 +473,7 @@ main {
 }
 
 .field + .field {
-  border-top: 1px solid rgb(166 120 255 / 0.5);
+  border-top: 1px solid color-mix(in srgb, var(--violet) 45%, transparent);
 }
 .field::before {
   content: "";
@@ -497,7 +502,7 @@ main {
 
 .field label {
   display: block;
-  color: #c6abff;
+  color: var(--violet-pale);
   font-family: var(--display);
   font-size: 0.72rem;
   font-weight: 500;
@@ -528,7 +533,7 @@ main {
 }
 
 .field ::placeholder {
-  color: #9a90b8;
+  color: #a49bc0;
   opacity: 1;
 }
 .field button {
@@ -584,23 +589,37 @@ main {
   }
 }
 
+.notice {
+  display: grid;
+}
+
+.notice p {
+  grid-area: 1 / 1;
+}
+
+.notice .lead {
+  transition: opacity 0.3s;
+}
+
+.notice:not([data-status="idle"], [data-status="sending"]) .lead {
+  opacity: 0;
+}
+
 #form-status {
-  min-height: 1.65em;
   max-width: none;
-  margin: 0.6rem 0 0;
-  padding-left: 1.4rem;
-  font-size: 0.95rem;
+  margin-top: 0;
   color: #ffb3a1;
 }
 
-#form-status[data-status="sent"] {
+[data-status="sent"] #form-status {
   color: #7fe8cf;
 }
+
 .lang {
   --cut: 8px;
   padding: 1.5px;
   border: 0;
-  background: linear-gradient(115deg, #b892ff, #7f3dff);
+  background: linear-gradient(115deg, var(--violet-pale), var(--violet-dim));
   color: var(--suit);
   font-family: var(--display);
   font-size: 0.78rem;
@@ -611,11 +630,11 @@ main {
 .lang span {
   display: block;
   padding: 0.35rem 0.85rem;
-  background: #1d1045;
+  background: #251f45;
 }
 
 .lang:hover span {
-  background: #4a22a0;
+  background: #4d4287;
 }
 
 .lang:focus-visible {
@@ -656,7 +675,7 @@ main {
 }
 
 .route-done {
-  stroke: #a678ff;
+  stroke: var(--violet);
   stroke-width: 2;
 }
 
@@ -825,17 +844,21 @@ main {
     height: 34px;
   }
 }
-#form-status:not(:empty) {
-  padding-block: 0.3rem;
-  background: rgb(6 4 18 / 0.88);
-}
 @media (prefers-reduced-motion: no-preference) {
-  #form-status[data-status="sent"] {
+  [data-status="sent"] #form-status {
     animation: appear 0.35s 2.6s backwards;
   }
 
-  #form-status[data-status="failed"] {
+  [data-status="sent"] .lead {
+    transition-delay: 2.3s;
+  }
+
+  [data-status="failed"] #form-status {
     animation: appear 0.35s 1.3s backwards;
+  }
+
+  [data-status="failed"] .lead {
+    transition-delay: 1s;
   }
 }
 html {

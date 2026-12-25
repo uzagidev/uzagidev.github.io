@@ -46,7 +46,7 @@ export class Meteors {
         fragmentShader: `varying vec2 vC; varying float vA,vTint;
           void main(){ float across=1.-abs(vC.y*2.-1.); float tail=pow(1.-vC.x,2.2);
             float a=pow(across,1.5)*tail*vA*smoothstep(0.,.012,vC.x);
-            vec3 c=mix(mix(vec3(.62,.45,1.),vec3(1.,.72,.42),step(.6,vTint)),vec3(1.),pow(1.-vC.x,8.));
+            vec3 c=mix(mix(vec3(.72,.62,1.),vec3(1.,.72,.42),step(.6,vTint)),vec3(1.),pow(1.-vC.x,8.));
             gl_FragColor=vec4(c*a*1.9,a); }`,
       }),
     );

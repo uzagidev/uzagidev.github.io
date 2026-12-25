@@ -12,7 +12,6 @@ function solar(color = "#ffffff") {
   cells ??= new THREE.MeshStandardMaterial({
     roughness: 0.35,
     metalness: 0.25,
-    side: THREE.DoubleSide,
     map: canvasTexture(256, 128, (ctx) => {
       ctx.fillStyle = "#c9b8ff";
       ctx.fillRect(0, 0, 256, 128);

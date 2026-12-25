@@ -105,7 +105,7 @@ const vi = {
     sent: "Đã gửi. Mình sẽ viết cho~bạn~sớm.",
     invalid: "Email chưa đúng dạng. Ví dụ: ban@example.com",
     failed: "Chưa gửi được. Kiểm~tra kết~nối~mạng rồi bấm Gửi~lại.",
-    unavailable: "Form chưa được kết nối nên nội~dung chưa gửi~đi. Bạn quay~lại sau~nhé.",
+    unavailable: "Chưa gửi được vì form chưa kết~nối. Bạn quay~lại sau~nhé.",
   },
 };
 
@@ -160,7 +160,7 @@ const en: Content = {
     sent: "Sent. I’ll write to you soon.",
     invalid: "That email doesn’t look right. Example: you@example.com",
     failed: "It didn’t send. Check your connection, then press Send again.",
-    unavailable: "This form isn’t connected yet, so nothing was sent. Please come back later.",
+    unavailable: "Not sent: this form isn’t connected~yet. Please come back later.",
   },
 };
 

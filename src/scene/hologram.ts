@@ -1,16 +1,17 @@
 import * as THREE from "three";
 import { content } from "../content";
+import { VIOLET } from "./palette";
 import { canvasTexture } from "./props";
 
 const W = 1024;
 const H = 640;
-const HUES = ["#8b5cff", "#ff9f5c", "#4fd8c4", "#6fa8ff"];
+const HUES = [VIOLET, "#ff9f5c", "#4fd8c4", "#6fa8ff"];
 
 function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   const hue = HUES[index % HUES.length];
   const back = ctx.createLinearGradient(0, 0, W, H);
-  back.addColorStop(0, "#241650");
-  back.addColorStop(1, "#0d0826");
+  back.addColorStop(0, "#2c2552");
+  back.addColorStop(1, "#110d26");
   ctx.fillStyle = back;
   ctx.fillRect(0, 0, W, H);
   const box = (x: number, y: number, w: number, h: number, color: string, alpha = 1) => {
@@ -96,9 +97,9 @@ export class Hologram {
             vec3 c=texture2D(uMap,vec2(vUv.x+jitter,vUv.y)).rgb;
             float scan=.88+.12*sin(vUv.y*640.*.9);
             float sweep=smoothstep(.06,0.,abs(fract(uTime*.14)-1.+vUv.y))*.12;
-            c=mix(c,vec3(.36,.22,1.)*dot(c,vec3(.3,.6,.1))*1.6,.07)*scan+vec3(.006,.003,.022)+sweep*vec3(.6,.5,1.);
+            c=mix(c,vec3(.52,.44,1.)*dot(c,vec3(.3,.6,.1))*1.6,.07)*scan+vec3(.006,.003,.022)+sweep*vec3(.6,.5,1.);
             float edge=smoothstep(.13,.07,d); float glow=exp(-d*2.4)*.35;
-            c=mix(c+glow*vec3(.4,.2,1.),vec3(.6,.38,1.)*1.25,edge);
+            c=mix(c+glow*vec3(.5,.4,1.),vec3(.74,.65,1.)*1.2,edge);
             gl_FragColor=vec4(c,(.965+.035*edge)*smoothstep(0.,.25,uPower));
             #include <colorspace_fragment>
           }`,
@@ -121,7 +122,7 @@ export class Hologram {
         vertexShader:
           "attribute float along; varying float vA; void main(){ vA=along; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader:
-          "uniform float uPower; varying float vA; void main(){ float a=mix(.45,.07,sqrt(vA))*uPower; gl_FragColor=vec4(vec3(.55,.36,1.)*a,a); }",
+          "uniform float uPower; varying float vA; void main(){ float a=mix(.45,.07,sqrt(vA))*uPower; gl_FragColor=vec4(vec3(.68,.58,1.)*a,a); }",
       }),
     );
     this.beam.frustumCulled = false;
