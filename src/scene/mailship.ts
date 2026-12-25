@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { onCourierOrder, type CourierOrder } from "../courier";
+import { VIOLET } from "./palette";
 import { add, mat } from "./props";
 import { Ship } from "./ship";
 
@@ -33,7 +34,7 @@ export class MailShip {
     const letter = new THREE.Group();
     add(letter, new THREE.BoxGeometry(0.86, 0.58, 0.05), mat("#fffaf0", 0.7));
     for (const s of [-1, 1]) {
-      const fold = add(letter, new THREE.BoxGeometry(0.52, 0.035, 0.02), mat("#7f3dff", 0.5), s * 0.21, 0.13, 0.035);
+      const fold = add(letter, new THREE.BoxGeometry(0.52, 0.035, 0.02), mat(VIOLET, 0.5), s * 0.21, 0.13, 0.035);
       fold.rotation.z = s * 0.55;
     }
     letter.position.set(0, 1.2, 0.3);
@@ -45,6 +46,10 @@ export class MailShip {
 
   get object() {
     return this.ship.group;
+  }
+
+  get leaving() {
+    return this.phase === "launch";
   }
 
   private receive(order: CourierOrder) {

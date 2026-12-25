@@ -57,42 +57,49 @@ export default function ContactForm({ t }: { t: Content["contact"] }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={submit} noValidate>
-      <Panel status={status} lamps={3}>
-        <div className="field">
-          <label htmlFor="email">{t.label}</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            maxLength={254}
-            autoComplete="email"
-            required
-            placeholder={t.placeholder}
-            aria-invalid={status === "invalid"}
-            aria-describedby="form-status"
-            onChange={clearStatus}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="message">{t.messageLabel}</label>
-          <textarea
-            id="message"
-            name="message"
-            rows={2}
-            maxLength={2000}
-            placeholder={t.messagePlaceholder}
-            onChange={clearStatus}
-          />
-          <button type="submit" disabled={status === "sending"}>
-            {status === "sending" ? t.sending : t.send}
-          </button>
-        </div>
-      </Panel>
-      <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" hidden />
-      <p id="form-status" role="status" data-status={status}>
-        {status !== "idle" && status !== "sending" && <Phrases>{t[status]}</Phrases>}
-      </p>
-    </form>
+    <>
+      <div className="notice" data-status={status}>
+        <p className="lead">
+          <Phrases>{t.text}</Phrases>
+        </p>
+        <p id="form-status" role="status">
+          {status !== "idle" && status !== "sending" && <Phrases>{t[status]}</Phrases>}
+        </p>
+      </div>
+      <form className="contact-form" onSubmit={submit} noValidate>
+        <Panel status={status} lamps={3}>
+          <div className="field">
+            <label htmlFor="email">{t.label}</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              maxLength={254}
+              autoComplete="email"
+              required
+              placeholder={t.placeholder}
+              aria-invalid={status === "invalid"}
+              aria-describedby="form-status"
+              onChange={clearStatus}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="message">{t.messageLabel}</label>
+            <textarea
+              id="message"
+              name="message"
+              rows={2}
+              maxLength={2000}
+              placeholder={t.messagePlaceholder}
+              onChange={clearStatus}
+            />
+            <button type="submit" disabled={status === "sending"}>
+              {status === "sending" ? t.sending : t.send}
+            </button>
+          </div>
+        </Panel>
+        <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" hidden />
+      </form>
+    </>
   );
 }

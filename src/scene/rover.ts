@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeJoints } from "./merge";
-import { add, canvasTexture, drawLogo, mat, tube } from "./props";
+import { NIGHT, VIOLET } from "./palette";
+import { add, canvasTexture, drawLogo, mat, tintedInstances, tube } from "./props";
 
 const { damp, clamp } = THREE.MathUtils;
 const WHEEL = 0.36;
@@ -21,7 +22,7 @@ export class Rover {
 
   constructor(private readonly ground: number) {
     const suit = mat("#f1ebe2", 0.5);
-    const violet = mat("#7a3cf0", 0.45, 0.1);
+    const violet = mat(VIOLET, 0.45, 0.1);
     const dark = mat("#2a2540", 0.45, 0.2);
     const metal = mat("#b9b4cc", 0.35, 0.6);
     const gold = mat("#ffb454", 0.35, 0.15);
@@ -37,9 +38,9 @@ export class Rover {
       lamp.rotation.z = Math.PI / 2;
     }
     const cells = canvasTexture(256, 160, (ctx) => {
-      ctx.fillStyle = "#1b1350";
+      ctx.fillStyle = "#2a2458";
       ctx.fillRect(0, 0, 256, 160);
-      ctx.strokeStyle = "#7d6bff";
+      ctx.strokeStyle = "#a99bff";
       ctx.lineWidth = 3;
       for (let x = 0; x <= 256; x += 32) ctx.strokeRect(x, -4, 0.1, 170);
       for (let y = 0; y <= 160; y += 40) ctx.strokeRect(-4, y, 264, 0.1);
@@ -60,7 +61,7 @@ export class Rover {
     tube(body, [-0.55, 1.35, 0], [-0.55, 1.62, 0], 0.07, metal);
     body.add(wing);
     const badge = canvasTexture(128, 128, (ctx) => {
-      ctx.fillStyle = "#1a1238";
+      ctx.fillStyle = NIGHT;
       ctx.beginPath();
       ctx.arc(64, 64, 62, 0, Math.PI * 2);
       ctx.fill();
@@ -103,8 +104,8 @@ export class Rover {
     tire.scale(1, 1, 1.25);
     const hub = new THREE.CylinderGeometry(0.2, 0.2, 0.2, 6);
     hub.rotateX(Math.PI / 2);
-    this.tires = new THREE.InstancedMesh(tire, dark, 6);
-    this.hubs = new THREE.InstancedMesh(hub, gold, 6);
+    this.tires = tintedInstances(tire, Array(6).fill("#2a2540"), 0.45, 0.2);
+    this.hubs = tintedInstances(hub, Array(6).fill("#ffb454"), 0.35, 0.15);
     for (const m of [this.tires, this.hubs]) m.frustumCulled = false;
     this.group.add(this.tires, this.hubs);
 

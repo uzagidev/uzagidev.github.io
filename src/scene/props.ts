@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LOGO_HEAD, LOGO_VISOR } from "../logoPaths";
 import { mergeRigid } from "./merge";
+import { LILAC, NIGHT, VIOLET } from "./palette";
 
 const materials = new Map<string, THREE.MeshStandardMaterial>();
 
@@ -16,6 +17,13 @@ export function add(parent: THREE.Object3D, geometry: THREE.BufferGeometry, mate
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
   parent.add(mesh);
+  return mesh;
+}
+
+export function tintedInstances(geometry: THREE.BufferGeometry, colors: string[], roughness: number, metalness = 0) {
+  const mesh = new THREE.InstancedMesh(geometry, mat("#ffffff", roughness, metalness), colors.length);
+  const tint = new THREE.Color();
+  colors.forEach((color, i) => mesh.setColorAt(i, tint.set(color)));
   return mesh;
 }
 
@@ -39,28 +47,13 @@ export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingC
   return texture;
 }
 
-export function vietnamFlag() {
-  return canvasTexture(384, 256, (ctx) => {
-    ctx.fillStyle = "#da251d";
-    ctx.fillRect(0, 0, 384, 256);
-    ctx.fillStyle = "#ffff00";
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const angle = (i * Math.PI) / 5 - Math.PI / 2;
-      const radius = (384 / 5) * (i % 2 ? 0.382 : 1);
-      ctx.lineTo(192 + Math.cos(angle) * radius, 128 + Math.sin(angle) * radius);
-    }
-    ctx.fill();
-  });
-}
-
 export function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 64, size / 64);
   ctx.lineCap = ctx.lineJoin = "round";
   for (const [path, glow, tube, core] of [
-    [LOGO_HEAD, "#8b46ff", "#a973ff", "#fbf6ff"],
+    [LOGO_HEAD, "#9f86ff", LILAC, "#fdfbff"],
     [LOGO_VISOR, "#ff9a2e", "#ffb454", "#fff6e4"],
   ]) {
     const line = new Path2D(path);
@@ -82,21 +75,19 @@ function keyboardHalf(side: 1 | -1) {
   const half = new THREE.Group();
   add(half, new RoundedBoxGeometry(1.5, 1.15, 0.12, 3, 0.05), mat("#2a2540", 0.45, 0.2));
   const key = new RoundedBoxGeometry(0.19, 0.19, 0.12, 2, 0.035);
-  const colors = ["#f1ebe2", "#8b5cff", "#ff8a5c"].map((c) => new THREE.Color(c));
-  const keys = new THREE.InstancedMesh(key, mat("#ffffff", 0.5), 28);
+  const colors = Array.from({ length: 28 }, (_, i) => (i < 4 ? VIOLET : i < 27 ? "#f1ebe2" : "#ff8a5c"));
+  const keys = tintedInstances(key, colors, 0.5);
   const stagger = [0, 0.03, 0.09, 0.12, 0.08, 0.04];
   const m = new THREE.Matrix4();
   let n = 0;
   for (let c = 0; c < 6; c++)
     for (let r = 0; r < 4; r++) {
       m.makeTranslation(side * (c * 0.225 - 0.58), 0.34 - r * 0.225 + stagger[c] - 0.02, 0.1);
-      keys.setMatrixAt(n, m);
-      keys.setColorAt(n++, colors[c === 0 ? 1 : 0]);
+      keys.setMatrixAt(n++, m);
     }
   for (let i = 0; i < 4; i++) {
     m.makeTranslation(side * (i * 0.225 - 0.13), -0.5, 0.1);
-    keys.setMatrixAt(n, m);
-    keys.setColorAt(n++, colors[i === 3 ? 2 : 0]);
+    keys.setMatrixAt(n++, m);
   }
   half.add(keys);
   const knob = add(half, new THREE.CylinderGeometry(0.11, 0.11, 0.16, 24), mat("#ffb454", 0.35, 0.15), side * -0.5, -0.5, 0.12);
@@ -129,7 +120,7 @@ function laptop() {
   lid.rotation.x = -0.32;
   add(lid, new RoundedBoxGeometry(2, 1.3, 0.07, 3, 0.03), shell, 0, 0.65, 0);
   const screen = canvasTexture(512, 320, (ctx) => {
-    ctx.fillStyle = "#1a1238";
+    ctx.fillStyle = NIGHT;
     ctx.fillRect(0, 0, 512, 320);
     const rows = [
       [0, 150],
@@ -140,7 +131,7 @@ function laptop() {
       [0, 60],
     ];
     rows.forEach(([indent, w], i) => {
-      ctx.fillStyle = ["#ff8a5c", "#a78bff", "#6fe0c8", "#ffb454", "#a78bff", "#ff8a5c"][i];
+      ctx.fillStyle = ["#ff8a5c", VIOLET, "#6fe0c8", "#ffb454", VIOLET, "#ff8a5c"][i];
       ctx.beginPath();
       ctx.roundRect(36 + indent * 30, 44 + i * 40, w, 16, 8);
       ctx.fill();
@@ -191,7 +182,7 @@ function bike() {
 
 function headphones() {
   const g = new THREE.Group();
-  const violet = mat("#7f3dff", 0.4, 0.1);
+  const violet = mat(VIOLET, 0.4, 0.1);
   const shell = mat("#efeae3", 0.42, 0.1);
   const dark = mat("#231d38", 0.75);
   const metal = mat("#d9d5e6", 0.25, 0.8);
@@ -238,19 +229,19 @@ function mouse() {
     return geometry;
   };
   add(g, shape(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2)), shell);
-  const violet = mat("#7f3dff", 0.4, 0.1, THREE.DoubleSide);
+  const violet = mat(VIOLET, 0.4, 0.1);
   for (const s of [-1, 1]) {
     const button = new THREE.PlaneGeometry(1, 1, 14, 14);
     const p = button.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const z = -0.12 - (p.getY(i) + 0.5) * 0.8;
-      const x = s * THREE.MathUtils.lerp(0.045, Math.sqrt(1 - z * z) * 0.94, p.getX(i) + 0.5);
+      const x = s * THREE.MathUtils.lerp(0.045, Math.sqrt(1 - z * z) * 0.94, s * p.getX(i) + 0.5);
       p.setXYZ(i, x, Math.sqrt(Math.max(0, 1 - x * x - z * z)), z);
     }
     add(g, shape(button, 1.03), violet);
   }
   add(g, new THREE.CylinderGeometry(1, 0.94, 0.07, 48), dark, 0, -0.02, 0).scale.set(0.41, 1, 0.67);
-  const strip = add(g, new THREE.TorusGeometry(1, 0.03, 8, 56), new THREE.MeshBasicMaterial({ color: "#a066ff" }), 0, 0.03, 0);
+  const strip = add(g, new THREE.TorusGeometry(1, 0.03, 8, 56), new THREE.MeshBasicMaterial({ color: LILAC }), 0, 0.03, 0);
   strip.rotation.x = Math.PI / 2;
   strip.scale.set(0.42, 0.68, 1);
   const wheel = add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.1, 24), mat("#ffb454", 0.35, 0.15), 0, 0.25, -0.34);
@@ -260,7 +251,7 @@ function mouse() {
 
 function mug() {
   const g = new THREE.Group();
-  const glaze = mat("#ffb454", 0.3, 0, THREE.DoubleSide);
+  const glaze = mat("#ffb454", 0.3);
   const profile = [
     [0, 0],
     [0.36, 0],

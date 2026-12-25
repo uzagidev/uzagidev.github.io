@@ -1,9 +1,11 @@
 :root {
   --void: #060412;
-  --indigo: #1c1147;
   --suit: #f3eee6;
   --lilac: #c3bbdb;
-  --violet: #7f3dff;
+  --violet: #b8a4ff;
+  --violet-pale: #d6caff;
+  --violet-dim: #8878c4;
+  --night: #1a1532;
   --gold: #ffb454;
   --display: "Unbounded Variable", system-ui, sans-serif;
 
@@ -35,7 +37,7 @@ body::before {
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(60vmax 32vmax at 78% 22%, rgb(92 40 168 / 0.36), transparent 70%),
+    radial-gradient(60vmax 32vmax at 78% 22%, rgb(124 106 190 / 0.27), transparent 70%),
     radial-gradient(52vmax 30vmax at 12% 78%, rgb(24 66 140 / 0.32), transparent 70%),
     radial-gradient(30vmax 14vmax at 55% 55%, rgb(190 70 120 / 0.12), transparent 70%), var(--void);
 }

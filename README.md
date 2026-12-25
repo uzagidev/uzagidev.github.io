@@ -21,6 +21,12 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 
 Đồ nghề nằm ở `toolGroups`: mỗi nhóm là một thùng đồ trên Sao Hoả (đẹp nhất với 1 tới 5 món, tối đa 4 nhóm có màu riêng). Logo chọn trong `src/techIcons.ts`; muốn thêm thì chép `path` của logo từ https://simpleicons.org.
 
+## Đổi màu tím
+
+- Chữ và khung: các biến `--violet`, `--violet-pale`, `--violet-dim`, `--night` ở đầu `src/index.css`.
+- Cảnh 3D: `src/scene/palette.ts`.
+- Logo và màn mở đầu: `public/images/logo.svg` và phần `<style>` trong `index.html`.
+
 ## Bật form liên hệ
 
 1. Vào https://web3forms.com, nhập email muốn nhận thông báo để lấy access key.
@@ -34,10 +40,13 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 | `src/scene/stations.ts`                                      | Các điểm dừng và đường bay của camera                                                        |
 | `src/scene/orchard.ts`, `yard.ts`, `floaters.ts`, `fleet.ts` | Cụm trái cây, bãi thùng đồ, đồ vật màn đầu, đội tàu thật                                     |
 | `src/scene/sharpness.ts`, `gpuFence.ts`                      | Tự giảm độ nét khi máy chậm, chờ card đồ hoạ rảnh                                            |
-| `src/scene/moonprops.ts`                                     | Trái cây lơ lửng quanh Mặt Trăng                                                             |
+| `src/scene/fruits.ts`                                        | Trái cây lơ lửng quanh Mặt Trăng (cách xếp từng cụm ở `orchard.ts`)                          |
 | `src/scene/nametag.ts`                                       | Nhãn tên hiện khi bấm vào các tàu thật (chữ ở `names` trong `content.ts`)                    |
 | `src/scene/spacecraft.ts`                                    | ISS, Hubble, Sputnik, James Webb, Juno, Voyager                                              |
-| `src/scene/ship.ts`, `astronaut.ts`, `props.ts`              | Mô hình tàu, phi hành gia, đồ vật                                                            |
+| `src/scene/ship.ts`, `props.ts`                              | Mô hình tàu, đồ vật                                                                          |
+| `src/scene/character/`                                       | Phi hành gia: `astronaut.ts` là dáng và cử động, các file còn lại dựng hình                  |
+| `src/scene/sculpt.ts`, `clay.ts`                             | Bộ công cụ nặn hình và chất liệu dùng chung cho phi hành gia, trái cây                       |
+| `src/scene/palette.ts`                                       | Màu tím dùng chung cho cảnh 3D                                                               |
 | `src/scene/planet.ts`                                        | Hành tinh, bề mặt được vẽ sẵn vào texture                                                    |
 | `src/scene/rover.ts`, `crates.ts`                            | Xe tự hành và các thùng đồ nghề trên Sao Hoả                                                 |
 | `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm 5 lần liên tục)                       |

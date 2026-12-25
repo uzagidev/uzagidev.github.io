@@ -3,12 +3,13 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { Tool as ToolContent } from "../content";
 import { techIcons, type TechIcon } from "../techIcons";
 import { mergeRigid } from "./merge";
+import { VIOLET } from "./palette";
 import { add, canvasTexture, mat } from "./props";
 
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
-const TINTS = ["#9a6bff", "#ff6fa8", "#ffb454", "#5fb4ff"];
+const TINTS = [VIOLET, "#ff6fa8", "#ffb454", "#5fb4ff"];
 
-const shell = () => mat("#46368f", 0.42, 0.15);
+const shell = () => mat("#8f82c9", 0.42, 0.15);
 const dark = () => mat("#2a2540", 0.45, 0.2);
 
 function makeBadge(icon: TechIcon, trim: THREE.Material) {
@@ -17,8 +18,8 @@ function makeBadge(icon: TechIcon, trim: THREE.Material) {
   const { color, path } = techIcons[icon];
   const face = canvasTexture(256, 256, (ctx) => {
     const back = ctx.createLinearGradient(0, 0, 200, 256);
-    back.addColorStop(0, "#2c1c66");
-    back.addColorStop(1, "#110828");
+    back.addColorStop(0, "#322a5c");
+    back.addColorStop(1, "#14102a");
     ctx.fillStyle = back;
     ctx.beginPath();
     ctx.roundRect(4, 4, 248, 248, 44);

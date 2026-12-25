@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { VIOLET } from "./palette";
 
 export function buildEnvironment(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
@@ -13,9 +14,9 @@ export function buildEnvironment(renderer: THREE.WebGLRenderer) {
     scene.add(mesh);
   };
   panel("#ffffff", 9, -5, 5, 6, 3, 3);
-  panel("#8b5cff", 3, 7, 0, 2, 3, 9);
+  panel(VIOLET, 2.4, 7, 0, 2, 3, 9);
   panel("#ff8a5c", 1.6, 0, -6, 3, 9, 3);
-  panel("#5c7cff", 1.4, -7, -1, -3, 5, 8);
+  panel("#8f9dff", 1.2, -7, -1, -3, 5, 8);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const target = pmrem.fromScene(scene);
   pmrem.dispose();

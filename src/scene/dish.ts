@@ -3,12 +3,13 @@ import { V } from "./math";
 
 export function makeDish() {
   const dish = new THREE.Group();
-  const metal = new THREE.MeshStandardMaterial({ color: "#d9d5e6", roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide });
+  const metal = new THREE.MeshStandardMaterial({ color: "#d9d5e6", roughness: 0.4, metalness: 0.5 });
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 1.3, 16), metal);
   mast.position.y = 0.6;
-  const curve = Array.from({ length: 12 }, (_, i) => new THREE.Vector2((i / 11) * 0.75, (i / 11) ** 2 * 0.3));
+  const curve = (lift: number) =>
+    Array.from({ length: 12 }, (_, i) => new THREE.Vector2((i / 11) * 0.75, (i / 11) ** 2 * 0.3 + lift));
   const bowl = new THREE.Group();
-  bowl.add(new THREE.Mesh(new THREE.LatheGeometry(curve, 40), metal));
+  bowl.add(new THREE.Mesh(new THREE.LatheGeometry([...curve(0), ...curve(0.03).reverse()], 40), metal));
   const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 8), metal);
   horn.position.y = 0.3;
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshBasicMaterial({ color: "#ffb454" }));
