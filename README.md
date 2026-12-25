@@ -53,6 +53,7 @@ Trên điện thoại, chữ tự xuống dòng theo dấu câu. Chỗ nào khô
 | `index.html`, `src/intro.ts`                                 | Màn mở đầu logo tự vẽ                                                                        |
 | `public/textures/`                                           | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
 | `src/techIcons.ts`                                           | Logo công nghệ, lấy từ Simple Icons (CC0)                                                    |
+| `src/steadyViewport.ts`                                      | Giữ nguyên chiều cao trang lúc bàn phím điện thoại mở; gắn lớp `tall` khi màn hình dọc       |
 | `src/useLanguage.ts`                                         | Tự chọn ngôn ngữ theo múi giờ                                                                |
 | `src/logoPaths.ts`, `public/images/logo.svg`                 | Logo                                                                                         |
 
