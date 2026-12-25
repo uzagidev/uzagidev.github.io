@@ -9,6 +9,7 @@ import { launchFleet } from "./fleet";
 import { scatterFloaters } from "./floaters";
 import { GpuFence } from "./gpuFence";
 import { makeGroundShadow } from "./ground";
+import { Helm } from "./helm";
 import { Hologram } from "./hologram";
 import { MailShip } from "./mailship";
 import { V, turn } from "./math";
@@ -45,7 +46,7 @@ const CLICK_GAP = 450;
 
 interface SceneEvents {
   onReady: () => void;
-  onTravel: (t: number) => void;
+  onTravel: (t: number, homeward: boolean) => void;
 }
 
 export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel }: SceneEvents) {
@@ -294,6 +295,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const gpu = new GpuFence(renderer);
   let reported = -1;
   let rush = 0;
+  let homeward = false;
   let t = -1;
   let landmark = 0;
   let hovered: [number, number] | null = null;
@@ -312,6 +314,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
   const screen = new THREE.Vector3();
   const seat = new THREE.Vector3();
   const euler = new THREE.Euler();
+  const helm = new Helm();
   const boardingTurn = turn(0.3, -0.7, 0.05);
   const cruising = turn(0.3, 0, 0).multiply(turn(0, Math.PI, 0));
 
@@ -350,9 +353,11 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const first = t < 0;
     const cut = first || !motion || cutFrames > 0;
     if (cutFrames) cutFrames--;
+    if (Math.abs(goal - t) > 0.004) homeward = goal < t;
     t = !motion ? Math.round(goal) : cut ? goal : damp(t, goal, 5.5, dt);
     if (Math.abs(t - goal) < 0.0004) t = goal;
-    if (t !== reported) onTravel((reported = t));
+    if (t === 0) homeward = false;
+    if (t !== reported) onTravel((reported = t), homeward);
     if (first) entrance = motion && t < 0.02 ? 0 : 1;
     if (entering) entrance = t > 0.05 || !motion ? 1 : Math.min(1, entrance + dt / ENTRANCE);
     const i = Math.min(Math.floor(t), stations.length - 2);
@@ -411,11 +416,14 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     local.y += Math.sin(clock * 0.8 + 2) * 0.12 * hover;
     const arriving = 1 - (1 - entrance) ** 3;
     if (entrance < 1) local.lerp(screen.set(portrait ? 1.6 : 3.4, 1.9, 2.5), 1 - arriving);
-    ship.group.position.copy(local).applyMatrix4(camera.matrixWorld);
     if (entrance < 1) qa.slerp(cruising, 1 - smoothstep(entrance, 0.35, 1));
     qa.slerp(b.shipTurn, smoothstep(leg, 0.5, 0.95));
+    const about = Math.PI * fly * (screen.set(0, 0, 1).applyQuaternion(qa).x < 0 ? 1 : -1);
     qb.setFromEuler(euler.set(0, 0, Math.sin(leg * 9 + 1.2) * 0.32)).multiply(cruising);
     qa.slerp(qb, fly);
+    const course = !homeward ? "out" : boarding && k < 0.11 ? "park" : "home";
+    helm.steer(qa, course, { out: 0, home: about, park: -Math.PI }, dt, cut);
+    ship.group.position.copy(local.add(helm.drift)).applyMatrix4(camera.matrixWorld);
     qa.multiply(qb.setFromEuler(euler.set(Math.sin(clock * 0.6) * 0.03 * hover, 0, Math.sin(clock * 0.5) * 0.05 * hover)));
     ship.group.quaternion.copy(camera.quaternion).multiply(qa);
     ship.group.scale.setScalar(size);
@@ -424,7 +432,13 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     const open = boarding ? smoothstep(k, 0.05, 0.13) * (1 - smoothstep(k, 0.26, 0.33)) : landing ? smoothstep(k, 0.77, 0.84) : 0;
     const descend = landing ? smoothstep(k, 0.55, 0.62) * (1 - smoothstep(k, 0.76, 0.8)) * 0.45 : 0;
     ship.update(
-      Math.max(fly * (1 + rush * 1.1), descend, 1.5 * (1 - smoothstep(entrance, 0.5, 1)), boarding ? pickup * leave * 0.25 : 0),
+      Math.abs(helm.rate) * 0.1 +
+        Math.max(
+          fly * (1 + rush * 1.1 + helm.facing),
+          descend,
+          1.5 * (1 - smoothstep(entrance, 0.5, 1)),
+          boarding ? pickup * leave * 0.25 : 0,
+        ),
       open,
       landing ? smoothstep(k, 0.5, 0.64) : 0,
       clock,

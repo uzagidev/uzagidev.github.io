@@ -50,6 +50,7 @@ Số liệu xem trong trang Web Analytics của Cloudflare. Chưa dán token th�
 | `src/scene/fruits.ts`                                        | Trái cây lơ lửng quanh Mặt Trăng (cách xếp từng cụm ở `orchard.ts`)                          |
 | `src/scene/nametag.ts`                                       | Nhãn tên hiện khi bấm vào các tàu thật (chữ ở `names` trong `content.ts`)                    |
 | `src/scene/spacecraft.ts`                                    | ISS, Hubble, Sputnik, James Webb, Juno, Voyager                                              |
+| `src/scene/helm.ts`                                          | Lái tàu: cuộn lên thì quay đầu, vòng cua thì nghiêng cánh                                    |
 | `src/scene/ship.ts`, `props.ts`                              | Mô hình tàu, đồ vật                                                                          |
 | `src/scene/character/`                                       | Phi hành gia: `astronaut.ts` là dáng và cử động, các file còn lại dựng hình                  |
 | `src/scene/sculpt.ts`, `clay.ts`                             | Bộ công cụ nặn hình và chất liệu dùng chung cho phi hành gia, trái cây                       |

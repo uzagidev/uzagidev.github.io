@@ -1,14 +1,14 @@
-type Listener = (t: number) => void;
+type Listener = (t: number, homeward: boolean) => void;
 const listeners = new Set<Listener>();
-let current = 0;
+let current: Parameters<Listener> = [0, false];
 
-export function reportTravel(t: number) {
-  current = t;
-  listeners.forEach((listener) => listener(t));
+export function reportTravel(...travel: Parameters<Listener>) {
+  current = travel;
+  listeners.forEach((listener) => listener(...travel));
 }
 
 export function onTravel(listener: Listener) {
   listeners.add(listener);
-  listener(current);
+  listener(...current);
   return () => void listeners.delete(listener);
 }
