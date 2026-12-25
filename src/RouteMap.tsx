@@ -35,7 +35,8 @@ export default function RouteMap({ names }: { names: string[] }) {
       }
       return low;
     };
-    return onTravel((t) => {
+    return onTravel((t, homeward) => {
+      ship.current!.classList.toggle("is-homeward", homeward);
       root.current!.classList.toggle("is-shown", t > 0.25);
       const at = lengthAt(y(t));
       const p = line.getPointAtLength(at);
