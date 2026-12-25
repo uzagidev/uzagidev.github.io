@@ -349,7 +349,7 @@ export async function startScene(canvas: HTMLCanvasElement, { onReady, onTravel 
     }
     meter?.(elapsed, `chặng ${t.toFixed(2)}, độ nét ${dpr.toFixed(2)}${preparing ? ", đang chuẩn bị nền" : ""}`);
 
-    const goal = journey(scrollY);
+    const goal = journey(Math.max(scrollY, 0));
     const first = t < 0;
     const cut = first || !motion || cutFrames > 0;
     if (cutFrames) cutFrames--;
