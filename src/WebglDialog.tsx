@@ -1,12 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Content } from "./content";
 
-interface WebglDialogProps {
-  t: Content["webgl"];
-  onClose: () => void;
-}
-
-export default function WebglDialog({ t, onClose }: WebglDialogProps) {
+export default function WebglDialog({ t }: { t: Content["webgl"] }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -14,16 +9,11 @@ export default function WebglDialog({ t, onClose }: WebglDialogProps) {
     return () => dialog?.close();
   }, []);
   return (
-    <dialog ref={ref} className="webgl" aria-labelledby="webgl-title" onCancel={onClose}>
+    <dialog ref={ref} className="webgl" aria-labelledby="webgl-title" onClose={(event) => event.currentTarget.showModal()}>
       <h2 id="webgl-title">{t.message}</h2>
-      <div className="webgl-actions">
-        <button type="button" className="webgl-reload" onClick={() => location.reload()}>
-          {t.reload}
-        </button>
-        <button type="button" onClick={onClose}>
-          {t.skip}
-        </button>
-      </div>
+      <button type="button" onClick={() => location.reload()}>
+        {t.reload}
+      </button>
     </dialog>
   );
 }

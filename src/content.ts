@@ -81,7 +81,6 @@ const vi = {
   webgl: {
     message: "Để tải được nội~dung trang~web, vui~lòng bật~WebGL",
     reload: "Tải lại trang",
-    skip: "Xem bản chỉ có chữ",
   },
   tools: {
     title: "Đồ~nghề mang~theo",
@@ -135,7 +134,6 @@ const en: Words = {
   webgl: {
     message: "To load this website, please turn~on~WebGL",
     reload: "Reload page",
-    skip: "View the text-only version",
   },
   tools: {
     title: "Tools on board",

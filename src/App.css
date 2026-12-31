@@ -41,42 +41,20 @@ html:has(.webgl[open]) {
   line-height: 1.35;
 }
 
-.webgl-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.4rem;
-  margin-top: 1.6rem;
-}
-
 .webgl button {
-  padding: 0.7rem 0;
+  margin-top: 1.6rem;
+  padding: 0.7rem 1.4rem;
   border: 0;
-  background: none;
-  color: var(--lilac);
-  font: inherit;
-  font-size: 0.95rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.webgl button:hover {
-  color: var(--suit);
-}
-
-.webgl .webgl-reload {
-  padding-inline: 1.4rem;
   background: var(--gold);
   color: #22103a;
   font-family: var(--display);
   font-size: 0.82rem;
   font-weight: 650;
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.webgl .webgl-reload:hover {
+.webgl button:hover {
   background: #ffd08c;
-  color: #22103a;
 }
 
 .name-tag {

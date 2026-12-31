@@ -56,7 +56,7 @@ export default function Scene({ t }: { t: Content["webgl"] }) {
   return (
     <>
       <canvas ref={ref} className={ready ? "scene is-ready" : "scene"} aria-hidden="true" />
-      {blocked && <WebglDialog t={t} onClose={() => setBlocked(false)} />}
+      {blocked && <WebglDialog t={t} />}
     </>
   );
 }
