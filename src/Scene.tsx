@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Content } from "./content";
 import { finishIntro } from "./intro";
 import { reportTravel } from "./travel";
-import WebglDialog, { type Trouble } from "./WebglDialog";
+import WebglDialog from "./WebglDialog";
 
 const engine = import("./scene/engine");
 
@@ -15,7 +15,7 @@ const canDraw = () => {
 export default function Scene({ t }: { t: Content["webgl"] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
-  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     let stop: (() => void) | undefined;
@@ -25,7 +25,7 @@ export default function Scene({ t }: { t: Content["webgl"] }) {
     const onLost = () => {
       lost = true;
       setReady(false);
-      setTrouble("lost");
+      setBlocked(true);
     };
     canvas?.addEventListener("webglcontextlost", onLost);
     engine
@@ -44,7 +44,7 @@ export default function Scene({ t }: { t: Content["webgl"] }) {
       .catch((error) => {
         console.warn("Không dựng được cảnh 3D:", error);
         finishIntro();
-        if (!cancelled && !canDraw()) setTrouble("off");
+        if (!cancelled && !canDraw()) setBlocked(true);
       });
     return () => {
       cancelled = true;
@@ -56,7 +56,7 @@ export default function Scene({ t }: { t: Content["webgl"] }) {
   return (
     <>
       <canvas ref={ref} className={ready ? "scene is-ready" : "scene"} aria-hidden="true" />
-      {trouble && <WebglDialog t={t} trouble={trouble} onClose={() => setTrouble(null)} />}
+      {blocked && <WebglDialog t={t} onClose={() => setBlocked(false)} />}
     </>
   );
 }

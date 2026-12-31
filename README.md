@@ -68,7 +68,7 @@ Số liệu xem trong trang Web Analytics của Cloudflare. Chưa dán token th�
 | `src/scene/rover.ts`, `crates.ts`                            | Xe tự hành và các thùng đồ nghề trên Sao Hoả                                                 |
 | `src/scene/hologram.ts`, `mailship.ts`, `meteors.ts`         | Màn chiếu dự án, phi thuyền đưa thư, mưa sao băng (bấm nhanh 5 lần, hoặc tới cuối trang)     |
 | `src/scene/slides.ts`                                        | Ảnh dự án trên màn chiếu, tự đổi khi có nhiều ảnh                                            |
-| `src/WebglDialog.tsx`                                        | Thông báo cách bật WebGL khi trình duyệt không vẽ được 3D                                    |
+| `src/WebglDialog.tsx`                                        | Thông báo nhờ bật WebGL khi trình duyệt không vẽ được 3D                                     |
 | `index.html`, `src/intro.ts`                                 | Màn mở đầu logo tự vẽ                                                                        |
 | `public/textures/`                                           | Bản đồ Trái Đất và Mặt Trăng, ảnh gốc của NASA, lấy qua gói `globe.gl` / `three-globe` (MIT) |
 | `src/techIcons.ts`                                           | Logo công nghệ, lấy từ Simple Icons (CC0)                                                    |

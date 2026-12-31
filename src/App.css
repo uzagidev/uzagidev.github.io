@@ -36,34 +36,9 @@ html:has(.webgl[open]) {
 }
 
 .webgl h2 {
-  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  font-size: clamp(1.2rem, 4vw, 1.35rem);
   font-weight: 650;
   line-height: 1.35;
-}
-
-.webgl p,
-.webgl ol {
-  margin: 1.1rem 0 0;
-}
-
-.webgl ol {
-  padding-left: 1.3rem;
-}
-
-.webgl li + li {
-  margin-top: 0.9rem;
-}
-
-.webgl code {
-  display: block;
-  width: fit-content;
-  margin-top: 0.4rem;
-  padding: 0.3rem 0.8rem;
-  background: var(--void);
-  color: var(--gold);
-  font-size: 0.95rem;
-  -webkit-user-select: all;
-  user-select: all;
 }
 
 .webgl-actions {
