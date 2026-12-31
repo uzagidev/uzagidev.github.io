@@ -42,7 +42,7 @@ function App() {
   useLayoutEffect(openAtHash, []);
   return (
     <>
-      <Scene />
+      <Scene t={t.webgl} />
       <header className="bar">
         <a href="#top" className="logo" aria-label={t.home}>
           <Logo />

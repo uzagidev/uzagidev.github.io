@@ -10,12 +10,53 @@ main {
   height: calc(var(--vh) * 100);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease-out;
 }
 
 .scene.is-ready {
   opacity: 1;
+  transition: opacity 1.2s ease-out;
 }
+.webgl {
+  width: min(34rem, 100vw - 2.5rem);
+  max-height: calc(var(--vh) * 100 - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.5rem, 5vw, 2.4rem);
+  border: 1.5px solid var(--violet);
+  background: var(--night);
+  box-shadow: 0 0 3rem color-mix(in srgb, var(--violet) 30%, transparent);
+  color: var(--lilac);
+}
+
+.webgl::backdrop {
+  background: #060412;
+}
+
+html:has(.webgl[open]) {
+  overflow: hidden;
+}
+
+.webgl h2 {
+  font-size: clamp(1.2rem, 4vw, 1.35rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.webgl button {
+  margin-top: 1.6rem;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  background: var(--gold);
+  color: #22103a;
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.webgl button:hover {
+  background: #ffd08c;
+}
+
 .name-tag {
   position: fixed;
   top: 0;

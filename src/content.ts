@@ -78,6 +78,10 @@ const vi = {
   techLabel: "Công nghệ",
   visit: "Tham quan",
   newTab: "mở tab mới",
+  webgl: {
+    message: "Để tải được nội~dung trang~web, vui~lòng bật~WebGL",
+    reload: "Tải lại trang",
+  },
   tools: {
     title: "Đồ~nghề mang~theo",
     groups: toolGroups,
@@ -127,6 +131,10 @@ const en: Words = {
   techLabel: "Technologies",
   visit: "Visit",
   newTab: "opens in a new tab",
+  webgl: {
+    message: "To load this website, please turn~on~WebGL",
+    reload: "Reload page",
+  },
   tools: {
     title: "Tools on board",
     groups: toolGroups,
