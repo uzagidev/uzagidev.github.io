@@ -80,13 +80,14 @@ const vi = {
   newTab: "mở tab mới",
   webgl: {
     off: "Trình duyệt đang tắt WebGL nên không hiện được cảnh~3D",
-    restart: "Khởi động lại trình duyệt, nhớ lưu các tab đang làm~dở:",
-    enable: "Nếu vẫn chưa được, bật tăng~tốc đồ~hoạ tại:",
-    manual: "Đóng hẳn trình duyệt rồi mở lại. Nếu vẫn chưa được, bật tăng~tốc phần~cứng trong cài~đặt hoặc thử trình duyệt~khác.",
+    restart: "Lưu các tab đang làm~dở, rồi dán địa~chỉ này vào thanh địa~chỉ để khởi động lại trình~duyệt:",
+    reopen: "Đóng hẳn trình duyệt rồi mở~lại.",
+    enable: "Nếu vẫn chưa được, bật tăng~tốc phần~cứng (đồ~hoạ) tại:",
+    another: "Nếu vẫn chưa được, cập nhật trình~duyệt hoặc mở trang bằng trình duyệt~khác.",
     lost: "Cảnh 3D vừa bị ngắt",
     lostHelp: "Phần đồ hoạ của trình duyệt vừa dừng. Tải lại trang để xem~tiếp.",
     reload: "Tải lại trang",
-    close: "Đóng thông báo",
+    skip: "Xem bản chỉ có chữ",
   },
   tools: {
     title: "Đồ~nghề mang~theo",
@@ -139,14 +140,14 @@ const en: Words = {
   newTab: "opens in a new tab",
   webgl: {
     off: "WebGL is turned off, so the 3D~scene can’t be~shown",
-    restart: "Restart your browser, after saving work in other~tabs:",
-    enable: "If that doesn’t help, turn on graphics acceleration~at:",
-    manual:
-      "Close your browser completely and open it again. If that doesn’t help, turn on hardware acceleration in its settings or try another~browser.",
+    restart: "Save your work in other tabs, then paste this into the address~bar to restart the~browser:",
+    reopen: "Close your browser completely and open it~again.",
+    enable: "If that doesn’t help, turn on hardware (graphics) acceleration~at:",
+    another: "If that doesn’t help, update your browser or open this page in another~one.",
     lost: "The 3D scene has~stopped",
     lostHelp: "Your browser’s graphics stopped working. Reload the page to~continue.",
     reload: "Reload page",
-    close: "Close this message",
+    skip: "View the text-only version",
   },
   tools: {
     title: "Tools on board",

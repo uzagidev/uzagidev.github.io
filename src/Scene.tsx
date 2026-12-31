@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Content } from "./content";
 import { finishIntro } from "./intro";
 import { reportTravel } from "./travel";
-import WebglNotice, { type Trouble } from "./WebglNotice";
+import WebglDialog, { type Trouble } from "./WebglDialog";
 
 const engine = import("./scene/engine");
 
@@ -56,7 +56,7 @@ export default function Scene({ t }: { t: Content["webgl"] }) {
   return (
     <>
       <canvas ref={ref} className={ready ? "scene is-ready" : "scene"} aria-hidden="true" />
-      {trouble && <WebglNotice t={t} trouble={trouble} onClose={() => setTrouble(null)} />}
+      {trouble && <WebglDialog t={t} trouble={trouble} onClose={() => setTrouble(null)} />}
     </>
   );
 }
