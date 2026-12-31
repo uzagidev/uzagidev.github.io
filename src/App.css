@@ -10,12 +10,94 @@ main {
   height: calc(var(--vh) * 100);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease-out;
 }
 
 .scene.is-ready {
   opacity: 1;
+  transition: opacity 1.2s ease-out;
 }
+.webgl-notice {
+  position: fixed;
+  top: 5.2rem;
+  right: clamp(1.25rem, 4vw, 4rem);
+  z-index: 4;
+  width: min(25rem, 100vw - 2.5rem);
+  max-height: calc(var(--vh) * 100 - 6.2rem);
+  overflow-y: auto;
+  padding: 1.1rem 1.3rem 1.2rem;
+  border-radius: 0.3rem;
+  background: var(--night);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 0 1.6rem rgb(6 4 18 / 0.7);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.webgl-notice strong {
+  display: block;
+  padding-right: 2.2rem;
+  color: var(--suit);
+  text-wrap: balance;
+}
+
+.webgl-notice p,
+.webgl-notice ol {
+  margin: 0.6rem 0 0;
+}
+
+.webgl-notice ol {
+  padding-left: 1.2rem;
+}
+
+.webgl-notice li + li {
+  margin-top: 0.4rem;
+}
+
+.webgl-notice code {
+  color: var(--gold);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.webgl-notice button {
+  border: 0;
+  cursor: pointer;
+}
+
+.webgl-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.85rem;
+  background: none;
+  color: var(--suit);
+}
+
+.webgl-close svg {
+  display: block;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.webgl-reload {
+  margin-top: 0.9rem;
+  padding: 0.55rem 1.1rem;
+  background: var(--gold);
+  color: #22103a;
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.webgl-reload:hover {
+  background: #ffd08c;
+}
+
 .name-tag {
   position: fixed;
   top: 0;
